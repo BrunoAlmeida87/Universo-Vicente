@@ -326,3 +326,37 @@
     print-color-adjust: exact;
   }
 }
+
+/* Indica que há mais itens na barra lateral quando ela precisa rolar. */
+.sidebar-scroll {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+
+/* Barra lateral mais densa em telas baixas (ex.: 1366×768), para caber sem rolagem. */
+@media (max-height: 960px) {
+  .sidebar-scroll {
+    row-gap: 0;
+  }
+  .sidebar-scroll > * + * {
+    margin-top: 0.75rem !important;
+  }
+  .nav-entry {
+    padding-block: 6px;
+  }
+}
+@media (max-height: 800px) {
+  .sidebar-brand {
+    padding-top: 0.75rem;
+    padding-bottom: 0.5rem;
+  }
+  .sidebar-scroll > * + * {
+    margin-top: 0.5rem !important;
+  }
+  .nav-entry {
+    padding-block: 4px;
+    font-size: 13px;
+  }
+  .nav-group-label {
+    margin-bottom: 2px;
+  }
+}

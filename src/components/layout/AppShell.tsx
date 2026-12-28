@@ -64,7 +64,7 @@ function NavEntry({ item, collapsed, onNavigate }: { item: NavItem; collapsed: b
       title={collapsed ? item.label : undefined}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'group relative flex items-center gap-3 rounded-2xl px-3 py-2 text-[14px] font-semibold transition-colors',
+        'group relative flex items-center gap-3 rounded-2xl px-3 py-2 text-[14px] font-semibold transition-colors nav-entry',
         active ? 'bg-surface text-ink shadow-soft' : 'text-ink-soft hover:bg-surface/70 hover:text-ink',
         collapsed && 'justify-center px-0',
       )}
@@ -102,16 +102,16 @@ function Sidebar() {
       )}
       aria-label="Navegação principal"
     >
-      <div className={cn('flex items-center gap-3 px-4 pt-5 pb-4', collapsed && 'justify-center px-0')}>
+      <div className={cn('flex items-center gap-3 px-4 pt-5 pb-4 sidebar-brand', collapsed && 'justify-center px-0')}>
         <NavLink to="/" className="flex items-center gap-3" aria-label="Início">
           <Logo />
           {!collapsed && <Wordmark />}
         </NavLink>
       </div>
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4 scrollbar-soft">
+      <nav className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 pb-4 scrollbar-soft">
         {NAV_GROUPS.map((g) => (
           <div key={g.label}>
-            {!collapsed && <p className="mb-1.5 px-3 text-[10.5px] font-bold tracking-[0.16em] text-ink-faint uppercase">{g.label}</p>}
+            {!collapsed && <p className="mb-1.5 px-3 text-[10.5px] font-bold tracking-[0.16em] text-ink-faint uppercase nav-group-label">{g.label}</p>}
             <div className="space-y-0.5">
               {g.items.map((item) => (
                 <NavEntry key={item.to} item={item} collapsed={collapsed} />
@@ -123,7 +123,7 @@ function Sidebar() {
           type="button"
           onClick={() => setSurprise(true)}
           className={cn(
-            'flex w-full items-center gap-3 rounded-2xl border border-dashed border-line-strong px-3 py-2.5 text-[14px] font-semibold text-ink-soft transition hover:border-gold hover:text-ink',
+            'flex w-full items-center gap-3 rounded-2xl border border-dashed border-line-strong px-3 py-2.5 text-[14px] font-semibold text-ink-soft transition hover:border-gold hover:text-ink nav-entry',
             collapsed && 'justify-center px-0',
           )}
           title="Memória surpresa"

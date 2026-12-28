@@ -136,7 +136,7 @@ export const EventCard = memo(function EventCard({ event, variant = 'timeline', 
             </span>
             {age && <span className="rounded-full bg-surface-2 px-2 py-0.5 font-semibold text-ink-soft">{age}</span>}
             {event.location?.name && (
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-1" data-sensitive="text">
                 <MapPin className="size-3.5" /> {event.location.name}
               </span>
             )}

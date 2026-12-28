@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { createVault, destroySpace, hasDeviceKey, openDemoSpace, unlockVault, unlockWithDeviceKey, vaultExists, type SpaceId } from '@/services/storage/spaces';
+import { createVault, destroySpace, forgetDeviceKey, hasDeviceKey, openDemoSpace, unlockVault, unlockWithDeviceKey, vaultExists, type SpaceId } from '@/services/storage/spaces';
 import { loadDataset, seedDemo, setActiveAdapter, defaultProfile } from '@/services/repository';
 import type { StorageAdapter } from '@/services/storage/types';
 import type { Profile } from '@/domain/schema';
@@ -29,6 +29,7 @@ interface SessionState {
   leave: () => void;
   goToPrivate: () => Promise<void>;
   deleteDemo: () => Promise<void>;
+  forgetDevice: () => Promise<void>;
   deletePrivate: () => Promise<void>;
 }
 
@@ -147,10 +148,18 @@ export const useSession = create<SessionState>()((set, get) => {
 
     deleteDemo: () =>
       serial(async () => {
-        if (get().space === 'demo') teardown();
+        const wasActive = get().space === 'demo';
+        if (wasActive) teardown();
         await destroySpace('demo');
+        if (!wasActive) return;
         localStorage.removeItem(LAST_SPACE_KEY);
         set({ status: 'welcome', space: null });
+      }),
+
+    forgetDevice: () =>
+      serial(async () => {
+        await forgetDeviceKey();
+        set({ deviceRemembered: false });
       }),
 
     deletePrivate: () =>
