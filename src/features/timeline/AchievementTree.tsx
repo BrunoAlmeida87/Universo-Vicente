@@ -1,18 +1,21 @@
 /**
- * Árvore de conquistas: trilhas e ligações definidas pela família entre memórias
- * registradas. O aplicativo não infere habilidades nem dependências.
+ * Árvore de conquistas: trilhas formadas pelas relações registradas entre memórias
+ * (campo "Memórias relacionadas", inclusive as vindas de um arquivo importado) e
+ * pelas ligações criadas aqui pela família. O aplicativo não infere habilidades nem
+ * dependências: a lógica das trilhas está em `src/lib/tree.ts`.
  */
 import { useMemo, useState } from 'react';
 import { hierarchy, tree as d3tree, type HierarchyPointNode } from 'd3';
 import { Info, Plus, Search, Sparkles, Trash2, X } from 'lucide-react';
-import { Button, Field, Input } from '@/components/ui/primitives';
+import { Button, Field, Input, Segmented } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/overlay';
 import { EmptyState } from '@/components/ui/feedback';
 import { CategoryIcon } from '@/components/ui/icons';
 import { useActiveEvents, useBirthDate, useCategoryMap, useIsDesktop } from '@/hooks/useAppData';
+import { groupByTrack, NO_TRACK, treeLinks, type TreeLink, type TreeLinkOrigin } from '@/lib/tree';
 import { useData } from '@/stores/data';
 import { toast, useUI } from '@/stores/ui';
-import { skillLinkSchema, type MemoryEvent, type SkillLink } from '@/domain/schema';
+import { skillLinkSchema, type MemoryEvent } from '@/domain/schema';
 import { eventAgeLabel, formatEventDate, primaryCategoryOf, compareEvents } from '@/domain/events';
 import { matchesQuery } from '@/lib/text';
 import { newId } from '@/lib/ids';
@@ -26,21 +29,7 @@ interface TNode {
   children: TNode[];
 }
 
-const NO_TRACK = 'Sem trilha';
-
-export function buildTracks(links: SkillLink[], events: Map<string, MemoryEvent>) {
-  const tracks = new Map<string, SkillLink[]>();
-  for (const l of links) {
-    if (!events.has(l.fromEventId) || !events.has(l.toEventId)) continue;
-    const t = l.track?.trim() || NO_TRACK;
-    const list = tracks.get(t) ?? [];
-    list.push(l);
-    tracks.set(t, list);
-  }
-  return tracks;
-}
-
-function trackTree(name: string, links: SkillLink[], events: Map<string, MemoryEvent>): TNode {
+function trackTree(name: string, links: TreeLink[], events: Map<string, MemoryEvent>): TNode {
   const parentOf = new Map<string, string>();
   const ids = new Set<string>();
   for (const l of links) {
@@ -175,9 +164,13 @@ export default function AchievementTree({ events }: { events: MemoryEvent[] }) {
   const openEvent = useUI((s) => s.openEvent);
   const [editor, setEditor] = useState(false);
   const [manage, setManage] = useState(false);
+  const [show, setShow] = useState<'all' | TreeLinkOrigin>('all');
 
   const byId = useMemo(() => new Map(events.map((e) => [e.id, e])), [events]);
-  const tracks = useMemo(() => buildTracks(links, byId), [links, byId]);
+  const allLinks = useMemo(() => treeLinks(events, links, (id) => cats.get(id)?.label ?? null), [events, links, cats]);
+  const hasBoth = allLinks.some((l) => l.origin === 'relation') && allLinks.some((l) => l.origin === 'link');
+  const tracks = useMemo(() => groupByTrack(show === 'all' ? allLinks : allLinks.filter((l) => l.origin === show)), [allLinks, show]);
+  const relationCount = allLinks.filter((l) => l.origin === 'relation').length;
   const trackNames = useMemo(() => Array.from(new Set(links.map((l) => l.track?.trim()).filter(Boolean) as string[])).sort(), [links]);
 
   const layout = useMemo(() => {
@@ -222,7 +215,7 @@ export default function AchievementTree({ events }: { events: MemoryEvent[] }) {
         <EmptyState
           kind="planet"
           title="A árvore ainda não tem galhos"
-          description="Crie ligações entre memórias que, para vocês, contam uma mesma trilha — por exemplo, “sentou sozinho” → “engatinhou” → “primeiros passos”."
+          description="Os galhos aparecem quando memórias estão relacionadas (campo “Memórias relacionadas” de cada memória, ou relações vindas de um arquivo importado), ou quando vocês ligam memórias que contam uma mesma trilha — por exemplo, “sentou sozinho” → “engatinhou” → “primeiros passos”."
           action={
             <Button variant="primary" icon={<Plus className="size-4" />} onClick={() => setEditor(true)}>
               Criar a primeira ligação
@@ -240,6 +233,7 @@ export default function AchievementTree({ events }: { events: MemoryEvent[] }) {
       <button
         type="button"
         onClick={() => openEvent(e.id)}
+        title={e.title}
         className={cn(
           'flex w-full items-center gap-2 rounded-2xl border bg-surface text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift',
           e.isFirstTime ? 'border-honey/80' : 'border-line',
@@ -260,10 +254,26 @@ export default function AchievementTree({ events }: { events: MemoryEvent[] }) {
   return (
     <div className="px-4 sm:px-6 lg:px-10">
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <p className="flex min-w-0 flex-1 items-start gap-2 text-sm text-ink-soft">
+        <p className="flex min-w-0 flex-1 basis-80 items-start gap-2 text-sm text-ink-soft">
           <Info className="mt-0.5 size-4 shrink-0 text-ink-faint" />
-          As trilhas e ligações são definidas pela família. A árvore organiza lembranças — não indica pré-requisitos, atrasos ou dependências clínicas.
+          <span>
+            Os galhos ligam memórias que foram registradas como relacionadas, da mais antiga para a mais recente, agrupadas pela área que têm em comum — e as ligações criadas aqui.
+            A árvore organiza lembranças: não indica pré-requisitos, atrasos ou dependências clínicas.
+          </span>
         </p>
+        {hasBoth && (
+          <Segmented<'all' | TreeLinkOrigin>
+            size="sm"
+            ariaLabel="Origem dos galhos"
+            value={show}
+            onChange={setShow}
+            options={[
+              { value: 'all', label: 'Tudo' },
+              { value: 'relation', label: 'Relações entre memórias' },
+              { value: 'link', label: 'Ligações criadas aqui' },
+            ]}
+          />
+        )}
         <Button variant="ghost" onClick={() => setManage((v) => !v)}>
           {manage ? 'Fechar gerenciamento' : 'Gerenciar ligações'}
         </Button>
@@ -307,7 +317,12 @@ export default function AchievementTree({ events }: { events: MemoryEvent[] }) {
               <div key={d.data.id} className="absolute -translate-y-1/2" style={{ left: d.y + 20, top: d.x + layout.offset, width: d.data.kind === 'event' ? 190 : undefined }}>
                 {d.data.kind === 'root' && <span className="inline-flex items-center rounded-full bg-ink px-4 py-2 font-display text-lg text-bg shadow-lift">{d.data.label}</span>}
                 {d.data.kind === 'track' && (
-                  <span className="inline-flex items-center rounded-full border border-lilac-deep/40 bg-lilac/30 px-3.5 py-1.5 text-sm font-bold text-ink">{d.data.label}</span>
+                  // Fundo opaco por baixo da cor translúcida: a linha que chega na trilha não risca o nome.
+                  <span className="inline-flex rounded-full bg-surface">
+                    <span className="inline-flex items-center rounded-full border border-lilac-deep/40 bg-lilac/30 px-3.5 py-1.5 text-sm font-bold whitespace-nowrap text-ink">
+                      {d.data.label}
+                    </span>
+                  </span>
                 )}
                 {d.data.kind === 'event' && d.data.event && nodeCard(d.data.event, true)}
               </div>
@@ -340,7 +355,14 @@ export default function AchievementTree({ events }: { events: MemoryEvent[] }) {
 
       {manage && (
         <div className="mt-5 rounded-[24px] border border-line bg-surface p-5 shadow-soft">
-          <p className="mb-3 font-display text-xl text-ink">Ligações ({links.length})</p>
+          <p className="mb-1 font-display text-xl text-ink">Ligações criadas aqui ({links.length})</p>
+          {relationCount > 0 && (
+            <p className="mb-3 text-xs text-ink-faint">
+              {relationCount === 1 ? 'A relação entre memórias' : `As ${relationCount} relações entre memórias`} também {relationCount === 1 ? 'forma' : 'formam'} galhos e{' '}
+              {relationCount === 1 ? 'é editada' : 'são editadas'} no formulário de cada memória, em “Memórias relacionadas”.
+            </p>
+          )}
+          {links.length === 0 && <p className="text-sm text-ink-soft">Nenhuma ligação criada aqui ainda.</p>}
           <ul className="divide-y divide-line">
             {links.map((l) => {
               const a = byId.get(l.fromEventId);

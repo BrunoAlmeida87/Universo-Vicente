@@ -88,6 +88,12 @@ export default function EventFormPage() {
 
   const initialRef = useRef<MemoryEvent | null>(null);
   const [form, setForm] = useState<MemoryEvent | null>(null);
+  const formId = form?.id ?? '';
+  const formRelated = form?.relatedEvents;
+  const relatedBack = useMemo(
+    () => (formId ? activeEvents.filter((e) => e.id !== formId && e.relatedEvents.includes(formId) && !(formRelated ?? []).includes(e.id)) : []),
+    [activeEvents, formId, formRelated],
+  );
   const [pendingDraft, setPendingDraft] = useState<StoredDraft | null>(null);
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
@@ -211,12 +217,8 @@ export default function EventFormPage() {
       savedRef.current = true;
       const saved = await saveEvent(parsed.data, isNew ? 'Criado no formulário' : undefined);
       await clearDraft();
-      // Relações são simétricas: garante o vínculo de volta nas memórias relacionadas.
-      const store = useData.getState();
-      for (const rid of saved.relatedEvents) {
-        const other = store.events.find((e) => e.id === rid);
-        if (other && !other.relatedEvents.includes(saved.id)) await store.saveEvent({ ...other, relatedEvents: [...other.relatedEvents, saved.id] }, 'Relação adicionada');
-      }
+      // A relação fica só nesta memória: detalhe, árvore e linhas do tempo já a mostram nos dois sentidos.
+      // (Gravar a volta na outra memória a marcaria como editada aqui, e uma reimportação deixaria de corrigi-la.)
       toast({ kind: 'success', title: isNew ? 'Memória registrada' : 'Alterações salvas', description: saved.title });
       navigate(-1);
       window.setTimeout(() => openEvent(saved.id), 120);
@@ -516,8 +518,18 @@ export default function EventFormPage() {
                   placeholder="Ex.: equilíbrio"
                 />
               </Field>
-              <Field label="Memórias relacionadas" optional hint="Ex.: “engatinhou” relacionado a “primeiros passos”. A relação é registrada nas duas memórias.">
+              <Field
+                label="Memórias relacionadas"
+                optional
+                hint="Ex.: “engatinhou” relacionado a “primeiros passos”. A relação aparece nas duas memórias e forma galhos na árvore de conquistas."
+              >
                 <RelatedPicker events={activeEvents} selfId={form.id} value={form.relatedEvents} onChange={(relatedEvents) => patch({ relatedEvents })} />
+                {relatedBack.length > 0 && (
+                  <p className="mt-2 text-xs text-ink-faint">
+                    Também relacionada a partir de {relatedBack.map((e) => `“${e.title}”`).join(', ')} —{' '}
+                    {relatedBack.length === 1 ? 'essa relação é editada' : 'essas relações são editadas'} na outra memória.
+                  </p>
+                )}
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Tipo de origem" htmlFor="ev-stype">
