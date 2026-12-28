@@ -37,7 +37,9 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 for (const t of targets) {
   await page.setViewportSize({ width: t.size, height: t.size });
-  await page.setContent(`<html><body style="margin:0;background:transparent">${art(t.padding, t.rounded).replace('<svg ', `<svg width="${t.size}" height="${t.size}" `)}</body></html>`);
+  await page.setContent(
+    `<html><body style="margin:0;background:transparent">${art(t.padding, t.rounded).replace('<svg ', `<svg width="${t.size}" height="${t.size}" `)}</body></html>`,
+  );
   await page.screenshot({ path: out + t.file, omitBackground: true, clip: { x: 0, y: 0, width: t.size, height: t.size } });
   console.log('✓', t.file);
 }
