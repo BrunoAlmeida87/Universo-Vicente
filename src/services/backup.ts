@@ -23,7 +23,10 @@ import {
   profileSchema,
   type CollectionName,
   type Dataset,
+  type HistoryEntry,
   type MemoryEvent,
+  type Person,
+  type Profile,
 } from '@/domain/schema';
 import { migrateDataset, UnsupportedVersionError } from '@/domain/migrations';
 import { CATEGORY_PALETTE } from '@/domain/categories';
@@ -32,6 +35,7 @@ import { decryptFile, encryptFile, isEncryptedFile } from '@/services/crypto/cry
 import { csvToEvents, overlayCsvEvents, type CsvContext } from '@/services/csv';
 import { normalizeText, slugify } from '@/lib/text';
 import { newId, nowISO } from '@/lib/ids';
+import { adaptExternalStructure, type SourceInfo } from '@/services/importAdapters';
 
 export const BACKUP_DATA_FILE = 'universo-vicente.json';
 export const BACKUP_MANIFEST_FILE = 'manifest.json';
@@ -59,6 +63,10 @@ export interface ParsedImport {
   /** Para CSV: nomes novos que serão criados. */
   newPeople: string[];
   newCategories: string[];
+  /** Para CSV: campos presentes como coluna. */
+  csvColumns?: string[];
+  /** Para JSON em estrutura externa (ex.: arquivo de marcos): notas do arquivo e como ele foi interpretado. */
+  sourceInfo?: SourceInfo | null;
 }
 
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
@@ -153,10 +161,17 @@ function normalizeLooseItem(collection: CollectionName, item: unknown): unknown 
   if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
   const obj = { ...(item as Record<string, unknown>) };
   if (typeof obj.id !== 'string' || !obj.id.trim()) obj.id = newId(ID_PREFIX[collection] ?? collection.slice(0, 3));
+  // Campos que o arquivo não traz ficam "não informados" (null), em vez de receberem um valor padrão inventado.
+  const unset = (...keys: string[]) => {
+    for (const k of keys) if (!(k in obj) || obj[k] === undefined || obj[k] === '') obj[k] = null;
+  };
   if (collection === 'events') {
     if (!('date' in obj) || obj.date === undefined || obj.date === '') obj.date = null;
     if (obj.date === null && !obj.datePrecision) obj.datePrecision = 'unknown';
+    unset('importance', 'isFirstTime', 'sourceType');
   }
+  if (collection === 'words') unset('confirmation');
+  if (collection === 'growth') unset('kind');
   return obj;
 }
 
@@ -183,7 +198,7 @@ export function validateDataset(raw: Record<string, unknown>): { dataset: Datase
   return { dataset: datasetSchema.parse(ds), rejected };
 }
 
-function parseJSONText(text: string): { dataset: Dataset; rejected: ParsedImport['rejected']; warnings: string[] } {
+function parseJSONText(text: string): { dataset: Dataset; rejected: ParsedImport['rejected']; warnings: string[]; sourceInfo: SourceInfo | null } {
   let raw: unknown;
   try {
     raw = JSON.parse(text.replace(/^\uFEFF/, ''));
@@ -193,16 +208,17 @@ function parseJSONText(text: string): { dataset: Dataset; rejected: ParsedImport
   const warnings: string[] = [];
   if (raw && typeof raw === 'object' && !Array.isArray(raw) && 'format' in raw && (raw as { format: unknown }).format !== DATA_FORMAT)
     warnings.push(`Formato "${String((raw as { format: unknown }).format)}" diferente do esperado; tentando importar mesmo assim.`);
+  const adapted = adaptExternalStructure(raw);
   let migrated: Record<string, unknown>;
   try {
-    migrated = migrateDataset(raw) as Record<string, unknown>;
+    migrated = migrateDataset(adapted.data) as Record<string, unknown>;
   } catch (err) {
     if (err instanceof UnsupportedVersionError)
       throw new Error('Este arquivo foi criado por uma versão mais nova do aplicativo. Atualize o aplicativo para importá-lo.', { cause: err });
     throw err;
   }
   const { dataset, rejected } = validateDataset(migrated);
-  return { dataset, rejected, warnings };
+  return { dataset, rejected, warnings, sourceInfo: adapted.info };
 }
 
 export async function parseImportFile(file: File | Blob, opts: { password?: string; csv?: CsvContext; name?: string } = {}): Promise<ParsedImport> {
@@ -263,10 +279,21 @@ export async function parseImportFile(file: File | Blob, opts: { password?: stri
       warnings: [],
       newPeople: result.newPeople,
       newCategories: result.newCategories,
+      csvColumns: result.columns,
     };
   }
   const parsed = parseJSONText(text);
-  return { kind: 'json', dataset: parsed.dataset, blobs: new Map(), manifest: null, rejected: parsed.rejected, warnings: parsed.warnings, newPeople: [], newCategories: [] };
+  return {
+    kind: 'json',
+    dataset: parsed.dataset,
+    blobs: new Map(),
+    manifest: null,
+    rejected: parsed.rejected,
+    warnings: parsed.warnings,
+    newPeople: [],
+    newCategories: [],
+    sourceInfo: parsed.sourceInfo,
+  };
 }
 
 /**
@@ -274,7 +301,7 @@ export async function parseImportFile(file: File | Blob, opts: { password?: stri
  * linhas de CSV com id existente só alteram as colunas presentes no CSV.
  */
 export function prepareIncoming(parsed: ParsedImport, current: Dataset): Dataset {
-  if (parsed.kind === 'csv') return { ...parsed.dataset, events: overlayCsvEvents(parsed.dataset.events, current.events) };
+  if (parsed.kind === 'csv') return { ...parsed.dataset, events: overlayCsvEvents(parsed.dataset.events, current.events, parsed.csvColumns) };
   if (parsed.kind === 'json') return linkReferencesByName(parsed.dataset, current);
   return parsed.dataset;
 }
@@ -333,16 +360,38 @@ export interface CollectionPlan {
   added: number;
   updated: number;
   identical: number;
-  /** Mesmo id, versão local mais recente (mantida no modo mesclar). */
+  /** Mesmo id, versão local mais recente pela data de atualização (mantida no modo mesclar). */
   olderIgnored: number;
+  /** Mesmo id, editado no aplicativo depois da última importação; o arquivo não traz data de atualização. Mantido, salvo se o usuário escolher substituir. */
+  keptLocal: number;
   /** Conteúdo igual a um registro existente com outro id (provável duplicado). */
   contentDuplicates: number;
+}
+
+export interface RecordChange {
+  collection: CollectionName;
+  id: string;
+  label: string;
+  fields: string[];
+}
+
+export interface ProfileChange {
+  field: keyof Profile;
+  from: unknown;
+  to: unknown;
 }
 
 export interface ImportPlan {
   collections: Record<CollectionName, CollectionPlan>;
   duplicateEvents: Array<{ incoming: MemoryEvent; existing: MemoryEvent }>;
+  /** Registros que o arquivo altera (e que não foram editados no aplicativo). */
+  updates: RecordChange[];
+  /** Registros editados no aplicativo que o arquivo traria de volta à versão dele. */
+  localEdits: RecordChange[];
+  /** Pessoas do arquivo com o mesmo nome de uma pessoa existente, mas outro identificador. */
+  samePersonName: Array<{ incoming: Person; existing: Person }>;
   profileChange: boolean;
+  profileChanges: ProfileChange[];
   blobCount: number;
 }
 
@@ -358,17 +407,113 @@ export function eventContentKey(e: Pick<MemoryEvent, 'date' | 'title'>): string 
     .trim()}`;
 }
 
+type Rec = { id: string; updatedAt?: string | null; createdAt?: string | null; deletedAt?: string | null } & Record<string, unknown>;
+
+export type MergeAction = 'add' | 'identical' | 'update' | 'keepLocal' | 'olderIgnored';
+
+export interface MergeDecision {
+  action: MergeAction;
+  /** Campos de conteúdo que mudariam. */
+  fields: string[];
+  /** Registro a gravar (para add e update). */
+  merged: Rec | null;
+}
+
+/** Controle interno, não conteúdo: não conta como diferença. */
+const BOOKKEEPING = ['history', 'createdAt', 'updatedAt'];
+
+function recordLabel(c: CollectionName, r: Rec): string {
+  const v =
+    c === 'events'
+      ? r.title
+      : c === 'words'
+        ? r.word
+        : c === 'people'
+          ? r.name
+          : c === 'categories'
+            ? r.label
+            : c === 'growth'
+              ? r.date
+              : c === 'letters' || c === 'stories'
+                ? r.title
+                : null;
+  return typeof v === 'string' && v ? v : r.id;
+}
+
+/**
+ * Decide o que fazer com um registro recebido que tem o mesmo id de um existente.
+ *
+ * - Conteúdo igual (ignorando histórico e datas de controle) → igual, nada é gravado.
+ * - Ambos com data de atualização → prevalece a mais recente (backups do próprio aplicativo).
+ * - Arquivo sem data de atualização (ex.: arquivo de marcos) e registro editado no aplicativo
+ *   (tem `updatedAt`) → a edição local é mantida, salvo `overwriteLocal`.
+ * - Arquivo sem data e registro nunca editado no aplicativo → o arquivo é a fonte: atualiza.
+ *
+ * Mídias e comentários adicionados no aplicativo são preservados quando o arquivo não traz nenhum.
+ * Arquivos sem data de atualização não apagam nem restauram registros (a lixeira local prevalece).
+ */
+export function decideMerge(c: CollectionName, cur: Rec | undefined, item: Rec, overwriteLocal = false): MergeDecision {
+  if (!cur) return { action: 'add', fields: [], merged: item };
+  const external = !item.updatedAt;
+  const candidate: Rec = { ...item };
+  if (Array.isArray(candidate.media) && !candidate.media.length && Array.isArray(cur.media) && cur.media.length) candidate.media = cur.media;
+  if (c === 'events' && Array.isArray(candidate.comments) && !candidate.comments.length && Array.isArray(cur.comments) && cur.comments.length) candidate.comments = cur.comments;
+  if (external) candidate.deletedAt = cur.deletedAt ?? null;
+  const keys = new Set([...Object.keys(cur), ...Object.keys(candidate)]);
+  const fields = [...keys].filter((k) => !BOOKKEEPING.includes(k) && stable(cur[k]) !== stable(candidate[k])).sort();
+  if (!fields.length) return { action: 'identical', fields, merged: null };
+  const merged: Rec = { ...candidate, createdAt: cur.createdAt ?? candidate.createdAt ?? null };
+  if (c === 'events') {
+    // Histórico: união dos dois, em ordem.
+    const seen = new Set<string>();
+    merged.history = [...((cur.history as HistoryEntry[]) ?? []), ...((item.history as HistoryEntry[]) ?? [])]
+      .filter((h) => {
+        const k = `${h.at}|${h.action}|${h.note ?? ''}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      })
+      .sort((a, b) => a.at.localeCompare(b.at));
+  }
+  if (item.updatedAt && cur.updatedAt) return item.updatedAt > cur.updatedAt ? { action: 'update', fields, merged } : { action: 'olderIgnored', fields, merged: null };
+  if (external && cur.updatedAt && !overwriteLocal) return { action: 'keepLocal', fields, merged: null };
+  return { action: 'update', fields, merged };
+}
+
+const PROFILE_FIELDS = ['displayName', 'fullName', 'birthDate', 'birthTime', 'birthPlace', 'sex', 'heroBlobId', 'coverQuote', 'bookTitle'] as const satisfies ReadonlyArray<
+  keyof Profile
+>;
+
+/** Campos do perfil que o arquivo informa e que diferem do atual. Campos vazios no arquivo nunca apagam os atuais. */
+export function profileChanges(current: Profile | null, incoming: Profile | null): ProfileChange[] {
+  if (!incoming) return [];
+  return PROFILE_FIELDS.filter((f) => incoming[f] !== null && incoming[f] !== undefined && incoming[f] !== '' && stable(incoming[f]) !== stable(current?.[f] ?? null)).map((f) => ({
+    field: f,
+    from: current?.[f] ?? null,
+    to: incoming[f],
+  }));
+}
+
 export function analyzeImport(current: Dataset, incoming: Dataset, blobCount = 0): ImportPlan {
   const collections = {} as Record<CollectionName, CollectionPlan>;
+  const updates: RecordChange[] = [];
+  const localEdits: RecordChange[] = [];
   for (const c of COLLECTIONS) {
-    const existing = new Map((current[c] as Array<{ id: string; updatedAt?: string | null }>).map((x) => [x.id, x]));
-    const plan: CollectionPlan = { incoming: (incoming[c] as unknown[]).length, added: 0, updated: 0, identical: 0, olderIgnored: 0, contentDuplicates: 0 };
-    for (const item of incoming[c] as Array<{ id: string; updatedAt?: string | null }>) {
+    const existing = new Map((current[c] as unknown as Rec[]).map((x) => [x.id, x]));
+    const plan: CollectionPlan = { incoming: (incoming[c] as unknown[]).length, added: 0, updated: 0, identical: 0, olderIgnored: 0, keptLocal: 0, contentDuplicates: 0 };
+    for (const item of incoming[c] as unknown as Rec[]) {
       const cur = existing.get(item.id);
-      if (!cur) plan.added++;
-      else if (stable(cur) === stable(item)) plan.identical++;
-      else if (cur.updatedAt && item.updatedAt && cur.updatedAt > item.updatedAt) plan.olderIgnored++;
-      else plan.updated++;
+      const d = decideMerge(c, cur, item);
+      if (d.action === 'add') plan.added++;
+      else if (d.action === 'identical') plan.identical++;
+      else if (d.action === 'olderIgnored') plan.olderIgnored++;
+      else if (d.action === 'keepLocal') {
+        plan.keptLocal++;
+        localEdits.push({ collection: c, id: item.id, label: recordLabel(c, cur!), fields: d.fields });
+      } else {
+        plan.updated++;
+        updates.push({ collection: c, id: item.id, label: recordLabel(c, item), fields: d.fields });
+      }
     }
     collections[c] = plan;
   }
@@ -381,7 +526,15 @@ export function analyzeImport(current: Dataset, incoming: Dataset, blobCount = 0
     if (match) duplicateEvents.push({ incoming: e, existing: match });
   }
   collections.events.contentDuplicates = duplicateEvents.length;
-  return { collections, duplicateEvents, profileChange: !!incoming.profile && stable(incoming.profile) !== stable(current.profile), blobCount };
+  const personIds = new Set(current.people.map((p) => p.id));
+  const samePersonName: ImportPlan['samePersonName'] = [];
+  for (const p of incoming.people) {
+    if (personIds.has(p.id)) continue;
+    const match = current.people.find((x) => !x.deletedAt && [x.name, x.nickname].some((n) => n && normalizeText(n) === normalizeText(p.name)));
+    if (match) samePersonName.push({ incoming: p, existing: match });
+  }
+  const changes = profileChanges(current.profile, incoming.profile);
+  return { collections, duplicateEvents, updates, localEdits, samePersonName, profileChange: changes.length > 0, profileChanges: changes, blobCount };
 }
 
 // --------------------------------------------------------------------------
@@ -392,8 +545,10 @@ export interface ApplyOptions {
   mode: 'merge' | 'replace';
   /** Ignora acontecimentos novos que parecem duplicados por conteúdo (mesma data e título). */
   skipContentDuplicates: boolean;
-  /** Substitui o perfil pelo do arquivo (no modo mesclar). */
+  /** Aplica ao perfil os campos que o arquivo informa (no modo mesclar). Campos vazios no arquivo não apagam os atuais. */
   importProfile: boolean;
+  /** Substitui registros editados no aplicativo pela versão do arquivo (arquivos sem data de atualização). */
+  overwriteLocal?: boolean;
 }
 
 /** Cria pessoas e categorias novas citadas por nome em CSV e troca os marcadores "nova:" pelos ids. */
@@ -451,24 +606,32 @@ export async function applyImport(
     for (const id of await adapter.listBlobIds()) await adapter.removeBlob(id);
   }
   const skip = new Set(opts.skipContentDuplicates && opts.mode === 'merge' ? analyzeImport(current, incoming).duplicateEvents.map((d) => d.incoming.id) : []);
+  const now = nowISO();
   for (const c of COLLECTIONS) {
-    const existing = new Map(opts.mode === 'merge' ? (current[c] as Array<{ id: string; updatedAt?: string | null }>).map((x) => [x.id, x]) : []);
-    const items = (incoming[c] as Array<{ id: string; updatedAt?: string | null }>).filter((item) => {
-      if (c === 'events' && skip.has(item.id)) return false;
-      const cur = existing.get(item.id);
-      if (!cur) return true;
-      if (stable(cur) === stable(item)) return false;
-      if (cur.updatedAt && item.updatedAt && cur.updatedAt > item.updatedAt) return false;
-      return true;
-    });
-    if (c === 'events') {
-      // Registra a importação no histórico de cada acontecimento.
-      for (const item of items as MemoryEvent[]) item.history = [...item.history, { at: nowISO(), action: 'imported' as const, fields: [], note: null }].slice(-50);
+    const existing = new Map(opts.mode === 'merge' ? (current[c] as unknown as Rec[]).map((x) => [x.id, x]) : []);
+    const items: Rec[] = [];
+    for (const item of incoming[c] as unknown as Rec[]) {
+      if (c === 'events' && skip.has(item.id)) continue;
+      const d = decideMerge(c, existing.get(item.id), item, opts.overwriteLocal);
+      if (!d.merged) continue;
+      if (c === 'events') {
+        // Registra a importação no histórico do acontecimento, com os campos alterados.
+        const history = (d.merged.history as HistoryEntry[]) ?? [];
+        d.merged.history = [...history, { at: now, action: 'imported' as const, fields: d.action === 'update' ? d.fields : [], note: null }].slice(-60);
+      }
+      items.push(d.merged);
     }
     if (items.length) await adapter.putMany(c, items as never);
     written += items.length;
   }
-  if (incoming.profile && (opts.mode === 'replace' || opts.importProfile)) await adapter.putProfile({ ...incoming.profile, updatedAt: nowISO() });
+  if (incoming.profile && opts.mode === 'replace') await adapter.putProfile({ ...incoming.profile, updatedAt: now });
+  else if (incoming.profile && opts.importProfile) {
+    const changes = profileChanges(current.profile, incoming.profile);
+    if (changes.length) {
+      const base = current.profile ?? profileSchema.parse({});
+      await adapter.putProfile({ ...base, ...Object.fromEntries(changes.map((ch) => [ch.field, ch.to])), updatedAt: now });
+    }
+  }
   let blobCount = 0;
   for (const [id, { bytes, type }] of blobs) {
     await adapter.putBlob(id, new Blob([bytes as BlobPart], { type }));
@@ -504,6 +667,13 @@ export interface BackupRecord {
   events: number;
   media: number;
   size: number;
+  /** Ausente em registros antigos (eram todos exportações). */
+  direction?: 'export' | 'import';
+  /** Importação: resumo do que foi gravado. */
+  summary?: { added: number; updated: number; kept: number; identical: number };
+  /** Importação de estrutura externa: notas e data de referência do arquivo. */
+  notes?: string[];
+  asOf?: string | null;
 }
 
 export async function recordBackup(adapter: StorageAdapter, rec: BackupRecord) {

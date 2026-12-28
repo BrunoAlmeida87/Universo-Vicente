@@ -49,8 +49,16 @@ describe('privacidade', () => {
     for (const f of files) expect(allowed.test(f), f).toBe(true);
   });
 
+  it('fixtures de teste são fictícios e não ficam na pasta pública', () => {
+    const fixtures = walk(join(root, 'src', 'test', 'fixtures'));
+    for (const f of fixtures) {
+      expect(relative(root, f)).toMatch(/\.exemplo\.json$/);
+      expect(readFileSync(f, 'utf-8')).toMatch(/fictício/i);
+    }
+  });
+
   it('o .gitignore protege dados privados e backups', () => {
     const gi = readFileSync(join(root, '.gitignore'), 'utf-8');
-    for (const p of ['.private-patterns', '*.uvbackup', '.env']) expect(gi).toContain(p);
+    for (const p of ['.private-patterns', '*.uvbackup', '.env', '[Mm]arcos-*.json', '*-real.json']) expect(gi).toContain(p);
   });
 });

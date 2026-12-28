@@ -35,5 +35,10 @@ backups/
 *.uvzip
 universo-vicente-backup-*.zip
 universo-vicente-*.json
+# Arquivos de marcos com dados reais (ex.: "Marcos-Vicente.json")
+[Mm]arcos-*.json
+[Mm]arcos_*.json
+*-real.json
+*.real.json
 !docs/schema/*.json
 .private-patterns

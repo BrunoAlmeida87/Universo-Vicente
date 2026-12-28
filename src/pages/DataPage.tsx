@@ -27,6 +27,7 @@ import { useData, currentDataset } from '@/stores/data';
 import { useSession } from '@/stores/session';
 import { useFilters } from '@/stores/filters';
 import { confirmDialog, toast, useUI } from '@/stores/ui';
+import { formatShortDate } from '@/lib/dates';
 import { useActiveEvents, useBirthDate, useCategoryMap, useFilteredEvents, usePeopleMap, useCategories, useActivePeople } from '@/hooks/useAppData';
 import { getActiveAdapter } from '@/services/repository';
 import {
@@ -224,7 +225,7 @@ export default function DataPage() {
     people: allPeople.filter((l) => l.deletedAt),
   };
   const trashCount = Object.values(trash).reduce((a, l) => a + l.length, 0);
-  const lastBackup = history.find((h) => h.kind === 'zip' || h.kind === 'encrypted');
+  const lastBackup = history.find((h) => h.direction !== 'import' && (h.kind === 'zip' || h.kind === 'encrypted'));
 
   const run = async (label: string, fn: () => Promise<void>) => {
     setBusy(label);
@@ -244,7 +245,14 @@ export default function DataPage() {
       const { bytes, manifest } = await buildBackupZip(adapter, ds);
       const out = password ? await encryptBackup(bytes, password) : bytes;
       downloadBytes(out, backupFileName(password ? 'uvbackup' : 'zip', isDemo), password ? 'application/octet-stream' : 'application/zip');
-      await recordBackup(adapter, { at: manifest.createdAt, kind: password ? 'encrypted' : 'zip', events: ds.events.length, media: manifest.media.length, size: out.byteLength });
+      await recordBackup(adapter, {
+        at: manifest.createdAt,
+        direction: 'export',
+        kind: password ? 'encrypted' : 'zip',
+        events: ds.events.length,
+        media: manifest.media.length,
+        size: out.byteLength,
+      });
       await refreshStorage();
       toast({
         kind: 'success',
@@ -278,7 +286,7 @@ export default function DataPage() {
     const ds = currentDataset();
     if (onlyFiltered) ds.events = filtered;
     downloadBytes(datasetToJSON(ds), backupFileName('json', isDemo).replace('backup', onlyFiltered ? 'filtrado' : 'dados'), 'application/json');
-    void recordBackup(getActiveAdapter(), { at: new Date().toISOString(), kind: 'json', events: ds.events.length, media: 0, size: 0 }).then(refreshStorage);
+    void recordBackup(getActiveAdapter(), { at: new Date().toISOString(), direction: 'export', kind: 'json', events: ds.events.length, media: 0, size: 0 }).then(refreshStorage);
   };
   const exportCSV = () => downloadBytes(eventsToCSV(exportEvents), backupFileName('csv', isDemo).replace('backup', 'memorias'), 'text/csv;charset=utf-8');
   const exportPDF = () =>
@@ -584,19 +592,32 @@ export default function DataPage() {
             icon={History}
             tone="#F2CE78"
             title="Histórico"
-            description={history.length ? 'Backups e exportações feitos neste espaço.' : 'Nenhum backup registrado neste espaço.'}
+            description={history.length ? 'Backups, exportações e importações feitos neste espaço.' : 'Nenhum backup registrado neste espaço.'}
           >
             {history.length > 0 && (
               <ul className="w-full space-y-1 text-xs text-ink-soft">
                 {history.slice(0, 8).map((h) => (
-                  <li key={h.at + h.kind} className="flex justify-between gap-2">
-                    <span>
-                      {new Date(h.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} ·{' '}
-                      {{ zip: 'ZIP', encrypted: 'criptografado', json: 'JSON', csv: 'CSV', pdf: 'PDF' }[h.kind]}
-                    </span>
-                    <span className="tabular-nums">
-                      {h.events} mem.{h.size ? ` · ${formatBytes(h.size)}` : ''}
-                    </span>
+                  <li key={h.at + h.kind + (h.direction ?? '')}>
+                    <div className="flex justify-between gap-2">
+                      <span>
+                        {new Date(h.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · {h.direction === 'import' ? 'importação ' : ''}
+                        {{ zip: 'ZIP', encrypted: 'criptografado', json: 'JSON', csv: 'CSV', pdf: 'PDF' }[h.kind]}
+                      </span>
+                      <span className="tabular-nums">
+                        {h.summary ? `+${h.summary.added} · ${h.summary.updated} atual. · ${h.summary.kept} mantidos` : `${h.events} mem.`}
+                        {h.size ? ` · ${formatBytes(h.size)}` : ''}
+                      </span>
+                    </div>
+                    {h.notes && h.notes.length > 0 && (
+                      <details className="mt-0.5 text-ink-faint">
+                        <summary className="cursor-pointer">Notas do arquivo{h.asOf ? ` (referência ${formatShortDate(h.asOf)})` : ''}</summary>
+                        <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                          {h.notes.map((n) => (
+                            <li key={n}>{n}</li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                   </li>
                 ))}
               </ul>
