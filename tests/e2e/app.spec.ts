@@ -11,6 +11,20 @@ const ROUTES = [
   '#/explorar/constelacoes',
   '#/explorar/livro',
   '#/explorar/galeria',
+  '#/painel',
+  '#/crescimento',
+  '#/dicionario',
+  '#/primeiras-vezes',
+  '#/neste-dia',
+  '#/maquina-do-tempo',
+  '#/comparar',
+  '#/pessoas',
+  '#/pessoas/mae',
+  '#/mapa',
+  '#/retrospectiva',
+  '#/cartas',
+  '#/historias',
+  '#/pixels',
   '#/memoria/nova',
   '#/dados',
   '#/configuracoes',
@@ -227,6 +241,155 @@ test('dicionário: adiciona, busca sem acentos, abre, edita e exclui uma palavra
   expect(errors).toEqual([]);
 });
 
+test('pessoas: cadastra, abre a linha do tempo própria, exclui e desfaz', async ({ page }) => {
+  const errors = trackErrors(page);
+  await openDemo(page);
+  await page.goto('./#/pessoas');
+  await page.getByRole('button', { name: 'Nova pessoa' }).first().click();
+  const form = page.getByRole('dialog', { name: 'Nova pessoa' });
+  await form.getByRole('textbox', { name: 'Nome' }).fill('Bisa Olga');
+  await form.getByRole('combobox', { name: 'Relação' }).selectOption('outro');
+  await form.getByRole('combobox', { name: 'Dia do aniversário' }).selectOption('29');
+  await form.getByRole('combobox', { name: 'Mês do aniversário' }).selectOption('2');
+  await form.getByRole('button', { name: 'Salvar' }).click();
+  await expect(form).toBeHidden();
+  await page.getByRole('link', { name: /Bisa Olga/ }).click();
+  await expect(page.getByRole('heading', { name: 'Bisa Olga', level: 1 })).toBeVisible();
+  await expect(page.getByText('Ainda sem memórias juntos')).toBeVisible();
+  await expect(page.getByText(/Aniversário: 29 de fevereiro/)).toBeVisible();
+  await page.getByRole('button', { name: 'Excluir Bisa Olga' }).click();
+  await page
+    .getByRole('alertdialog')
+    .or(page.getByRole('dialog', { name: /Excluir/ }))
+    .getByRole('button', { name: 'Excluir' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Pessoas importantes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Bisa Olga/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Desfazer' }).click();
+  await expect(page.getByRole('link', { name: /Bisa Olga/ })).toBeVisible();
+
+  await page.goto('./#/pessoas/mae');
+  await expect(page.getByRole('heading', { name: /Linha do tempo com/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Filtrar memórias' }).click();
+  await expect(page).toHaveURL(/explorar\/vertical/);
+  await expect(page.getByRole('button', { name: /Filtros \(1 ativo\)/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('cartas: sela até uma data, esconde o texto e permite ler antes com confirmação', async ({ page }) => {
+  const errors = trackErrors(page);
+  await openDemo(page);
+  await page.goto('./#/cartas');
+  await page.getByRole('button', { name: 'Escrever carta' }).click();
+  const form = page.getByRole('dialog', { name: 'Nova carta para o futuro' });
+  await form.getByRole('textbox', { name: 'Título' }).fill('Para o dia da formatura');
+  await form.getByRole('textbox', { name: 'Carta' }).fill('Texto secreto da carta de teste.');
+  await form.getByRole('radio', { name: 'Numa data' }).click();
+  await form.getByLabel('Data de abertura').fill('2040-12-20');
+  await form.getByRole('button', { name: 'Selar carta' }).click();
+  await expect(form).toBeHidden();
+  const card = page.getByRole('button', { name: /Para o dia da formatura/ });
+  await expect(card).toContainText('Selada');
+  await expect(page.getByText('Texto secreto da carta de teste.')).toHaveCount(0);
+  await card.click();
+  const reader = page.getByRole('dialog', { name: 'Para o dia da formatura' });
+  await expect(reader.getByText('Carta selada')).toBeVisible();
+  await reader.getByRole('button', { name: 'Ler antes da data' }).click();
+  await page
+    .getByRole('alertdialog')
+    .or(page.getByRole('dialog', { name: 'Abrir antes da data?' }))
+    .getByRole('button', { name: 'Ler agora' })
+    .click();
+  await expect(reader.getByText('Texto secreto da carta de teste.')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('mapa: nenhuma conexão externa sem consentimento; blocos do OpenStreetMap só depois de autorizar', async ({ page }) => {
+  const errors = trackErrors(page);
+  const tiles: string[] = [];
+  await page.route('https://tile.openstreetmap.org/**', (route) => {
+    tiles.push(route.request().url());
+    return route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64'),
+    });
+  });
+  const external: string[] = [];
+  page.on('request', (r) => {
+    const u = new URL(r.url());
+    if (/^https?:$/.test(u.protocol) && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') external.push(u.hostname);
+  });
+  await openDemo(page);
+  await page.goto('./#/mapa');
+  await expect(page.locator('.uv-pin, .uv-cluster').first()).toBeVisible();
+  await expect(page.getByText('Mapa offline.')).toBeVisible();
+  await page.getByRole('button', { name: /Praia da Enseada/ }).click();
+  await expect(page.getByRole('heading', { name: 'Praia da Enseada' })).toBeVisible();
+  await page.getByRole('button', { name: 'Filtrar tudo por este local' }).click();
+  await expect(page.getByText(/2 memórias em 1 lugar/)).toBeVisible();
+  expect(external, 'requisições externas antes do consentimento').toEqual([]);
+
+  await page.getByRole('button', { name: 'Ativar ruas' }).click();
+  await page
+    .getByRole('alertdialog')
+    .or(page.getByRole('dialog', { name: 'Ativar mapa com ruas?' }))
+    .getByRole('button', { name: 'Ativar ruas' })
+    .click();
+  await expect(page.getByText('Ruas do OpenStreetMap ativadas.')).toBeVisible();
+  await expect.poll(() => tiles.length).toBeGreaterThan(0);
+  expect(new Set(external)).toEqual(new Set(['tile.openstreetmap.org']));
+  await page.getByRole('button', { name: 'Voltar ao modo offline' }).click();
+  await expect(page.getByText('Mapa offline.')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('retrospectiva: navega pelo teclado e exporta cartões 1080×1920', async ({ page }) => {
+  const errors = trackErrors(page);
+  await openDemo(page);
+  await page.goto('./#/retrospectiva');
+  const pos = page.locator('span[aria-live="polite"]');
+  await expect(pos).toContainText('1 /');
+  await page.keyboard.press('ArrowRight');
+  await expect(pos).toContainText('2 /');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Exportar este cartão/ }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^retrospectiva-\d{4}-02-numeros\.png$/);
+  const fs = await import('node:fs');
+  const png = fs.readFileSync((await download.path())!);
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
+  await page.getByRole('combobox', { name: 'Período' }).selectOption('vida-1');
+  await expect(page).toHaveURL(/retrospectiva\/vida-1/);
+  await expect(page.getByText('do nascimento ao 1º aniversário')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('frases e histórias, pixels e máquina do tempo respondem às interações', async ({ page }) => {
+  const errors = trackErrors(page);
+  await openDemo(page);
+  await page.goto('./#/historias');
+  await page.getByRole('button', { name: 'Nova', exact: true }).click();
+  const form = page.getByRole('dialog', { name: 'Nova frase ou história' });
+  await form.getByRole('textbox', { name: 'A frase, como foi dita' }).fill('Olha o balão azul de teste!');
+  await form.getByRole('button', { name: 'Salvar' }).click();
+  await page.getByRole('textbox', { name: 'Buscar' }).fill('balao azul de teste');
+  await expect(page.getByText('1 registro')).toBeVisible();
+  await expect(page.getByText('“Olha o balão azul de teste!”')).toBeVisible();
+
+  await page.goto('./#/pixels');
+  const day = page.locator('[role="grid"] button').first();
+  const label = await day.getAttribute('aria-label');
+  await day.click();
+  await expect(page.getByRole('heading', { level: 2, name: label!.split(':')[0] })).toBeVisible();
+  await page.getByRole('radio', { name: 'Quantidade' }).click();
+  await page.getByRole('button', { name: /^Ver tabela:/ }).click();
+  await expect(page.getByRole('region', { name: /Tabela/ })).toContainText('Dias com registro');
+
+  await page.goto('./#/maquina-do-tempo');
+  await page.getByRole('button', { name: '1 ano', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 2, name: '1 ano' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('funciona offline depois do primeiro acesso', async ({ page, context }) => {
   await openDemo(page);
   await page.evaluate(async () => {
@@ -258,7 +421,20 @@ for (const [w, h] of SIZES) {
     await page.setViewportSize({ width: w, height: h });
     const errors = trackErrors(page);
     await openDemo(page);
-    for (const route of ['#/', '#/explorar/vertical', '#/explorar/horizontal', '#/explorar/categorias', '#/memoria/nova', '#/dados', '#/configuracoes']) {
+    for (const route of [
+      '#/',
+      '#/explorar/vertical',
+      '#/explorar/horizontal',
+      '#/explorar/categorias',
+      '#/painel',
+      '#/comparar',
+      '#/mapa',
+      '#/retrospectiva',
+      '#/pixels',
+      '#/memoria/nova',
+      '#/dados',
+      '#/configuracoes',
+    ]) {
       await page.goto(`./${route}`);
       await expect(page.locator('main h1').first()).toBeVisible();
       await page.waitForTimeout(150);

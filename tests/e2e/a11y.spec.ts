@@ -2,7 +2,28 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { openDemo } from './helpers';
 
-const PAGES = ['#/', '#/explorar/vertical', '#/explorar/categorias', '#/painel', '#/crescimento', '#/dicionario', '#/memoria/nova', '#/dados', '#/configuracoes'];
+const PAGES = [
+  '#/',
+  '#/explorar/vertical',
+  '#/explorar/categorias',
+  '#/painel',
+  '#/crescimento',
+  '#/dicionario',
+  '#/primeiras-vezes',
+  '#/neste-dia',
+  '#/maquina-do-tempo',
+  '#/comparar',
+  '#/pessoas',
+  '#/pessoas/mae',
+  '#/mapa',
+  '#/retrospectiva',
+  '#/cartas',
+  '#/historias',
+  '#/pixels',
+  '#/memoria/nova',
+  '#/dados',
+  '#/configuracoes',
+];
 
 for (const theme of ['light', 'dark'] as const) {
   test(`acessibilidade (axe) e contraste — tema ${theme === 'light' ? 'claro' : 'escuro'}`, async ({ page }) => {
