@@ -200,15 +200,12 @@
 }
 
 @utility paper-grain {
-  background-image:
-    radial-gradient(circle at 20% 15%, rgb(242 206 120 / 0.08), transparent 40%),
-    radial-gradient(circle at 85% 0%, rgb(168 200 232 / 0.12), transparent 35%);
+  background-image: radial-gradient(circle at 20% 15%, rgb(242 206 120 / 0.08), transparent 40%), radial-gradient(circle at 85% 0%, rgb(168 200 232 / 0.12), transparent 35%);
 }
 
 @utility night-sky {
   background:
-    radial-gradient(ellipse at 20% 10%, rgb(184 166 217 / 0.22), transparent 50%),
-    radial-gradient(ellipse at 80% 90%, rgb(168 200 232 / 0.16), transparent 55%),
+    radial-gradient(ellipse at 20% 10%, rgb(184 166 217 / 0.22), transparent 50%), radial-gradient(ellipse at 80% 90%, rgb(168 200 232 / 0.16), transparent 55%),
     linear-gradient(180deg, #0b1322 0%, #132138 60%, #1a2a45 100%);
 }
 
@@ -355,4 +352,92 @@
   .nav-group-label {
     margin-bottom: 2px;
   }
+}
+
+/* ——— Mapa de memórias (Leaflet) ——— */
+.uv-map.leaflet-container {
+  background: color-mix(in oklab, var(--color-sky) 28%, var(--uv-bg));
+  font-family: inherit;
+  border-radius: inherit;
+}
+.dark .uv-map.leaflet-container {
+  background: #0a1220;
+}
+.uv-map .leaflet-control-zoom a,
+.uv-map .leaflet-control-attribution {
+  background: var(--uv-surface);
+  color: var(--uv-ink);
+  border-color: var(--uv-line);
+}
+.uv-map .leaflet-control-attribution a {
+  color: var(--uv-ink-soft);
+}
+.uv-map .leaflet-bar {
+  border: 1px solid var(--uv-line-strong);
+  box-shadow: none;
+}
+.uv-tiles-dark {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+.uv-cluster span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--uv-ink);
+  color: var(--uv-bg);
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow:
+    0 0 0 4px color-mix(in oklab, var(--uv-ink) 22%, transparent),
+    0 0 0 2px var(--uv-surface) inset;
+}
+.uv-pin span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--uv-surface);
+  color: var(--uv-ink);
+  border: 2px solid var(--uv-ink);
+  font-weight: 700;
+  font-size: 12px;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.18);
+}
+.uv-pin b {
+  transform: rotate(45deg);
+  font-weight: 700;
+}
+.uv-pin.is-selected span {
+  background: var(--uv-gold);
+  color: #17283a;
+  border-color: #17283a;
+}
+.uv-pin span,
+.uv-cluster span {
+  transition: transform 0.15s;
+}
+.uv-cluster:hover span,
+.uv-cluster:focus-visible span {
+  transform: scale(1.08);
+}
+.leaflet-marker-icon:focus-visible {
+  outline: 2px solid var(--uv-focus);
+  outline-offset: 3px;
+  border-radius: 9999px;
+}
+.uv-map-tip.leaflet-tooltip {
+  background: var(--uv-surface);
+  color: var(--uv-ink);
+  border: 1px solid var(--uv-line);
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 12.5px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+}
+.uv-map-tip.leaflet-tooltip-top::before {
+  border-top-color: var(--uv-surface);
 }
