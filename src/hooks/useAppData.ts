@@ -114,3 +114,10 @@ export function useReducedMotion(): boolean {
   const motion = useUI((s) => s.motion);
   return motion === 'reduce' || (motion === 'system' && pref);
 }
+
+/** Tema efetivo (escolha do app ou do sistema). */
+export function useIsDark(): boolean {
+  const theme = useUI((s) => s.theme);
+  const prefersDark = useMediaQuery('(prefers-color-scheme: dark)');
+  return theme === 'dark' || (theme === 'system' && prefersDark);
+}

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { openDemo } from './helpers';
 
-const PAGES = ['#/', '#/explorar/vertical', '#/explorar/categorias', '#/memoria/nova', '#/dados', '#/configuracoes'];
+const PAGES = ['#/', '#/explorar/vertical', '#/explorar/categorias', '#/painel', '#/memoria/nova', '#/dados', '#/configuracoes'];
 
 for (const theme of ['light', 'dark'] as const) {
   test(`acessibilidade (axe) e contraste — tema ${theme === 'light' ? 'claro' : 'escuro'}`, async ({ page }) => {
@@ -11,7 +11,9 @@ for (const theme of ['light', 'dark'] as const) {
     for (const route of PAGES) {
       await page.goto(`./${route}`);
       await expect(page.locator('main h1').first()).toBeVisible();
-      await page.waitForTimeout(300);
+      // O contraste é medido no estado final: espera as animações de entrada (opacidade) terminarem.
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+      await page.waitForTimeout(150);
       const results = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'] })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
