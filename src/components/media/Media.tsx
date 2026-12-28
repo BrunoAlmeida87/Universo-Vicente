@@ -78,7 +78,8 @@ export function MediaImage({ media, variant = 'thumb', className, imgClassName, 
   const isVideo = media.type === 'video';
   const { src, error } = useMediaSrc(media, variant, !lazy || inView);
   const [loaded, setLoaded] = useState(false);
-  const ratio = media.width && media.height ? media.width / media.height : undefined;
+  // Uma classe aspect-* explícita prevalece sobre a proporção natural da mídia.
+  const ratio = className?.includes('aspect-') ? undefined : media.width && media.height ? media.width / media.height : undefined;
 
   return (
     <div ref={ref} data-sensitive="media" className={cn('relative overflow-hidden bg-surface-2', className)} style={{ aspectRatio: ratio, ...style }}>

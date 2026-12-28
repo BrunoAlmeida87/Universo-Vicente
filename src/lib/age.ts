@@ -148,7 +148,7 @@ export function nextAnnualDate(monthDay: string, today: string): { date: string;
   return null;
 }
 
-/** Faixas de idade para capítulos do livro e agrupamentos. */
+/** Faixas de idade para capítulos do livro e agrupamentos. Os títulos não supõem marcos de desenvolvimento. */
 export interface AgeBand {
   id: string;
   label: string;
@@ -160,11 +160,11 @@ export interface AgeBand {
 export function ageBands(maxMonths: number): AgeBand[] {
   const bands: AgeBand[] = [
     { id: '0-3', label: '0 a 3 meses', title: 'Recém-chegado ao universo', fromMonths: 0, toMonths: 3 },
-    { id: '3-6', label: '3 a 6 meses', title: 'Os primeiros sorrisos e descobertas', fromMonths: 3, toMonths: 6 },
-    { id: '6-9', label: '6 a 9 meses', title: 'Sentar, provar e explorar', fromMonths: 6, toMonths: 9 },
-    { id: '9-12', label: '9 a 12 meses', title: 'O mundo ao alcance das mãos', fromMonths: 9, toMonths: 12 },
-    { id: '12-18', label: '1 ano a 1 ano e meio', title: 'Os primeiros passos', fromMonths: 12, toMonths: 18 },
-    { id: '18-24', label: '1 ano e meio a 2 anos', title: 'Palavras que viram mundo', fromMonths: 18, toMonths: 24 },
+    { id: '3-6', label: '3 a 6 meses', title: 'Os primeiros meses aqui', fromMonths: 3, toMonths: 6 },
+    { id: '6-9', label: '6 a 9 meses', title: 'Metade do primeiro ano', fromMonths: 6, toMonths: 9 },
+    { id: '9-12', label: '9 a 12 meses', title: 'Rumo ao primeiro aniversário', fromMonths: 9, toMonths: 12 },
+    { id: '12-18', label: '1 ano a 1 ano e meio', title: 'Depois do primeiro aniversário', fromMonths: 12, toMonths: 18 },
+    { id: '18-24', label: '1 ano e meio a 2 anos', title: 'Rumo aos dois anos', fromMonths: 18, toMonths: 24 },
   ];
   for (let y = 2; y * 12 <= Math.max(maxMonths, 24); y++) {
     bands.push({
