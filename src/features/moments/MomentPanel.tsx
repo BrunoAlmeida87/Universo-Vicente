@@ -136,7 +136,7 @@ export function MomentPanel({ moment, birthDate, label, compact }: { moment: Mom
       )}
 
       {moment.stories.slice(0, 2).map((s) => (
-        <blockquote key={s.id} className="flex gap-2 rounded-2xl bg-lavender/20 px-4 py-3 text-[14px] text-ink">
+        <blockquote key={s.id} className="flex gap-2 rounded-2xl bg-lilac/20 px-4 py-3 text-[14px] text-ink">
           <Quote className="mt-0.5 size-4 shrink-0 text-ink-faint" />
           <span>{s.text}</span>
         </blockquote>

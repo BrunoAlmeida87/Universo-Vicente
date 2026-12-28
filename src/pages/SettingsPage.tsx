@@ -719,7 +719,7 @@ export default function SettingsPage() {
       <div className="px-4 sm:px-6 lg:px-10">
         <nav
           aria-label="Seções"
-          className="sticky top-16 z-20 -mx-4 mb-6 flex gap-1.5 overflow-x-auto border-b border-line bg-canvas/90 px-4 py-2 backdrop-blur scrollbar-none sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
+          className="sticky top-16 z-20 -mx-4 mb-6 flex gap-1.5 overflow-x-auto border-b border-line bg-bg/90 px-4 py-2 backdrop-blur scrollbar-none sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
         >
           {SECTIONS.map((s) => (
             <a
