@@ -12,7 +12,7 @@ import { CategoryPicker, ChipInput, DateField, PeoplePicker, RelatedPicker, type
 import { useData } from '@/stores/data';
 import { confirmDialog, toast, useUI } from '@/stores/ui';
 import { useActiveEvents, useActivePeople, useBirthDate, useCategories, useToday } from '@/hooks/useAppData';
-import { getActiveAdapter, hasActiveAdapter } from '@/services/repository';
+import { getDraft, putDraft, removeDraft, type StoredDraft } from '@/services/drafts';
 import { eventSchema, SOURCE_TYPES, type MemoryEvent } from '@/domain/schema';
 import { IMPORTANCE_LABELS, SOURCE_TYPE_LABELS } from '@/domain/labels';
 import { isValidISODate, diffDays } from '@/lib/dates';
@@ -20,13 +20,6 @@ import { newEventId } from '@/lib/ids';
 import { formatAgeLong, ageAt } from '@/lib/age';
 import type { QuickDraft } from '@/lib/quickAdd';
 import type { MediaRef } from '@/domain/schema';
-
-interface StoredDraft {
-  savedAt: string;
-  form: MemoryEvent;
-}
-
-const DRAFT_PREFIX = 'draft:';
 
 function blankEvent(today: string): MemoryEvent {
   const base = eventSchema.parse({ id: newEventId(today), date: today, title: '—' });
@@ -90,7 +83,7 @@ export default function EventFormPage() {
   const openEvent = useUI((s) => s.openEvent);
 
   const existing = useMemo(() => (id ? (allEvents.find((e) => e.id === id) ?? null) : null), [id, allEvents]);
-  const draftKey = `${DRAFT_PREFIX}${id ?? 'new'}`;
+  const draftKey = id ?? 'new';
   const isNew = !id;
 
   const initialRef = useRef<MemoryEvent | null>(null);
@@ -111,9 +104,8 @@ export default function EventFormPage() {
     // Referência para detectar alterações: o próprio estado inicial (um rascunho do registro rápido conta como alteração).
     initialRef.current = existing ? structuredClone(existing) : stateDraft ? { ...blankEvent(today), id: initial.id } : structuredClone(initial);
     setForm(initial);
-    if (!stateDraft && hasActiveAdapter()) {
-      void getActiveAdapter()
-        .getMeta<StoredDraft>(draftKey)
+    if (!stateDraft) {
+      void getDraft(draftKey)
         .then((d) => {
           if (!d?.form) return;
           if (existing && existing.updatedAt && d.savedAt <= existing.updatedAt) return;
@@ -130,10 +122,8 @@ export default function EventFormPage() {
   useEffect(() => {
     if (!form || !dirty || pendingDraft || savedRef.current) return;
     const t = window.setTimeout(() => {
-      if (!hasActiveAdapter()) return;
       const savedAt = new Date().toISOString();
-      void getActiveAdapter()
-        .putMeta<StoredDraft>(draftKey, { savedAt, form })
+      void putDraft(draftKey, { savedAt, form })
         .then(() => setDraftSavedAt(savedAt))
         .catch(() => undefined);
     }, 900);
@@ -152,10 +142,7 @@ export default function EventFormPage() {
   const patch = (p: Partial<MemoryEvent>) => setForm((f) => (f ? { ...f, ...p } : f));
 
   const clearDraft = async () => {
-    if (hasActiveAdapter())
-      await getActiveAdapter()
-        .removeMeta(draftKey)
-        .catch(() => undefined);
+    await removeDraft(draftKey).catch(() => undefined);
     setDraftSavedAt(null);
   };
 

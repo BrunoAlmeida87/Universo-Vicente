@@ -1,4 +1,15 @@
-import { forwardRef, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import {
+  cloneElement,
+  forwardRef,
+  isValidElement,
+  useId,
+  type ButtonHTMLAttributes,
+  type ReactElement,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react';
 import { Loader2, X, Star } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -205,6 +216,9 @@ export function Chip({
 /* Formulários                                                         */
 /* ------------------------------------------------------------------ */
 
+/** Controles que recebem id/aria automaticamente dentro de <Field>. Preenchido abaixo. */
+const FORM_CONTROLS = new Set<unknown>();
+
 export function Field({
   label,
   hint,
@@ -222,14 +236,35 @@ export function Field({
   htmlFor?: string;
   optional?: boolean;
 }) {
+  const autoId = useId();
+  // Associa automaticamente o rótulo ao controle quando há um único elemento filho.
+  const single = isValidElement<{ id?: string }>(children) && (typeof children.type === 'string' || FORM_CONTROLS.has(children.type)) ? children : null;
+  const controlId = htmlFor ?? single?.props.id ?? `f${autoId.replace(/:/g, '')}`;
+  const msgId = `${controlId}-msg`;
+  const content =
+    single && !htmlFor
+      ? cloneElement(single as ReactElement<Record<string, unknown>>, {
+          id: controlId,
+          ...(error || hint ? { 'aria-describedby': msgId } : {}),
+          ...(error ? { 'aria-invalid': true } : {}),
+        })
+      : children;
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={htmlFor} className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+      <label htmlFor={single || htmlFor ? controlId : undefined} className="flex items-center gap-2 text-[13px] font-semibold text-ink">
         {label}
         {optional && <span className="text-[11px] font-normal text-ink-faint">opcional</span>}
       </label>
-      {children}
-      {error ? <p className="text-xs font-medium text-[#9c3d3d] dark:text-[#f0a3a3]">{error}</p> : hint ? <p className="text-xs text-ink-faint">{hint}</p> : null}
+      {content}
+      {error ? (
+        <p id={msgId} className="text-xs font-medium text-[#9c3d3d] dark:text-[#f0a3a3]">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={msgId} className="text-xs text-ink-faint">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -327,7 +362,7 @@ export function Segmented<T extends string>({
           className={cn(
             'inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold whitespace-nowrap transition-all',
             size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3.5 text-[13px]',
-            value === o.value ? 'bg-surface text-ink shadow-soft' : 'text-ink-faint hover:text-ink',
+            value === o.value ? 'bg-surface text-ink shadow-soft ring-1 ring-line-strong' : 'text-ink-faint hover:text-ink',
           )}
         >
           {o.icon}
@@ -392,3 +427,5 @@ export function Disclosure({ summary, children, defaultOpen }: { summary: ReactN
     </details>
   );
 }
+
+FORM_CONTROLS.add(Input).add(Textarea).add(Select);
