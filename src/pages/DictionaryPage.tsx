@@ -619,7 +619,7 @@ export default function DictionaryPage() {
   const [params, setParams] = useSearchParams();
   const view = (VIEWS.some((v) => v.value === params.get('v')) ? params.get('v') : 'alfabetica') as View;
   const setView = (v: View) => setParams((p) => (v === 'alfabetica' ? (p.delete('v'), p) : (p.set('v', v), p)), { replace: true });
-  const [filter, setFilter] = useState<WordFilter>(EMPTY_WORD_FILTER);
+  const [filter, setFilter] = useState<WordFilter>(() => ({ ...EMPTY_WORD_FILTER, text: params.get('q') ?? '' }));
   const [opened, setOpened] = useState<Word | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Word | null>(null);

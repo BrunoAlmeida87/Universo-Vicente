@@ -12,7 +12,7 @@ import { onThisDay } from '@/lib/stats';
 import { addDays, diffDays, isValidISODate, MONTHS_PT } from '@/lib/dates';
 import { formatAgeLong, safeAgeAt } from '@/lib/age';
 import { wordDate } from '@/lib/words';
-import { pluralize } from '@/lib/text';
+import { pluralize, quoted } from '@/lib/text';
 import { sortEvents } from '@/domain/events';
 import type { MemoryEvent } from '@/domain/schema';
 
@@ -181,7 +181,7 @@ export default function OnThisDayPage() {
                 <ul className="space-y-2 text-[14px] text-ink">
                   {dayStories.map((s) => (
                     <li key={s.id}>
-                      “{s.text}” <span className="text-[11px] text-ink-faint">{s.date!.slice(0, 4)}</span>
+                      {quoted(s.text)} <span className="text-[11px] text-ink-faint">{s.date!.slice(0, 4)}</span>
                     </li>
                   ))}
                 </ul>

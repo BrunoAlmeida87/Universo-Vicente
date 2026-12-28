@@ -16,7 +16,7 @@ import { useUI } from '@/stores/ui';
 import { ageBands, safeAgeAt, type AgeBand } from '@/lib/age';
 import { formatLongDate } from '@/lib/dates';
 import { coverMedia, eventAgeLabel, formatEventDate, primaryCategoryOf, sortEvents } from '@/domain/events';
-import { pluralize } from '@/lib/text';
+import { pluralize, quoted } from '@/lib/text';
 import { cn } from '@/lib/cn';
 import type { MemoryEvent } from '@/domain/schema';
 
@@ -200,7 +200,7 @@ function EventsPage({ events, print }: { events: MemoryEvent[]; print?: boolean 
             {text && <p className={cn('mt-3 text-[14px] leading-relaxed text-[#3a4b5e]', !print && (cover ? 'line-clamp-3' : 'line-clamp-6'))}>{text}</p>}
             {e.parentNotes && (
               <blockquote className={cn('mt-3 border-l-2 border-[#f2ce78] pl-3 font-display text-[15px] leading-relaxed text-[#5f6f82] italic', !print && 'line-clamp-4')}>
-                “{e.parentNotes}”
+                {quoted(e.parentNotes)}
               </blockquote>
             )}
           </article>
