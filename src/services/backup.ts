@@ -31,7 +31,7 @@ import type { StorageAdapter } from '@/services/storage/types';
 import { decryptFile, encryptFile, isEncryptedFile } from '@/services/crypto/crypto';
 import { csvToEvents, overlayCsvEvents, type CsvContext } from '@/services/csv';
 import { normalizeText, slugify } from '@/lib/text';
-import { nowISO } from '@/lib/ids';
+import { newId, nowISO } from '@/lib/ids';
 
 export const BACKUP_DATA_FILE = 'universo-vicente.json';
 export const BACKUP_MANIFEST_FILE = 'manifest.json';
@@ -142,6 +142,24 @@ export class PasswordRequiredError extends Error {
 }
 
 /** Valida um objeto bruto (já migrado) registro a registro. */
+const ID_PREFIX: Partial<Record<CollectionName, string>> = { events: 'ev', words: 'palavra', growth: 'medida', letters: 'carta', stories: 'hist', people: 'p', categories: 'cat' };
+
+/**
+ * Arquivos gerados fora do aplicativo (ex.: pelo ChatGPT) costumam vir sem `id`
+ * e sem `date`. Gera o identificador e registra a data como desconhecida (null) —
+ * nunca inventa uma data.
+ */
+function normalizeLooseItem(collection: CollectionName, item: unknown): unknown {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+  const obj = { ...(item as Record<string, unknown>) };
+  if (typeof obj.id !== 'string' || !obj.id.trim()) obj.id = newId(ID_PREFIX[collection] ?? collection.slice(0, 3));
+  if (collection === 'events') {
+    if (!('date' in obj) || obj.date === undefined || obj.date === '') obj.date = null;
+    if (obj.date === null && !obj.datePrecision) obj.datePrecision = 'unknown';
+  }
+  return obj;
+}
+
 export function validateDataset(raw: Record<string, unknown>): { dataset: Dataset; rejected: ParsedImport['rejected'] } {
   const rejected: ParsedImport['rejected'] = [];
   const ds = emptyDataset();
@@ -156,7 +174,7 @@ export function validateDataset(raw: Record<string, unknown>): { dataset: Datase
     const list = Array.isArray(raw[c]) ? (raw[c] as unknown[]) : [];
     const out: unknown[] = [];
     list.forEach((item, index) => {
-      const r = COLLECTION_SCHEMAS[c].safeParse(item);
+      const r = COLLECTION_SCHEMAS[c].safeParse(normalizeLooseItem(c, item));
       if (r.success) out.push(r.data);
       else rejected.push({ collection: c, index, message: r.error.issues.map((i) => `${i.path.join('.') || c}: ${i.message}`).join('; ') });
     });
@@ -256,8 +274,54 @@ export async function parseImportFile(file: File | Blob, opts: { password?: stri
  * linhas de CSV com id existente só alteram as colunas presentes no CSV.
  */
 export function prepareIncoming(parsed: ParsedImport, current: Dataset): Dataset {
-  if (parsed.kind !== 'csv') return parsed.dataset;
-  return { ...parsed.dataset, events: overlayCsvEvents(parsed.dataset.events, current.events) };
+  if (parsed.kind === 'csv') return { ...parsed.dataset, events: overlayCsvEvents(parsed.dataset.events, current.events) };
+  if (parsed.kind === 'json') return linkReferencesByName(parsed.dataset, current);
+  return parsed.dataset;
+}
+
+/**
+ * Em JSON gerado fora do aplicativo, pessoas e categorias podem vir por nome
+ * ("Mamãe", "Linguagem expressiva"). Liga cada nome a um id existente (sem
+ * diferenciar acentos/maiúsculas, incluindo apelidos); nomes desconhecidos viram
+ * `nova:<nome>` e são criados na importação, depois da revisão.
+ */
+export function linkReferencesByName(incoming: Dataset, current: Dataset): Dataset {
+  const personByKey = new Map<string, string>();
+  for (const p of [...current.people, ...incoming.people].filter((x) => !x.deletedAt)) {
+    personByKey.set(p.id, p.id);
+    personByKey.set(normalizeText(p.name), p.id);
+    if (p.nickname) personByKey.set(normalizeText(p.nickname), p.id);
+  }
+  const catByKey = new Map<string, string>();
+  for (const c of [...current.categories, ...incoming.categories]) {
+    catByKey.set(c.id, c.id);
+    catByKey.set(normalizeText(c.label), c.id);
+  }
+  const person = (v: string) => (v.startsWith('nova:') ? v : (personByKey.get(v) ?? personByKey.get(normalizeText(v)) ?? `nova:${v.trim()}`));
+  const category = (v: string) => (v.startsWith('nova:') ? v : (catByKey.get(v) ?? catByKey.get(normalizeText(v)) ?? `nova:${v.trim()}`));
+  const known = (ids: string[]) => ids.map((v) => personByKey.get(v) ?? personByKey.get(normalizeText(v))).filter((v): v is string => !!v);
+  return {
+    ...incoming,
+    events: incoming.events.map((e) => ({
+      ...e,
+      people: [...new Set(e.people.filter((v) => v.trim()).map(person))],
+      categories: [...new Set(e.categories.filter((v) => v.trim()).map(category))],
+      primaryCategory: e.primaryCategory ? category(e.primaryCategory) : e.primaryCategory,
+    })),
+    words: incoming.words.map((w) => ({ ...w, saidTo: known(w.saidTo) })),
+    stories: incoming.stories.map((st) => ({ ...st, people: known(st.people) })),
+  };
+}
+
+/** Pessoas e categorias que a importação vai criar (marcadas como `nova:`). */
+export function pendingNewReferences(ds: Dataset): { people: string[]; categories: string[] } {
+  const people = new Set<string>();
+  const categories = new Set<string>();
+  for (const e of ds.events) {
+    for (const p of e.people) if (p.startsWith('nova:')) people.add(p.slice(5));
+    for (const c of [...e.categories, e.primaryCategory ?? '']) if (c.startsWith('nova:')) categories.add(c.slice(5));
+  }
+  return { people: [...people], categories: [...categories] };
 }
 
 // --------------------------------------------------------------------------

@@ -9,7 +9,7 @@ import { useData, currentDataset } from '@/stores/data';
 import { useSession } from '@/stores/session';
 import { confirmDialog, toast } from '@/stores/ui';
 import { getActiveAdapter, loadDataset } from '@/services/repository';
-import { analyzeImport, applyImport, prepareIncoming, recordBackup, type ParsedImport } from '@/services/backup';
+import { analyzeImport, applyImport, pendingNewReferences, prepareIncoming, recordBackup, type ParsedImport } from '@/services/backup';
 import { formatEventDate } from '@/domain/events';
 import { formatBytes } from '@/services/media/processing';
 import { pluralize } from '@/lib/text';
@@ -31,6 +31,7 @@ export function ImportReview({ parsed, fileName, onClose }: { parsed: ParsedImpo
   const space = useSession((s) => s.space);
   const isDemoSpace = space === 'demo';
   const incoming = useMemo(() => prepareIncoming(parsed, currentDataset()), [parsed]);
+  const created = useMemo(() => pendingNewReferences(incoming), [incoming]);
   const plan = useMemo(() => analyzeImport(currentDataset(), incoming, parsed.blobs.size), [incoming, parsed]);
   const isFullBackup = parsed.kind === 'zip' || parsed.kind === 'encrypted' || (parsed.kind === 'json' && !!parsed.dataset.profile);
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
@@ -183,11 +184,11 @@ export function ImportReview({ parsed, fileName, onClose }: { parsed: ParsedImpo
           </Disclosure>
         )}
 
-        {(parsed.newPeople.length > 0 || parsed.newCategories.length > 0) && (
+        {(created.people.length > 0 || created.categories.length > 0) && (
           <p className="text-sm text-ink-soft">
-            Serão criadas automaticamente: {parsed.newPeople.length > 0 && <>pessoas {parsed.newPeople.map((p) => `“${p}”`).join(', ')}</>}
-            {parsed.newPeople.length > 0 && parsed.newCategories.length > 0 && '; '}
-            {parsed.newCategories.length > 0 && <>categorias {parsed.newCategories.map((p) => `“${p}”`).join(', ')}</>}.
+            Serão criadas automaticamente: {created.people.length > 0 && <>pessoas {created.people.map((p) => `“${p}”`).join(', ')}</>}
+            {created.people.length > 0 && created.categories.length > 0 && '; '}
+            {created.categories.length > 0 && <>categorias {created.categories.map((p) => `“${p}”`).join(', ')}</>}.
           </p>
         )}
 

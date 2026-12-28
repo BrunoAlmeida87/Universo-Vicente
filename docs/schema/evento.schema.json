@@ -1,0 +1,479 @@
+{
+  "$id": "evento.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identificador único (ex.: ev-20261129-a1b2)."
+    },
+    "date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Data civil no formato AAAA-MM-DD (sem horário).",
+          "examples": [
+            "2026-11-29"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Data (ou início do intervalo). null quando não há data confirmada."
+    },
+    "datePrecision": {
+      "default": "exact",
+      "type": "string",
+      "enum": [
+        "exact",
+        "approximate",
+        "month",
+        "year",
+        "range",
+        "unknown"
+      ],
+      "description": "Grau de precisão da data: exact (dia exato), approximate (por volta de), month (só o mês), year (só o ano), range (intervalo entre date e dateEnd), unknown (sem data confirmada)."
+    },
+    "dateEnd": {
+      "default": null,
+      "description": "Fim do intervalo, quando datePrecision = range.",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Data civil no formato AAAA-MM-DD (sem horário).",
+          "examples": [
+            "2026-11-29"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Título curto e afetivo."
+    },
+    "shortDescription": {
+      "default": "",
+      "description": "Resumo de uma linha.",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "description": "Descrição do fato observado.",
+      "type": "string"
+    },
+    "categories": {
+      "default": [],
+      "description": "Identificadores das categorias.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "primaryCategory": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "subcategories": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "people": {
+      "default": [],
+      "description": "Identificadores das pessoas presentes.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "location": {
+      "default": null,
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latitude": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "longitude": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "description": "Local do acontecimento. Coordenadas são opcionais e nunca enviadas a serviços externos."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "importance": {
+      "default": 3,
+      "description": "Importância afetiva de 1 a 5.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "isFirstTime": {
+      "default": false,
+      "type": "boolean"
+    },
+    "isFavorite": {
+      "default": false,
+      "type": "boolean"
+    },
+    "achievementPhrase": {
+      "default": null,
+      "description": "Frase para a seção \"Há quanto tempo…\", completando \"Há X dias Vicente …\" (ex.: \"começou a andar\").",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "media": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "video",
+              "audio",
+              "document"
+            ]
+          },
+          "blobId": {
+            "default": null,
+            "description": "Identificador do arquivo armazenado localmente.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "default": null,
+            "description": "Endereço externo opcional (ex.: arquivo seu em um serviço privado). Não é baixado automaticamente.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mime": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "caption": {
+            "default": "",
+            "description": "Legenda.",
+            "type": "string"
+          },
+          "width": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "height": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "durationSec": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "size": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "takenAt": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Data civil no formato AAAA-MM-DD (sem horário).",
+                "examples": [
+                  "2026-11-29"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "people": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isCover": {
+            "default": false,
+            "type": "boolean"
+          },
+          "isDemo": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "description": "Referência a uma fotografia, vídeo, áudio ou documento."
+      }
+    },
+    "relatedEvents": {
+      "default": [],
+      "description": "Identificadores de memórias relacionadas.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "parentNotes": {
+      "default": "",
+      "description": "Palavras dos pais — usadas como citações no livro.",
+      "type": "string"
+    },
+    "developmentNotes": {
+      "default": "",
+      "description": "Interpretações sobre desenvolvimento (separadas dos fatos).",
+      "type": "string"
+    },
+    "originalReport": {
+      "default": "",
+      "description": "Relato original, como foi contado.",
+      "type": "string"
+    },
+    "source": {
+      "default": "",
+      "description": "Origem do registro (ex.: \"Relato do pai\").",
+      "type": "string"
+    },
+    "sourceType": {
+      "default": "observacao-direta",
+      "type": "string",
+      "enum": [
+        "observacao-direta",
+        "relato-familiar",
+        "relato-escola",
+        "registro-saude",
+        "foto-video",
+        "outro"
+      ],
+      "description": "Natureza da informação: observacao-direta (presenciado por quem registrou), relato-familiar, relato-escola, registro-saude, foto-video, outro."
+    },
+    "recordedBy": {
+      "default": null,
+      "description": "Pessoa (id) que fez o registro.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "visibility": {
+      "default": "private",
+      "type": "string",
+      "enum": [
+        "private",
+        "family"
+      ]
+    },
+    "comments": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "author": {
+            "default": "",
+            "type": "string"
+          },
+          "personId": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Data e hora ISO 8601 (ex.: 2026-11-29T18:30:00.000Z)."
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "createdAt"
+        ]
+      }
+    },
+    "history": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "Data e hora ISO 8601 (ex.: 2026-11-29T18:30:00.000Z)."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "created",
+              "updated",
+              "deleted",
+              "restored",
+              "imported",
+              "duplicated"
+            ]
+          },
+          "fields": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "at",
+          "action"
+        ]
+      }
+    },
+    "isDemo": {
+      "default": false,
+      "type": "boolean"
+    },
+    "deletedAt": {
+      "default": null,
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Data e hora ISO 8601 (ex.: 2026-11-29T18:30:00.000Z)."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "createdAt": {
+      "default": null,
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Data e hora ISO 8601 (ex.: 2026-11-29T18:30:00.000Z)."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "updatedAt": {
+      "default": null,
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Data e hora ISO 8601 (ex.: 2026-11-29T18:30:00.000Z)."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "date",
+    "title"
+  ],
+  "title": "Acontecimento",
+  "description": "Um marco, memória ou acontecimento da vida da criança."
+}

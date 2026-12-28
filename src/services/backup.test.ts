@@ -8,6 +8,7 @@ import {
   encryptBackup,
   parseImportFile,
   PasswordRequiredError,
+  pendingNewReferences,
   prepareIncoming,
   referencedBlobIds,
 } from './backup';
@@ -16,7 +17,7 @@ import { loadDataset, seedDemo } from './repository';
 import { createVault, destroySpace, openDemoSpace } from './storage/spaces';
 import { WrongPasswordError } from './crypto/crypto';
 import { emptyDataset } from '@/domain/schema';
-import { makeEvent } from '@/test/factories';
+import { makeEvent, makePerson } from '@/test/factories';
 
 const TODAY = '2026-12-28';
 const PASSWORD = 'senha do backup de teste';
@@ -176,6 +177,36 @@ describe('limpeza de mídias órfãs', () => {
     const res = await cleanOrphanBlobs(demo, ds, ['rascunho']);
     expect(res.removed).toBe(1);
     expect((await demo.listBlobIds()).sort()).toEqual(['rascunho', 'usado', 'usado__thumb']);
+    demo.close();
+  });
+
+  it('JSON no formato pedido ao ChatGPT (sem ids, pessoas por nome) é importado depois da revisão', async () => {
+    const demo = await openDemoSpace();
+    await demo.put('people', makePerson('mae', 'Helena', { nickname: 'Mamãe' }));
+    const current = await loadDataset(demo);
+    const json = JSON.stringify({
+      format: 'universo-vicente',
+      schemaVersion: 1,
+      events: [
+        { title: 'Primeiro banho de mar', date: '2025-01-05', categories: ['Experiências'], people: ['mamae', 'Tio Beto'] },
+        { title: 'Lembrança sem data', datePrecision: 'unknown', categories: ['Música e ritmo'] },
+      ],
+    });
+    const parsed = await parseImportFile(asFile(json, 'chatgpt.json'));
+    expect(parsed.rejected).toEqual([]);
+    expect(parsed.dataset.events.every((e) => e.id.startsWith('ev-'))).toBe(true);
+    const incoming = prepareIncoming(parsed, current);
+    const first = incoming.events.find((e) => e.title === 'Primeiro banho de mar')!;
+    expect(first.people).toEqual(['mae', 'nova:Tio Beto']);
+    expect(first.categories).toEqual(['experiencias']);
+    const undated = incoming.events.find((e) => e.title === 'Lembrança sem data')!;
+    expect(undated.date).toBeNull();
+    expect(pendingNewReferences(incoming)).toEqual({ people: ['Tio Beto'], categories: ['Música e ritmo'] });
+    await applyImport(demo, current, incoming, new Map(), { mode: 'merge', skipContentDuplicates: true, importProfile: false });
+    const after = await loadDataset(demo);
+    const beto = after.people.find((p) => p.name === 'Tio Beto')!;
+    expect(after.events.find((e) => e.title === 'Primeiro banho de mar')?.people).toEqual(['mae', beto.id]);
+    expect(after.categories.some((c) => c.label === 'Música e ritmo')).toBe(true);
     demo.close();
   });
 });
