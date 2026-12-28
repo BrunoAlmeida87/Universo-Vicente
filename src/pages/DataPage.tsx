@@ -355,7 +355,7 @@ export default function DataPage() {
             { label: 'último backup', value: lastBackup ? new Date(lastBackup.at).toLocaleDateString('pt-BR') : 'nunca' },
           ].map((k) => (
             <Card key={k.label} className="p-4">
-              <p className={cn('font-display text-2xl text-ink', k.value === 'nunca' && 'text-terracotta-deep')}>{k.value}</p>
+              <p className={cn('font-display text-2xl text-ink', k.value === 'nunca' && 'text-terracotta-deep dark:text-terracotta')}>{k.value}</p>
               <p className="text-xs font-semibold text-ink-faint">{k.label}</p>
             </Card>
           ))}

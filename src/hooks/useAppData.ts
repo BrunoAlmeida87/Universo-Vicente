@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useData } from '@/stores/data';
 import { useFilters } from '@/stores/filters';
+import { useUI } from '@/stores/ui';
 import { applyFilter, buildSearchIndex, computeFacets, type FilterContext } from '@/lib/filters';
 import { categoryMap, sortEvents } from '@/domain/events';
 import { todayISO } from '@/lib/dates';
@@ -107,7 +108,9 @@ export function useIsDesktop() {
   return useMediaQuery('(min-width: 1024px)');
 }
 
+/** Preferência efetiva de movimento: a escolha feita no app tem prioridade sobre a do sistema. */
 export function useReducedMotion(): boolean {
   const pref = useMediaQuery('(prefers-reduced-motion: reduce)');
-  return pref;
+  const motion = useUI((s) => s.motion);
+  return motion === 'reduce' || (motion === 'system' && pref);
 }

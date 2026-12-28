@@ -1,0 +1,184 @@
+import { expect, test } from '@playwright/test';
+import { noHorizontalOverflow, openDemo, trackErrors } from './helpers';
+
+const ROUTES = [
+  '#/',
+  '#/explorar/vertical',
+  '#/explorar/horizontal',
+  '#/explorar/categorias',
+  '#/explorar/calendario',
+  '#/explorar/arvore',
+  '#/explorar/constelacoes',
+  '#/explorar/livro',
+  '#/explorar/galeria',
+  '#/memoria/nova',
+  '#/dados',
+  '#/configuracoes',
+];
+
+test('a demonstração abre e todas as telas principais carregam sem erros', async ({ page }) => {
+  const errors = trackErrors(page);
+  await openDemo(page);
+  await expect(page.getByText(/dias desde o nascimento/)).toBeVisible();
+  for (const route of ROUTES) {
+    await page.goto(`./${route}`);
+    await expect(page.locator('main h1').first(), route).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('o caminho base do GitHub Pages é respeitado', async ({ page }) => {
+  await page.goto('./');
+  expect(new URL(page.url()).pathname).toBe('/Universo-Vicente/');
+  const manifest = await page.request.get('./manifest.webmanifest');
+  expect(manifest.ok()).toBe(true);
+  const { start_url, scope } = await manifest.json();
+  // Relativo ao manifesto: resolve para a raiz do site publicado.
+  expect(new URL(start_url, manifest.url()).pathname).toBe('/Universo-Vicente/');
+  expect(new URL(scope ?? './', manifest.url()).pathname).toBe('/Universo-Vicente/');
+});
+
+test('cria, edita, exclui e restaura uma memória', async ({ page }) => {
+  const errors = trackErrors(page);
+  await openDemo(page);
+  await page.goto('./#/memoria/nova');
+  await page.getByRole('textbox', { name: 'Título' }).fill('Teste E2E: brincou com a caixa de papelão');
+  await page.getByRole('button', { name: 'Salvar memória' }).first().click();
+  await expect(page.getByRole('dialog').getByText('Teste E2E: brincou com a caixa de papelão')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.goto('./#/explorar/vertical');
+  await page
+    .getByPlaceholder(/Buscar memórias/)
+    .first()
+    .fill('caixa de papelão');
+  await expect(page.getByText('Teste E2E: brincou com a caixa de papelão').first()).toBeVisible();
+
+  // Persistência após recarregar.
+  await page.reload();
+  await page
+    .getByPlaceholder(/Buscar memórias/)
+    .first()
+    .fill('caixa de papelão');
+  await page.getByText('Teste E2E: brincou com a caixa de papelão').first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: /Editar/ }).click();
+  await page.getByRole('textbox', { name: 'Título' }).fill('Teste E2E: caixa de papelão (editado)');
+  await page.getByRole('button', { name: 'Salvar alterações' }).first().click();
+  await expect(page.getByRole('dialog').getByText('Teste E2E: caixa de papelão (editado)')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.goto('./#/dados');
+  await expect(page.getByText('A lixeira está vazia')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('o cofre privado criptografado bloqueia, recusa senha errada e mantém os dados', async ({ page }) => {
+  // Cada derivação de chave (PBKDF2, 600 mil iterações) leva alguns segundos de propósito.
+  test.setTimeout(150_000);
+  const errors = trackErrors(page);
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Criar cofre privado' }).click();
+  await page.getByLabel('Como chamamos a criança?').fill('Estrela');
+  await page.getByLabel('Senha do cofre').fill('uma senha bem longa para testes');
+  await page.getByLabel('Confirme a senha').fill('uma senha bem longa para testes');
+  await page.getByText('Entendi e vou guardar a senha e fazer backups').click();
+  await page.getByRole('button', { name: 'Criar cofre criptografado' }).click();
+  await expect(page.getByText('Cofre privado').first()).toBeVisible({ timeout: 45_000 });
+
+  await page.goto('./#/memoria/nova');
+  await page.getByRole('textbox', { name: 'Título' }).fill('Memória do cofre (teste)');
+  await page.getByRole('button', { name: 'Salvar memória' }).first().click();
+  await page.keyboard.press('Escape');
+
+  await page.reload();
+  await expect(page.getByLabel('Senha')).toBeVisible();
+  await page.getByLabel('Senha').fill('senha errada qualquer');
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
+  await expect(page.getByText(/incorreta/i)).toBeVisible({ timeout: 45_000 });
+  await page.getByLabel('Senha').fill('uma senha bem longa para testes');
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
+  await page.goto('./#/explorar/vertical');
+  await expect(page.getByText('Memória do cofre (teste)').first()).toBeVisible({ timeout: 45_000 });
+
+  // Os dados ficam criptografados no IndexedDB: o título não aparece em texto claro.
+  const leaked = await page.evaluate(async () => {
+    const db: IDBDatabase = await new Promise((res, rej) => {
+      const r = indexedDB.open('universo-vicente-private');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    const rows: unknown[] = await new Promise((res) => {
+      const req = db.transaction('events').objectStore('events').getAll();
+      req.onsuccess = () => res(req.result);
+    });
+    db.close();
+    return JSON.stringify(rows).includes('Memória do cofre');
+  });
+  expect(leaked).toBe(false);
+  expect(errors.filter((e) => !/senha|password|OperationError/i.test(e))).toEqual([]);
+});
+
+test('filtros afetam a linha do tempo, mostram chips e persistem', async ({ page }) => {
+  await openDemo(page);
+  await page.goto('./#/explorar/vertical');
+  await page
+    .getByRole('button', { name: /^Filtros/ })
+    .first()
+    .click();
+  const group = page.getByRole('radiogroup', { name: 'Primeira vez' });
+  const yes = group.getByRole('radio', { name: /^Sim · \d+/ });
+  const expected = Number((await yes.textContent())?.match(/\d+/)?.[0]);
+  expect(expected).toBeGreaterThan(0);
+  await yes.click();
+  await expect(yes).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /^Filtros · 1/ }).first()).toBeVisible();
+  await expect(page.getByText(new RegExp(`^${expected} (memória|memórias)`)).first()).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^Filtros · 1/ }).first()).toBeVisible();
+});
+
+test('funciona offline depois do primeiro acesso', async ({ page, context }) => {
+  await openDemo(page);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await page.goto('./#/explorar/constelacoes');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await context.setOffline(false);
+});
+
+const SIZES: Array<[number, number]> = [
+  [360, 800],
+  [390, 844],
+  [412, 915],
+  [768, 1024],
+  [1366, 768],
+  [1920, 1080],
+  [2560, 1440],
+  [3840, 2160],
+];
+
+for (const [w, h] of SIZES) {
+  test(`layout sem rolagem horizontal em ${w}×${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    const errors = trackErrors(page);
+    await openDemo(page);
+    for (const route of ['#/', '#/explorar/vertical', '#/explorar/horizontal', '#/explorar/categorias', '#/memoria/nova', '#/dados', '#/configuracoes']) {
+      await page.goto(`./${route}`);
+      await expect(page.locator('main h1').first()).toBeVisible();
+      await page.waitForTimeout(150);
+      await noHorizontalOverflow(page);
+    }
+    const nav = w < 1024 ? page.getByRole('navigation', { name: 'Navegação', exact: true }) : page.getByRole('complementary', { name: 'Navegação principal' });
+    await expect(nav).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}

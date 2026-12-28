@@ -120,7 +120,7 @@ export const EventCard = memo(function EventCard({ event, variant = 'timeline', 
       )}
     >
       {event.isFirstTime && <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-honey via-terracotta/70 to-honey" aria-hidden />}
-      <button type="button" onClick={open} className="block w-full text-left" aria-label={`Abrir memória: ${event.title}`}>
+      <button type="button" onClick={open} className="block w-full text-left">
         {cover && <MediaImage media={cover} className="max-h-72 w-full" />}
         <div className="p-4 sm:p-5">
           <div className="mb-2 flex flex-wrap items-center gap-1.5">

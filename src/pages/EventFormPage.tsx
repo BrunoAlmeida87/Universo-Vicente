@@ -363,7 +363,7 @@ export default function EventFormPage() {
                     </p>
                   )}
                   {warnings.map((w) => (
-                    <p key={w} className="text-terracotta-deep">
+                    <p key={w} className="text-terracotta-deep dark:text-terracotta">
                       {w}
                     </p>
                   ))}

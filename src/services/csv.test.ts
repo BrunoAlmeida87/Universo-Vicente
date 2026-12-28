@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { csvTemplate, csvToEvents, eventsToCSV, overlayCsvEvents, parseCSV } from './csv';
+import { DEFAULT_CATEGORIES } from '@/domain/categories';
+import { makeEvent, makePerson } from '@/test/factories';
+
+const ctx = { categories: DEFAULT_CATEGORIES, people: [makePerson('vovo', 'Cida'), makePerson('pai', 'Rafael')] };
+
+describe('CSV', () => {
+  it('analisa aspas, vírgulas e quebras de linha (RFC 4180)', () => {
+    expect(parseCSV('a,b\n"x, y","linha 1\nlinha 2"\n"com ""aspas""",z\n')).toEqual([
+      ['a', 'b'],
+      ['x, y', 'linha 1\nlinha 2'],
+      ['com "aspas"', 'z'],
+    ]);
+  });
+
+  it('detecta ponto e vírgula como separador (Excel em português)', () => {
+    expect(parseCSV('\uFEFFtitulo;data\r\nOi, tudo;2025-01-01\r\n')).toEqual([
+      ['titulo', 'data'],
+      ['Oi, tudo', '2025-01-01'],
+    ]);
+  });
+
+  it('exporta e reimporta sem perder os campos do CSV', () => {
+    const original = [
+      makeEvent({
+        id: 'e1',
+        title: 'Riu, muito',
+        date: '2025-02-03',
+        categories: ['socioemocional', 'memorias-afetivas'],
+        primaryCategory: 'socioemocional',
+        people: ['vovo'],
+        tags: ['risada', 'sala'],
+        isFirstTime: true,
+        achievementPhrase: 'riu alto',
+        parentNotes: 'Linha 1\nLinha 2',
+        location: { name: 'Casa', latitude: -23.5, longitude: -46.6 },
+      }),
+      makeEvent({ id: 'e2', title: 'Sem data', date: null, datePrecision: 'unknown' }),
+      makeEvent({ id: 'e3', title: 'Férias', date: '2025-07-01', datePrecision: 'range', dateEnd: '2025-07-10' }),
+    ];
+    const { events, errors } = csvToEvents(eventsToCSV(original), ctx);
+    expect(errors).toEqual([]);
+    expect(events).toHaveLength(3);
+    const e1 = events[0];
+    expect(e1).toMatchObject({
+      id: 'e1',
+      title: 'Riu, muito',
+      categories: ['socioemocional', 'memorias-afetivas'],
+      people: ['vovo'],
+      tags: ['risada', 'sala'],
+      isFirstTime: true,
+      parentNotes: 'Linha 1\nLinha 2',
+    });
+    expect(e1.location).toEqual({ name: 'Casa', latitude: -23.5, longitude: -46.6 });
+    expect(events[1]).toMatchObject({ date: null, datePrecision: 'unknown' });
+    expect(events[2]).toMatchObject({ datePrecision: 'range', dateEnd: '2025-07-10' });
+  });
+
+  it('protege contra fórmulas de planilha', () => {
+    const csv = eventsToCSV([makeEvent({ id: 'x', title: '=HYPERLINK("http://exemplo")' })]);
+    expect(csv).toContain(`"'=HYPERLINK(""http://exemplo"")"`);
+    expect(csvToEvents(csv, ctx).events[0].title).toBe('=HYPERLINK("http://exemplo")');
+  });
+
+  it('aceita cabeçalhos em português, datas brasileiras e nomes no lugar de ids', () => {
+    const csv = 'Título;Data;Categorias;Pessoas;Primeira vez\nComeu manga;14/03/2025;Alimentação|Experiências;Cida|Tia Nova;sim\n';
+    const res = csvToEvents(csv, ctx);
+    expect(res.errors).toEqual([]);
+    expect(res.events[0]).toMatchObject({ title: 'Comeu manga', date: '2025-03-14', categories: ['alimentacao', 'experiencias'], isFirstTime: true });
+    expect(res.events[0].people).toEqual(['vovo', 'nova:Tia Nova']);
+    expect(res.newPeople).toEqual(['Tia Nova']);
+  });
+
+  it('relata linhas inválidas sem interromper a importação', () => {
+    const res = csvToEvents('title,date\n,2025-01-01\nOk,data ruim\nOutro,2025-01-02\n', ctx);
+    expect(res.events.map((e) => e.title)).toEqual(['Ok', 'Outro']);
+    expect(res.events[0].date).toBeNull();
+    expect(res.errors.map((e) => e.line)).toEqual([2, 3]);
+  });
+
+  it('exige a coluna de título', () => {
+    expect(csvToEvents('data\n2025-01-01\n', ctx).errors[0].message).toMatch(/title/);
+  });
+
+  it('ao reimportar, preserva mídias, relações e histórico do registro existente', () => {
+    const existing = makeEvent({ id: 'k', title: 'Antes', media: [{ id: 'm', type: 'photo', blobId: 'b' } as never], relatedEvents: ['z'] });
+    const csvRow = csvToEvents(eventsToCSV([{ ...existing, title: 'Depois' }]), ctx).events;
+    const [merged] = overlayCsvEvents(csvRow, [existing]);
+    expect(merged.title).toBe('Depois');
+    expect(merged.media).toHaveLength(1);
+    expect(merged.relatedEvents).toEqual(['z']);
+    const [same] = overlayCsvEvents(csvToEvents(eventsToCSV([existing]), ctx).events, [existing]);
+    expect(same).toBe(existing);
+  });
+
+  it('o modelo de CSV é importável', () => {
+    const res = csvToEvents(csvTemplate(), ctx);
+    expect(res.errors).toEqual([]);
+    expect(res.events).toHaveLength(1);
+  });
+});

@@ -181,7 +181,10 @@ export default function SwimlaneTimeline({ events }: { events: MemoryEvent[] }) 
   }, [showLinks, skillLinks, dated, layout.placedById]);
 
   const hovered = hoverId ? (dated.find((e) => e.id === hoverId) ?? null) : null;
-  const hoverWindow = useMemo(() => (hovered ? [isoToTime(hovered.date!) - SIMULTANEOUS_DAYS * DAY_IN_MS, isoToTime(hovered.date!) + SIMULTANEOUS_DAYS * DAY_IN_MS] : null), [hovered]);
+  const hoverWindow = useMemo(
+    () => (hovered ? [isoToTime(hovered.date!) - SIMULTANEOUS_DAYS * DAY_IN_MS, isoToTime(hovered.date!) + SIMULTANEOUS_DAYS * DAY_IN_MS] : null),
+    [hovered],
+  );
   const simultaneous = useMemo(() => {
     if (!hovered || !hoverWindow) return [];
     return dated.filter((e) => e.id !== hovered.id && isoToTime(e.date!) >= hoverWindow[0] && isoToTime(e.date!) <= hoverWindow[1]);
@@ -582,7 +585,7 @@ export default function SwimlaneTimeline({ events }: { events: MemoryEvent[] }) 
                 <div>
                   <p className="text-[11px] font-bold tracking-[0.16em] text-ink-faint uppercase">Comparação de períodos</p>
                   <p className="mt-1 text-sm text-ink">
-                    <span className="font-semibold text-terracotta-deep">A:</span> {rangeLabel(periodA[0], periodA[1])}
+                    <span className="font-semibold text-terracotta-deep dark:text-terracotta">A:</span> {rangeLabel(periodA[0], periodA[1])}
                   </p>
                   <p className="text-sm text-ink">
                     <span className="font-semibold text-lilac-deep">B:</span> {selection ? rangeLabel(selection[0], selection[1]) : 'selecione outro intervalo na linha do tempo'}

@@ -97,6 +97,7 @@
   --color-accent: var(--uv-accent);
   --color-accent-ink: var(--uv-accent-ink);
   --color-gold: var(--uv-gold);
+  --color-gold-ink: var(--uv-gold-ink);
   --color-focus: var(--uv-focus);
 }
 
@@ -113,6 +114,8 @@
   --uv-accent: #243b53;
   --uv-accent-ink: #faf8f3;
   --uv-gold: #c8942a;
+  /* Dourado para texto: contraste AA sobre as superfícies claras. */
+  --uv-gold-ink: #8a6410;
   --uv-focus: #2f5f8f;
   color-scheme: light;
 }
@@ -130,6 +133,7 @@
   --uv-accent: #f2ce78;
   --uv-accent-ink: #17283a;
   --uv-gold: #f2ce78;
+  --uv-gold-ink: #f2ce78;
   --uv-focus: #a8c8e8;
   color-scheme: dark;
 }
@@ -260,22 +264,14 @@
   font-family: var(--font-sans);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+/* A classe reflete a preferência efetiva: escolha no app ("Reduzir"/"Completas") ou, em "Seguir o sistema", a do sistema operacional. */
 .reduce-motion *,
 .reduce-motion *::before,
 .reduce-motion *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* ------------------------------------------------------------------ */

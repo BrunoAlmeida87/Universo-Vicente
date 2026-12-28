@@ -167,7 +167,11 @@ export function ImportReview({ parsed, fileName, onClose }: { parsed: ParsedImpo
 
         {parsed.rejected.length > 0 && (
           <Disclosure
-            summary={<span className="text-terracotta-deep">{pluralize(parsed.rejected.length, 'registro inválido será ignorado', 'registros inválidos serão ignorados')}</span>}
+            summary={
+              <span className="text-terracotta-deep dark:text-terracotta">
+                {pluralize(parsed.rejected.length, 'registro inválido será ignorado', 'registros inválidos serão ignorados')}
+              </span>
+            }
           >
             <ul className="max-h-48 space-y-1 overflow-auto text-xs text-ink-soft">
               {parsed.rejected.slice(0, 200).map((r, i) => (

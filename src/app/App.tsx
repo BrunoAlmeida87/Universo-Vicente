@@ -9,7 +9,7 @@ import { WelcomePage } from '@/pages/WelcomePage';
 import { LockScreen } from '@/pages/LockScreen';
 import { Splash } from './Splash';
 import { UpdatePrompt } from './UpdatePrompt';
-import { useMediaQuery } from '@/hooks/useAppData';
+import { useMediaQuery, useReducedMotion } from '@/hooks/useAppData';
 
 const HomePage = lazy(() => import('@/pages/HomePage'));
 const ExplorePage = lazy(() => import('@/pages/ExplorePage'));
@@ -33,17 +33,17 @@ const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
 
 function ThemeController() {
   const theme = useUI((s) => s.theme);
-  const motion = useUI((s) => s.motion);
   const discreet = useUI((s) => s.discreet);
   const prefersDark = useMediaQuery('(prefers-color-scheme: dark)');
   const dark = theme === 'dark' || (theme === 'system' && prefersDark);
+  const reduce = useReducedMotion();
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', dark);
-    root.classList.toggle('reduce-motion', motion === 'reduce');
+    root.classList.toggle('reduce-motion', reduce);
     root.classList.toggle('discreet', discreet);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0d1625' : '#faf8f3');
-  }, [dark, motion, discreet]);
+  }, [dark, reduce, discreet]);
   return null;
 }
 

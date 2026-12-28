@@ -192,6 +192,15 @@ function detectDate(text: string, today: string): { date: string | null; precisi
     consumed.push(/\bna semana passada\b|\bsemana passada\b/i);
     return { date: addDays(today, -7), precision: 'approximate', hint: '“semana passada” → data aproximada', consumed };
   }
+  if (/\bmes passado\b/.test(n)) {
+    consumed.push(/\b(no )?m[eê]s passado\b/i);
+    const prev = parseISODate(addMonths(toISODate({ ...parseISODate(today), d: 1 }), -1));
+    return { date: toISODate({ y: prev.y, m: prev.m, d: 1 }), precision: 'month', hint: '“mês passado” → somente o mês', consumed };
+  }
+  if (/\bano passado\b/.test(n)) {
+    consumed.push(/\b(no )?ano passado\b/i);
+    return { date: toISODate({ y: parseISODate(today).y - 1, m: 1, d: 1 }), precision: 'year', hint: '“ano passado” → somente o ano', consumed };
+  }
   const day = /\b(?:no )?dia (\d{1,2})\b/.exec(n);
   if (day) {
     const t = parseISODate(today);

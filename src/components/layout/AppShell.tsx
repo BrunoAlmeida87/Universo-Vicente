@@ -103,9 +103,10 @@ function Sidebar() {
       aria-label="Navegação principal"
     >
       <div className={cn('flex items-center gap-3 px-4 pt-5 pb-4 sidebar-brand', collapsed && 'justify-center px-0')}>
-        <NavLink to="/" className="flex items-center gap-3" aria-label="Início">
+        <NavLink to="/" className="flex items-center gap-3" aria-label={collapsed ? 'Universo Vicente — início' : undefined}>
           <Logo />
           {!collapsed && <Wordmark />}
+          {!collapsed && <span className="sr-only"> — início</span>}
         </NavLink>
       </div>
       <nav className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 pb-4 scrollbar-soft">
@@ -307,7 +308,7 @@ function Topbar() {
             <Search className="size-[18px]" />
           </IconButton>
           <div className="relative">
-            <IconButton label={`Filtros${active ? ` (${active} ativos)` : ''}`} active={panelOpen} onClick={() => setPanel(!panelOpen)}>
+            <IconButton label={`Filtros${active ? ` (${active} ${active === 1 ? 'ativo' : 'ativos'})` : ''}`} active={panelOpen} onClick={() => setPanel(!panelOpen)}>
               <Filter className="size-[18px]" />
             </IconButton>
             {active > 0 && (
@@ -373,7 +374,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh bg-bg paper-grain">
-      <a href="#conteudo" className="sr-only z-[200] rounded-full bg-accent px-4 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+      {/* Com HashRouter, um href="#conteudo" mudaria a rota: o foco é movido por script. */}
+      <a
+        href="#conteudo"
+        onClick={(e) => {
+          e.preventDefault();
+          const main = document.getElementById('conteudo');
+          main?.focus();
+          main?.scrollIntoView({ block: 'start' });
+        }}
+        className="sr-only z-[200] rounded-full bg-accent px-4 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
         Pular para o conteúdo
       </a>
       <Sidebar />

@@ -469,7 +469,7 @@ export default function HomePage() {
             <div className="-mx-2 space-y-0.5">
               {thisDay.slice(0, 4).map((e) => (
                 <div key={e.id}>
-                  <p className="px-2 text-[11px] font-bold text-gold">Há {pluralize(Number(today.slice(0, 4)) - Number(e.date!.slice(0, 4)), 'ano', 'anos')}</p>
+                  <p className="px-2 text-[11px] font-bold text-gold-ink">Há {pluralize(Number(today.slice(0, 4)) - Number(e.date!.slice(0, 4)), 'ano', 'anos')}</p>
                   <EventCard event={e} variant="compact" />
                 </div>
               ))}
@@ -486,7 +486,7 @@ export default function HomePage() {
       <section className="grid gap-5 lg:grid-cols-[1fr_1.3fr]">
         {random && (
           <Card className="overflow-hidden">
-            <button type="button" className="block w-full text-left" onClick={() => openEvent(random.id)}>
+            <button type="button" className="block w-full text-left" onClick={() => openEvent(random.id)} aria-label={`Abrir memória: ${random.title}`}>
               {coverMedia(random) ? (
                 <MediaImage media={coverMedia(random)!} variant="full" className="aspect-[16/9] w-full" />
               ) : (
