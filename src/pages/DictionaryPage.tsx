@@ -163,6 +163,9 @@ function WordDetail({ word, onClose, onEdit }: { word: Word | null; onClose: () 
           {confirmationText(word.confirmation)}
         </span>
         {word.isFunny && <Badge>Engraçada</Badge>}
+        {word.tags.map((t) => (
+          <Badge key={t}>#{t}</Badge>
+        ))}
         {word.isDemo && <Badge>Fictícia (demonstração)</Badge>}
       </div>
       <p className="mt-2 text-[13px] text-ink-faint">{WORD_KIND_HINT[word.kind]}</p>
@@ -228,10 +231,12 @@ function WordForm({ open, initial, onClose }: { open: boolean; initial: Word | n
     updatedAt: null,
   });
   const [w, setW] = useState<Word>(blank);
+  const [tagsText, setTagsText] = useState('');
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     if (!open) return;
     setW(initial ?? blank());
+    setTagsText((initial?.tags ?? []).join(', '));
     setError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial]);
@@ -300,6 +305,26 @@ function WordForm({ open, initial, onClose }: { open: boolean; initial: Word | n
         </Field>
         <Field label="Confirmada em" optional>
           <Input type="date" value={w.firstConfirmedDate ?? ''} max={today} onChange={(e) => set('firstConfirmedDate', e.target.value || null)} />
+        </Field>
+        {(w.recordedDate || w.eventId) && (
+          <Field label="Data do registro" optional hint="Quando a família anotou ter ouvido (ex.: a data da memória vinculada). Não conta como tentativa nem confirmação.">
+            <Input type="date" value={w.recordedDate ?? ''} max={today} onChange={(e) => set('recordedDate', e.target.value || null)} />
+          </Field>
+        )}
+        <Field label="Etiquetas" optional hint="Separe por vírgulas. Ex.: chamado, música.">
+          <Input
+            value={tagsText}
+            onChange={(e) => {
+              setTagsText(e.target.value);
+              set(
+                'tags',
+                e.target.value
+                  .split(',')
+                  .map((t) => t.trim())
+                  .filter(Boolean),
+              );
+            }}
+          />
         </Field>
         <Field label="Significado" optional hint="O que ele quer dizer com isso.">
           <Input value={w.meaning} onChange={(e) => set('meaning', e.target.value)} />

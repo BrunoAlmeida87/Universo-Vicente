@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { scaleLinear } from 'd3';
 import { Link } from 'react-router';
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts';
-import { FileDown, FileSpreadsheet, Info, Pencil, Plus, Ruler, Stethoscope, Trash2, TriangleAlert } from 'lucide-react';
+import { BookOpen, FileDown, FileSpreadsheet, Info, Pencil, Plus, Ruler, Stethoscope, Trash2, TriangleAlert } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button, Card, Field, IconButton, Input, Segmented, Select, Switch, Textarea } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/overlay';
@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/ui/feedback';
 import { TooltipBox } from '@/features/dashboard/ChartCard';
 import { useChartTheme, type ChartTheme } from '@/features/dashboard/chartTheme';
 import { useData } from '@/stores/data';
-import { confirmDialog, toast } from '@/stores/ui';
+import { confirmDialog, toast, useUI } from '@/stores/ui';
 import { useToday } from '@/hooks/useAppData';
 import { newId, nowISO } from '@/lib/ids';
 import { diffDays, formatShortDate } from '@/lib/dates';
@@ -374,6 +374,9 @@ export default function GrowthPage() {
   const all = useData((s) => s.growth);
   const softDelete = useData((s) => s.softDelete);
   const restore = useData((s) => s.restore);
+  const openEvent = useUI((s) => s.openEvent);
+  const events = useData((s) => s.events);
+  const eventIds = useMemo(() => new Set(events.filter((e) => !e.deletedAt).map((e) => e.id)), [events]);
   const theme = useChartTheme();
   const today = useToday();
   const [who, setWho] = useState<WhoData | null>(null);
@@ -753,6 +756,11 @@ export default function GrowthPage() {
                         </td>
                         <td className="px-3 py-2 text-ink-soft">{kindLabel(r.measurement.kind)}</td>
                         <td className="px-2 py-1 text-right whitespace-nowrap">
+                          {r.measurement.eventId && eventIds.has(r.measurement.eventId) && (
+                            <IconButton label={`Abrir a memória da medida de ${formatShortDate(r.measurement.date)}`} size="sm" onClick={() => openEvent(r.measurement.eventId!)}>
+                              <BookOpen className="size-3.5" />
+                            </IconButton>
+                          )}
                           <IconButton
                             label={`Editar medida de ${formatShortDate(r.measurement.date)}`}
                             size="sm"

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { noHorizontalOverflow, openDemo, trackErrors } from './helpers';
 
@@ -133,6 +134,68 @@ test('o cofre privado criptografado bloqueia, recusa senha errada e mantém os d
   });
   expect(leaked).toBe(false);
   expect(errors.filter((e) => !/senha|password|OperationError/i.test(e))).toEqual([]);
+});
+
+test('importa um arquivo de marcos no cofre, calcula idades e reimporta sem duplicar', async ({ page }) => {
+  test.setTimeout(150_000);
+  const errors = trackErrors(page);
+  const fixture = fileURLToPath(new URL('../../src/test/fixtures/estrutura-marcos.exemplo.json', import.meta.url));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Criar cofre privado' }).click();
+  await page.getByLabel('Como chamamos a criança?').fill('Teo');
+  await page.getByLabel('Senha do cofre').fill('uma senha bem longa para testes');
+  await page.getByLabel('Confirme a senha').fill('uma senha bem longa para testes');
+  await page.getByText('Entendi e vou guardar a senha e fazer backups').click();
+  await page.getByRole('button', { name: 'Criar cofre criptografado' }).click();
+  await expect(page.getByText('Cofre privado').first()).toBeVisible({ timeout: 45_000 });
+
+  await page.goto('./#/dados');
+  await page.locator('input[type="file"]').setInputFiles(fixture);
+  const review = page.getByRole('dialog', { name: 'Revisar antes de importar' });
+  await expect(review).toBeVisible();
+  await expect(review.getByText('Como o arquivo foi interpretado')).toBeVisible();
+  await expect(review.getByText('Notas do arquivo')).toBeVisible();
+  await expect(review.getByText(/O tipo “chamado” não existe no dicionário/)).toBeVisible();
+  // Sem data de nascimento no cofre, o perfil do arquivo já vem marcado (é ela que dá a idade de cada memória).
+  await expect(review.getByRole('switch', { name: /Atualizar o perfil/ })).toHaveAttribute('aria-checked', 'true');
+  await review.getByRole('button', { name: 'Importar' }).click();
+  await expect(page.getByText('Importação concluída')).toBeVisible({ timeout: 20_000 });
+
+  await page.goto('./#/explorar/vertical');
+  await expect(page.getByText('6 memórias')).toBeVisible({ timeout: 20_000 });
+  const exact = page.getByRole('article').filter({ hasText: 'Primeiro “aaa” prolongado' });
+  await expect(exact).toContainText('15 jan 2025');
+  await expect(exact).toContainText('4 meses');
+  // A data aproximada continua aproximada, e a data só com mês não vira um dia.
+  await expect(page.getByRole('article').filter({ hasText: 'Rolou de barriga para baixo' })).toContainText('Por volta de 10 mar 2025');
+  const monthOnly = page.getByRole('article').filter({ hasText: 'Batia palmas com música' });
+  await expect(monthOnly).toContainText('Maio de 2025');
+  await expect(monthOnly).toContainText('≈ 7 meses');
+
+  await page.goto('./#/dicionario');
+  await expect(page.getByText('aaa').first()).toBeVisible();
+  await expect(page.getByText('Certeza não informada').first()).toBeVisible();
+  // O tipo sem equivalente no dicionário fica preservado como etiqueta.
+  await page.getByRole('button', { name: /mamã/ }).first().click();
+  await expect(page.getByRole('dialog').getByText('#chamado')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.goto('./#/crescimento');
+  await expect(page.getByText(/66[,.]0/).first()).toBeVisible();
+  // A medida continua ligada à memória em que foi registrada.
+  await page.getByRole('button', { name: 'Abrir a memória da medida de 10 mar 2025' }).click();
+  await expect(page.getByRole('dialog').getByText('Rolou de barriga para baixo').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.goto('./#/explorar/arvore');
+  await expect(page.getByText('Linguagem expressiva').first()).toBeVisible();
+
+  // Reimportar o mesmo arquivo não acrescenta nem atualiza nada.
+  await page.goto('./#/dados');
+  await page.locator('input[type="file"]').setInputFiles(fixture);
+  await expect(page.getByText('Nada novo: todos os registros deste arquivo já estão neste espaço.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Revisar antes de importar' }).getByRole('button', { name: 'Cancelar' }).click();
+  expect(errors).toEqual([]);
 });
 
 test('filtros afetam a linha do tempo, mostram chips e persistem', async ({ page }) => {
