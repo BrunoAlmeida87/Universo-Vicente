@@ -9,9 +9,10 @@ explícita e informada, e nada de avaliações, rankings ou diagnósticos.
 1. **Publicar:** criar o branch `main`, torná-lo padrão, ativar o GitHub Pages
    (_Source: GitHub Actions_) e conferir o site publicado no celular e no
    computador (veja o README).
-2. **Migrar as memórias reais** para o cofre de um aparelho principal (veja o
-   [guia de importação](docs/guia-importacao.md)) e fazer o primeiro backup
-   `.uvbackup`.
+2. **Importar o arquivo de marcos** no cofre de um aparelho principal (**Backup e
+   dados → Escolher arquivo**, veja o [guia de importação](docs/guia-importacao.md)),
+   completar o que ficou "não informado" (importância, "primeira vez", tipo de
+   origem, sexo para as curvas da OMS) e fazer o primeiro backup `.uvbackup`.
 3. **Instalar no celular** (Adicionar à Tela de Início) e pedir armazenamento
    persistente em _Backup e dados_.
 

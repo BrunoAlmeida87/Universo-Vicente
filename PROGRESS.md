@@ -60,13 +60,24 @@ Legenda: ✅ concluído e testado · 🟡 concluído com limitação conhecida �
   verificação de privacidade no build.
 - ✅ **PWA:** instalável, offline (Workbox), navegação inferior e botão flutuante no
   celular, barra lateral recolhível, temas claro e escuro, redução de movimento.
+- ✅ **Arquivo de marcos:** importação local, pela interface, da estrutura com
+  `profile`, `people` (mapa), `events`, `measurements`, `vocabulary` e `notes`.
+  Campos `null` continuam "não informados" (com filtro próprio), datas exatas,
+  aproximadas e só com mês são preservadas, as idades são calculadas a partir da
+  data de nascimento, as medidas e palavras ficam ligadas às memórias, e as
+  relações viram galhos da árvore. A reimportação é incremental pelo `id`: novos,
+  atualizados, mantidos (editados neste aparelho) e iguais, sem duplicar. Um
+  arquivo real foi conferido localmente: 43 de 43 acontecimentos, 1.032 campos
+  comparados um a um, 43 idades calculadas, e nada novo na reimportação. O
+  arquivo não está no repositório nem no build.
 - ✅ **Demonstração:** 99 memórias fictícias, 10 pessoas, 36 palavras, 12 medidas,
   10 histórias e 3 cartas, num espaço separado e removível.
 
 ## Testes
 
-Última execução completa: **152 testes unitários em 22 arquivos** e **25 testes de
-ponta a ponta**, todos passando. A CI do GitHub Actions está verde.
+Última execução completa: **176 testes unitários em 25 arquivos** (mais 2 que só
+rodam com um arquivo real local, veja o [guia de importação](docs/guia-importacao.md))
+e **26 testes de ponta a ponta**, todos passando.
 
 | Área                                                                                                                  | Onde                                                                       |
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -74,10 +85,11 @@ ponta a ponta**, todos passando. A CI do GitHub Actions está verde.
 | Ordenação, filtros, estatísticas                                                                                      | `src/lib/filters.test.ts`, `src/features/timeline/timeline.test.ts`        |
 | Persistência, cofre e criptografia                                                                                    | `src/services/storage/vault.test.ts`, `src/services/crypto/crypto.test.ts` |
 | Importação, exportação, backup, CSV, migrações, JSON Schema                                                           | `src/services/backup.test.ts`, `csv.test.ts`, `src/domain/*.test.ts`       |
+| Arquivo de marcos, importação incremental sem perdas, árvore a partir das relações                                    | `src/services/importAdapters.test.ts`, `src/lib/tree.test.ts`              |
 | Desempenho com 10.000 memórias                                                                                        | `src/test/performance.test.ts`                                             |
 | Privacidade (sem rastreadores, URLs externas ou credenciais)                                                          | `src/test/privacy.test.ts`, `scripts/check-privacy.mjs`                    |
 | Módulos (OMS, palavras, cartas, pixels, retrospectiva, mapa, momentos)                                                | `src/lib/*.test.ts`, `src/features/map/places.test.ts`                     |
-| Fluxos completos, cofre, filtros, crescimento, dicionário, pessoas, cartas, mapa sem conexões externas, retrospectiva | `tests/e2e/app.spec.ts`                                                    |
+| Fluxos completos, cofre, importação de marcos, filtros, crescimento, dicionário, pessoas, cartas, mapa, retrospectiva | `tests/e2e/app.spec.ts`                                                    |
 | Offline e caminho base do Pages                                                                                       | `tests/e2e/app.spec.ts`                                                    |
 | Resoluções 360×800 a 3840×2160 sem rolagem horizontal                                                                 | `tests/e2e/app.spec.ts`                                                    |
 | Acessibilidade (axe, contraste) nas 20 telas, temas claro e escuro, teclado, movimento reduzido                       | `tests/e2e/a11y.spec.ts`                                                   |

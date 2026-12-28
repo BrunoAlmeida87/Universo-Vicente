@@ -10,7 +10,11 @@ JSON Schema publicado em [`docs/schema/`](schema/) (`npm run schema`).
 
 1. **Ausente é `null`, nunca inventado.** Data de nascimento, data de uma memória,
    coordenadas e medidas que não se sabe ficam `null`. O aplicativo mostra avisos
-   e estados vazios em vez de supor valores.
+   e estados vazios em vez de supor valores. Isso vale também para campos que têm
+   um valor padrão (importância, "primeira vez", tipo de origem, certeza de uma
+   palavra, tipo de medida): o padrão só preenche um registro **novo criado no
+   app**. Um arquivo que traz `null` mantém `null`, que a interface mostra como
+   "não informado" (com filtro próprio) até a família preencher.
 2. **Datas civis.** `AAAA-MM-DD`, sem horário e sem fuso. Todos os cálculos
    (idade, intervalos, "neste dia", anos bissextos) usam aritmética de datas
    inteiras, então o resultado não muda com o fuso horário do aparelho.
@@ -83,17 +87,17 @@ JSON Schema publicado em [`docs/schema/`](schema/) (`npm run schema`).
 | `subcategories`, `tags`               | texto[]                                     | []                  |                                                                       |
 | `people`                              | ids[]                                       | []                  | Pessoas presentes                                                     |
 | `location`                            | `{name, latitude, longitude}` \| null       | null                | Coordenadas opcionais, nunca enviadas a terceiros                     |
-| `importance`                          | 1–5                                         | 3                   | Importância **afetiva**, não avaliação                                |
-| `isFirstTime`                         | booleano                                    | false               | Alimenta "Primeiras vezes"                                            |
+| `importance`                          | 1–5 \| null                                 | 3                   | Importância **afetiva**, não avaliação. `null` = não informada        |
+| `isFirstTime`                         | booleano \| null                            | false               | Alimenta "Primeiras vezes". `null` = não informado                    |
 | `isFavorite`                          | booleano                                    | false               |                                                                       |
 | `achievementPhrase`                   | texto \| null                               | null                | Completa "Há X dias Vicente …"                                        |
 | `media`                               | `MediaRef[]`                                | []                  | Fotos, vídeos, áudios e documentos                                    |
-| `relatedEvents`                       | ids[]                                       | []                  | Memórias relacionadas                                                 |
+| `relatedEvents`                       | ids[]                                       | []                  | Memórias relacionadas (formam os galhos da árvore)                    |
 | `parentNotes`                         | texto                                       | ""                  | Palavras dos pais                                                     |
 | `developmentNotes`                    | texto                                       | ""                  | Interpretações, separadas dos fatos                                   |
 | `originalReport`                      | texto                                       | ""                  | Relato original                                                       |
 | `source`                              | texto                                       | ""                  | Ex.: "Relato do pai"                                                  |
-| `sourceType`                          | ver abaixo                                  | `observacao-direta` |                                                                       |
+| `sourceType`                          | ver abaixo \| null                          | `observacao-direta` | `null` = não informado                                                |
 | `recordedBy`                          | id \| null                                  | null                | Pessoa que registrou                                                  |
 | `visibility`                          | `private` \| `family`                       | `private`           | Reservado para um futuro serviço privado da família                   |
 | `comments`                            | `{id, author, personId, text, createdAt}[]` | []                  |                                                                       |
@@ -161,23 +165,25 @@ Memórias sem categoria aparecem como "Sem categoria".
 
 ### Palavra (`words`)
 
-| Campo                                    | Observações                                                                         |
-| ---------------------------------------- | ----------------------------------------------------------------------------------- |
-| `word`                                   | Palavra pretendida ("água")                                                         |
-| `pronunciation`                          | Como a criança fala ("aba")                                                         |
-| `kind`                                   | `balbucio`, `vocalizacao`, `imitacao`, `tentativa`, `palavra`, `expressao`, `frase` |
-| `confirmation`                           | `incerta`, `provavel`, `confirmada`                                                 |
-| `firstAttemptDate`, `firstConfirmedDate` | data \| null                                                                        |
-| `meaning`, `context`, `notes`, `tags`    | Texto livre                                                                         |
-| `saidTo`                                 | ids de pessoas                                                                      |
-| `media`, `eventId`                       | Áudio/vídeo e memória relacionada                                                   |
-| `isFunny`                                | Para a seção de palavras engraçadas                                                 |
+| Campo                                    | Observações                                                                                                 |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `word`                                   | Palavra pretendida ("água")                                                                                 |
+| `pronunciation`                          | Como a criança fala ("aba")                                                                                 |
+| `kind`                                   | `balbucio`, `vocalizacao`, `imitacao`, `tentativa`, `palavra`, `expressao`, `frase`                         |
+| `confirmation`                           | `incerta`, `provavel`, `confirmada` ou `null` (não informada)                                               |
+| `firstAttemptDate`, `firstConfirmedDate` | data \| null                                                                                                |
+| `recordedDate`                           | Data em que a família registrou ter ouvido (ex.: a data da memória ligada). Não é tentativa nem confirmação |
+| `meaning`, `context`, `notes`, `tags`    | Texto livre                                                                                                 |
+| `saidTo`                                 | ids de pessoas                                                                                              |
+| `media`, `eventId`                       | Áudio/vídeo e memória relacionada                                                                           |
+| `isFunny`                                | Para a seção de palavras engraçadas                                                                         |
 
 ### Medida (`growth`)
 
 `date` (obrigatória), `weightKg`, `lengthCm`, `headCm` (cada um opcional),
-`measurementMethod` (`deitado` \| `em-pe`), `kind` (`consulta` \| `casa` \| `outro`),
-`professional`, `place`, `notes`. O IMC é calculado, nunca gravado. Os percentis
+`measurementMethod` (`deitado` \| `em-pe`), `kind` (`consulta` \| `casa` \| `outro` \|
+`null` = não informado), `professional`, `place`, `notes` e `eventId` (a memória em
+que a medida foi registrada, ou `null`). O IMC é calculado, nunca gravado. Os percentis
 usam as tabelas LMS oficiais da OMS (0 a 5 anos) em
 `src/data/who/who-growth-standards.json`; sem elas, as curvas ficam desativadas.
 
@@ -199,6 +205,17 @@ o conteúdo já está criptografado no cofre como todo o resto.
 `fromEventId`, `toEventId`, `track` (nome da trilha), `note`. É uma relação
 **configurada pela família** entre duas memórias registradas. Não representa
 dependência clínica nem uma sequência esperada de desenvolvimento.
+
+A árvore de conquistas junta duas fontes (`src/lib/tree.ts`):
+
+- **Relações entre memórias** (`relatedEvents`): cada par vira um galho, orientado
+  da memória mais antiga para a mais recente. As memórias ligadas entre si formam
+  um grupo, e a trilha do grupo é a categoria que mais se repete nele (no empate,
+  a categoria principal da memória mais antiga). Sem categoria comum, o grupo vai
+  para "Memórias relacionadas". Basta a relação estar gravada em uma das duas
+  memórias.
+- **Ligações criadas aqui** (`skillLinks`): quando a família liga duas memórias que
+  já têm uma relação, vale a ligação, com a trilha e a nota escolhidas.
 
 ### Filtro salvo (`savedFilters`)
 

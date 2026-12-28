@@ -124,6 +124,74 @@ Exemplo mínimo:
 }
 ```
 
+### Arquivo de marcos (estrutura com `people`, `measurements` e `vocabulary`)
+
+O aplicativo também lê, sem conversão manual, o arquivo de marcos em que o perfil,
+as pessoas, as medições e os registros de linguagem vêm junto com as memórias.
+A estrutura é reconhecida sozinha; o exemplo abaixo é fictício e há um arquivo
+completo em [`src/test/fixtures/estrutura-marcos.exemplo.json`](../src/test/fixtures/estrutura-marcos.exemplo.json).
+
+```json
+{
+  "schemaVersion": "1.0",
+  "asOf": "2025-11-30",
+  "locale": "pt-BR",
+  "timeZone": "America/Sao_Paulo",
+  "profile": { "name": "Teo", "birthDate": "2024-09-02" },
+  "people": { "pai": "Papai", "mae": "Mamãe", "dinda": "Dinda Lúcia" },
+  "notes": ["Campos nulos indicam informação pendente."],
+  "events": [
+    {
+      "id": "fic-001",
+      "date": "2024-12-20",
+      "datePrecision": "exact",
+      "title": "Sorriso de resposta",
+      "categories": ["socioemocional"],
+      "people": ["mae"],
+      "importance": null,
+      "isFirstTime": true,
+      "relatedEvents": []
+    }
+  ],
+  "measurements": [{ "eventId": "fic-001", "date": "2024-12-20", "weightKg": 6.1, "heightCm": 61.0, "headCircumferenceCm": null }],
+  "vocabulary": [{ "eventId": "fic-001", "text": "aaa", "type": "vocalização" }]
+}
+```
+
+Como cada parte é lida (a prévia da importação lista tudo em **Como o arquivo foi
+interpretado**):
+
+| No arquivo                  | No aplicativo                                                                                                                                                                                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profile.name`              | Nome de exibição. A data de nascimento só entra no perfil se você deixar ligada a opção **Atualizar o perfil** (ela vem ligada quando o perfil ainda não tem data). Todas as idades são calculadas a partir dela, nunca gravadas                                             |
+| `people` (mapa id → nome)   | Pessoas com o mesmo id. `pai`, `mae`, `avo-paterna` etc. viram o parentesco; ids sem parentesco conhecido ficam como "Outro", para você ajustar em **Pessoas**                                                                                                               |
+| `events`                    | Memórias com todos os campos, inclusive `datePrecision` (exata, aproximada, só o mês…) e `relatedEvents`                                                                                                                                                                     |
+| `measurements`              | Medidas de crescimento: `heightCm` → comprimento, `headCircumferenceCm` → perímetro cefálico. A medida fica ligada à memória (`eventId`); método e tipo de medição ficam "não informados"                                                                                    |
+| `vocabulary`                | Entradas do dicionário ligadas à memória. A data da memória vira a **data do registro** (não a de uma tentativa ou confirmação), e a certeza fica "não informada". Um tipo sem equivalente (ex.: "chamado") entra como "Palavra", com o tipo original guardado como etiqueta |
+| `notes`, `asOf`, `timeZone` | Mostrados na prévia e guardados no histórico de importações (**Backup e dados**)                                                                                                                                                                                             |
+| `null` em qualquer campo    | Continua `null` e aparece como "não informado", com filtro próprio. Nada é preenchido por suposição                                                                                                                                                                          |
+
+As relações (`relatedEvents`) formam os galhos da **Árvore**: cada par liga a
+memória mais antiga à mais recente, agrupado pela área que as duas têm em comum.
+A árvore organiza lembranças; não indica pré-requisitos nem dependências clínicas.
+
+### Importar de novo: só o que é novo ou mudou
+
+Os registros são reconhecidos pelo `id`. Ao importar um arquivo que já foi
+importado antes (por exemplo, a versão do mês seguinte), a prévia separa:
+
+- **Novos:** ids que ainda não existem neste espaço. São acrescentados.
+- **Atualizados:** registros que mudaram no arquivo e que você não editou aqui. Os
+  campos alterados aparecem na prévia e entram no histórico da memória.
+- **Mantidos:** registros que você editou neste aparelho depois da importação.
+  Suas edições são preservadas, a menos que você ligue **Substituir N registros
+  editados neste aparelho**.
+- **Iguais:** nada muda. Reimportar o mesmo arquivo não duplica nada.
+
+Fotos, comentários e o histórico que você acrescentou no app são mantidos quando
+o arquivo não os traz, e uma memória que você mandou para a lixeira continua na
+lixeira. O perfil é atualizado campo a campo, só com o que o arquivo informa.
+
 ## 5. Preparar relatos com o ChatGPT (opcional)
 
 Para transformar relatos soltos (mensagens, anotações, um diário) em JSON:
@@ -163,3 +231,23 @@ Para transformar relatos soltos (mensagens, anotações, um diário) em JSON:
   vezes") para conferir o que foi importado.
 - Memórias sem data aparecem nas linhas do tempo num grupo "sem data", e a
   frequência de registro dos gráficos não representa o desenvolvimento da criança.
+
+## 8. Conferir um arquivo real sem publicá-lo (para quem desenvolve)
+
+O arquivo real nunca entra no repositório: o `.gitignore` recusa `marcos-*.json`,
+`*-real.json` e `*.real.json`, e os testes só usam dados fictícios
+(`*.exemplo.json`). Para conferir localmente que um arquivo real é importado sem
+perdas, aponte o teste para ele, **fora da pasta do projeto**:
+
+```bash
+UV_PRIVATE_FIXTURE=/caminho/fora/do/projeto/marcos.json npx vitest run src/test/privateFile.test.ts
+```
+
+O teste compara cada campo de cada memória lida e gravada no cofre, as pessoas,
+as medidas, o vocabulário, as relações e o cálculo das idades, e reimporta o
+arquivo para garantir que nada é duplicado. Ele imprime apenas contagens. Sem a
+variável, o teste é pulado.
+
+Para impedir que trechos do arquivo vazem para o site, liste-os num
+`.private-patterns` (também ignorado pelo Git), um padrão por linha: o
+`npm run build` recusa o build se algum aparecer em `dist/`.

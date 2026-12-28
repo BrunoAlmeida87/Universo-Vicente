@@ -120,7 +120,10 @@ rotas usam `#/…`, então funcionam no Pages sem configuração de servidor.
 2. Em **Configurações → Perfil**, informe o nome e a data de nascimento reais.
    Eles ficam criptografados neste aparelho.
 3. Registre memórias uma a uma, use o **Registro rápido**, ou importe uma planilha
-   CSV ou um JSON. Veja o [guia de importação](docs/guia-importacao.md).
+   CSV, um JSON ou o arquivo de marcos (com pessoas, medições e vocabulário) em
+   **Backup e dados → Escolher arquivo**. A prévia mostra o que é novo, o que mudou
+   e o que você editou aqui; reimportar o mesmo arquivo não duplica nada. Veja o
+   [guia de importação](docs/guia-importacao.md).
 4. Faça **backups criptografados** regularmente. Veja o
    [guia de backup](docs/guia-backup.md).
 
