@@ -53,6 +53,16 @@ function capitalizeFirst(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+/** Para ordenar: importância não informada fica depois de qualquer valor informado. */
+export function importanceRank(event: Pick<MemoryEvent, 'importance'>): number {
+  return event.importance ?? 0;
+}
+
+/** Peso visual (tamanho de estrela, sorteio) quando a importância não foi informada. Não é gravado. */
+export function importanceWeight(event: Pick<MemoryEvent, 'importance'>): number {
+  return event.importance ?? 3;
+}
+
 export function eventAge(event: Pick<MemoryEvent, 'date'>, birthDate: string | null): Age | null {
   return safeAgeAt(birthDate, event.date);
 }

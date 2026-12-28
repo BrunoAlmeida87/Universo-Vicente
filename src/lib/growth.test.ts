@@ -107,6 +107,7 @@ describe('medidas', () => {
     professional: null,
     place: null,
     notes: '',
+    eventId: null,
     isDemo: false,
     deletedAt: null,
     createdAt: null,

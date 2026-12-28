@@ -111,7 +111,8 @@ function parsePrecision(raw: string): DatePrecision | null {
   );
 }
 
-function parseSourceType(raw: string): SourceType {
+function parseSourceType(raw: string): SourceType | null {
+  if (!raw.trim()) return null;
   if ((SOURCE_TYPES as readonly string[]).includes(raw)) return raw as SourceType;
   const slug = slugify(raw);
   if ((SOURCE_TYPES as readonly string[]).includes(slug)) return slug as SourceType;
@@ -159,15 +160,16 @@ export function eventsToCSV(events: MemoryEvent[]): string {
       location: e.location?.name,
       latitude: e.location?.latitude,
       longitude: e.location?.longitude,
-      importance: e.importance,
-      isFirstTime: e.isFirstTime ? 'sim' : 'não',
+      // null = não informado: a célula fica vazia (e volta como null ao importar).
+      importance: e.importance ?? '',
+      isFirstTime: e.isFirstTime === null ? '' : e.isFirstTime ? 'sim' : 'não',
       isFavorite: e.isFavorite ? 'sim' : 'não',
       achievementPhrase: e.achievementPhrase,
       parentNotes: e.parentNotes,
       developmentNotes: e.developmentNotes,
       originalReport: e.originalReport,
       source: e.source,
-      sourceType: e.sourceType,
+      sourceType: e.sourceType ?? '',
     };
     lines.push(CSV_COLUMNS.map((c) => escapeCell(row[c])).join(','));
   }
@@ -227,6 +229,11 @@ function parseBool(v: string): boolean {
   return ['sim', 's', 'true', '1', 'yes', 'x', 'verdadeiro'].includes(normalizeText(v.trim()));
 }
 
+/** Como parseBool, mas célula vazia = não informado (null). */
+function parseOptionalBool(v: string): boolean | null {
+  return v.trim() ? parseBool(v) : null;
+}
+
 function splitList(v: string): string[] {
   return v
     .split(/[|;]/)
@@ -240,19 +247,21 @@ export interface CsvImportResult {
   /** Nomes de pessoas e categorias que não existem e serão criados. */
   newPeople: string[];
   newCategories: string[];
+  /** Campos do acontecimento que o arquivo traz como coluna (para não apagar os que ele não traz). */
+  columns: string[];
 }
 
 export function csvToEvents(text: string, ctx: CsvContext): CsvImportResult {
   const rows = parseCSV(text);
   const errors: CsvRowError[] = [];
-  if (!rows.length) return { events: [], errors: [{ line: 1, message: 'Arquivo vazio.' }], newPeople: [], newCategories: [] };
+  if (!rows.length) return { events: [], errors: [{ line: 1, message: 'Arquivo vazio.' }], newPeople: [], newCategories: [], columns: [] };
   const header = rows[0].map((h) => {
     const key = h.trim();
     if ((CSV_COLUMNS as readonly string[]).includes(key)) return key as (typeof CSV_COLUMNS)[number];
     return HEADER_ALIASES[normalizeText(key)] ?? null;
   });
   if (!header.includes('title'))
-    return { events: [], errors: [{ line: 1, message: 'Coluna obrigatória "title" (ou "Título") não encontrada.' }], newPeople: [], newCategories: [] };
+    return { events: [], errors: [{ line: 1, message: 'Coluna obrigatória "title" (ou "Título") não encontrada.' }], newPeople: [], newCategories: [], columns: [] };
 
   const catByKey = new Map<string, string>();
   for (const c of ctx.categories) {
@@ -322,7 +331,9 @@ export function csvToEvents(text: string, ctx: CsvContext): CsvImportResult {
     const lat = get('latitude') ? Number(get('latitude').replace(',', '.')) : null;
     const lng = get('longitude') ? Number(get('longitude').replace(',', '.')) : null;
     const locationName = get('location') || null;
-    const importance = Math.round(Number(get('importance') || 3));
+    const importanceRaw = get('importance');
+    const importance = importanceRaw ? Math.round(Number(importanceRaw.replace(',', '.'))) : null;
+    if (importanceRaw && !Number.isFinite(importance)) errors.push({ line, message: `Importância "${importanceRaw}" não reconhecida — ficou como não informada.` });
     const sourceTypeRaw = get('sourceType');
 
     const candidate = {
@@ -340,8 +351,8 @@ export function csvToEvents(text: string, ctx: CsvContext): CsvImportResult {
       people,
       location:
         locationName || (lat !== null && lng !== null) ? { name: locationName, latitude: Number.isFinite(lat) ? lat : null, longitude: Number.isFinite(lng) ? lng : null } : null,
-      importance: Number.isFinite(importance) ? Math.min(5, Math.max(1, importance)) : 3,
-      isFirstTime: parseBool(get('isFirstTime')),
+      importance: importance !== null && Number.isFinite(importance) ? Math.min(5, Math.max(1, importance)) : null,
+      isFirstTime: parseOptionalBool(get('isFirstTime')),
       isFavorite: parseBool(get('isFavorite')),
       achievementPhrase: get('achievementPhrase') || null,
       parentNotes: get('parentNotes'),
@@ -357,7 +368,8 @@ export function csvToEvents(text: string, ctx: CsvContext): CsvImportResult {
     }
     events.push(parsed.data);
   });
-  return { events, errors, newPeople: [...newPeople], newCategories: [...newCategories] };
+  const columns = header.filter((h): h is (typeof CSV_COLUMNS)[number] => h !== null);
+  return { events, errors, newPeople: [...newPeople], newCategories: [...newCategories], columns };
 }
 
 /** Campos de um acontecimento que o CSV representa (o resto — mídias, relações, histórico — não viaja no CSV). */
@@ -392,14 +404,22 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stri
  * acontecimento existente, preservando mídias, relações, comentários e histórico.
  * Se nada mudou, devolve o próprio registro existente (contado como "igual").
  */
-export function overlayCsvEvents(incoming: MemoryEvent[], existing: MemoryEvent[]): MemoryEvent[] {
+export function overlayCsvEvents(incoming: MemoryEvent[], existing: MemoryEvent[], columns?: readonly string[]): MemoryEvent[] {
   const byId = new Map(existing.map((e) => [e.id, e]));
+  // Sem a lista de colunas (chamadas antigas), todas as colunas contam como presentes.
+  const has = (f: (typeof CSV_FIELDS)[number]) => {
+    if (!columns) return true;
+    if (f === 'location') return columns.some((c) => c === 'location' || c === 'latitude' || c === 'longitude');
+    if (f === 'datePrecision' || f === 'dateEnd') return columns.includes('date') || columns.includes(f);
+    return columns.includes(f);
+  };
   return incoming.map((row) => {
     const cur = byId.get(row.id);
     if (!cur) return row;
     const next: MemoryEvent = { ...cur };
     let changed = false;
     for (const f of CSV_FIELDS) {
+      if (!has(f)) continue;
       const value =
         f === 'location' && row.location && cur.location && same(row.location, { name: cur.location.name, latitude: cur.location.latitude, longitude: cur.location.longitude })
           ? cur.location

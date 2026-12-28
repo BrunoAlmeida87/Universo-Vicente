@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router';
 import { useBeforeUnload } from 'react-router';
 import { ArrowLeft, Copy, Eye, EyeOff, History, LocateFixed, Save, Trash2, Undo2 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Button, Card, Field, Input, Select, StarRating, Switch, Textarea } from '@/components/ui/primitives';
+import { Button, Card, Field, Input, Segmented, Select, StarRating, Switch, Textarea } from '@/components/ui/primitives';
 import { EmptyState } from '@/components/ui/feedback';
 import { MediaUploader, deleteStoredMedia } from '@/components/media/MediaUploader';
 import { EventCard } from '@/components/events/EventCard';
@@ -14,7 +14,7 @@ import { confirmDialog, toast, useUI } from '@/stores/ui';
 import { useActiveEvents, useActivePeople, useBirthDate, useCategories, useToday } from '@/hooks/useAppData';
 import { getDraft, putDraft, removeDraft, type StoredDraft } from '@/services/drafts';
 import { eventSchema, SOURCE_TYPES, type MemoryEvent } from '@/domain/schema';
-import { IMPORTANCE_LABELS, SOURCE_TYPE_LABELS } from '@/domain/labels';
+import { importanceLabel, SOURCE_TYPE_LABELS } from '@/domain/labels';
 import { isValidISODate, diffDays } from '@/lib/dates';
 import { newEventId } from '@/lib/ids';
 import { formatAgeLong, ageAt } from '@/lib/age';
@@ -378,16 +378,32 @@ export default function EventFormPage() {
                 />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Importância afetiva" hint={IMPORTANCE_LABELS[form.importance]}>
-                  <StarRating value={form.importance} onChange={(v) => patch({ importance: v })} size={24} />
+                <Field label="Importância afetiva" hint={importanceLabel(form.importance)}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StarRating value={form.importance} onChange={(v) => patch({ importance: v })} size={24} />
+                    {form.importance !== null && (
+                      <Button size="sm" variant="ghost" onClick={() => patch({ importance: null })}>
+                        Deixar sem informar
+                      </Button>
+                    )}
+                  </div>
                 </Field>
                 <div className="space-y-3">
-                  <Switch
-                    checked={form.isFirstTime}
-                    onChange={(v) => patch({ isFirstTime: v })}
-                    label="É uma primeira vez"
-                    description="Aparece em Primeiras vezes e em “Há quanto tempo…”."
-                  />
+                  <div>
+                    <p className="text-sm font-semibold text-ink">É uma primeira vez?</p>
+                    <p className="mt-0.5 mb-1.5 text-xs text-ink-faint">Aparece em Primeiras vezes e em “Há quanto tempo…”.</p>
+                    <Segmented
+                      size="sm"
+                      ariaLabel="É uma primeira vez?"
+                      value={form.isFirstTime === null ? 'unset' : form.isFirstTime ? 'yes' : 'no'}
+                      onChange={(v) => patch({ isFirstTime: v === 'unset' ? null : v === 'yes' })}
+                      options={[
+                        { value: 'yes', label: 'Sim' },
+                        { value: 'no', label: 'Não' },
+                        { value: 'unset', label: 'Não informado' },
+                      ]}
+                    />
+                  </div>
                   <Switch checked={form.isFavorite} onChange={(v) => patch({ isFavorite: v })} label="Favorita" />
                 </div>
               </div>
@@ -505,7 +521,8 @@ export default function EventFormPage() {
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Tipo de origem" htmlFor="ev-stype">
-                  <Select id="ev-stype" value={form.sourceType} onChange={(e) => patch({ sourceType: e.target.value as MemoryEvent['sourceType'] })}>
+                  <Select id="ev-stype" value={form.sourceType ?? ''} onChange={(e) => patch({ sourceType: (e.target.value || null) as MemoryEvent['sourceType'] })}>
+                    <option value="">Não informado</option>
                     {SOURCE_TYPES.map((s) => (
                       <option key={s} value={s}>
                         {SOURCE_TYPE_LABELS[s]}

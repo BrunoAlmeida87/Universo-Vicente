@@ -10,6 +10,7 @@ const w = (id: string, word: string, extra: Partial<Word> = {}): Word => ({
   confirmation: 'confirmada',
   firstAttemptDate: null,
   firstConfirmedDate: null,
+  recordedDate: null,
   meaning: '',
   context: '',
   saidTo: [],

@@ -12,7 +12,7 @@ import { useBirthDate, useCategories, useReducedMotion, useToday } from '@/hooks
 import { useUI } from '@/stores/ui';
 import { formatShortDate, isoToTime, isValidISODate, timeToISO, DAY_IN_MS } from '@/lib/dates';
 import { safeAgeAt, formatAgeLabel } from '@/lib/age';
-import { eventAgeLabel, formatEventDate, sortEvents } from '@/domain/events';
+import { eventAgeLabel, formatEventDate, importanceWeight, sortEvents } from '@/domain/events';
 import { hashString, seededRandom } from '@/lib/random';
 import { pluralize } from '@/lib/text';
 import type { Category, MemoryEvent } from '@/domain/schema';
@@ -63,7 +63,7 @@ export function layoutConstellations(events: MemoryEvent[], categories: Category
       e,
       x: center.x + Math.cos(angle) * radius,
       y: center.y + Math.sin(angle) * radius,
-      r: 1.6 + e.importance * 0.75 + (e.isFirstTime ? 1.2 : 0),
+      r: 1.6 + importanceWeight(e) * 0.75 + (e.isFirstTime ? 1.2 : 0),
       time: isoToTime(e.date!),
       color: center.cat.color,
       cat: center.cat.id,

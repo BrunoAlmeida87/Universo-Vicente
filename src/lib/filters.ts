@@ -13,6 +13,12 @@ import { matchesQuery, normalizeText } from './text';
  */
 
 export type Tri = 'any' | 'yes' | 'no';
+/** Para campos que podem não ter sido informados (ex.: "primeira vez" vindo de um arquivo). */
+export type TriUnset = Tri | 'unset';
+/** Valor de filtro para "não informado" em listas de importância (0) e de tipo de origem. */
+export const UNSET_IMPORTANCE = 0;
+export const UNSET_SOURCE_TYPE = 'nao-informado';
+export type SourceTypeFilter = SourceType | typeof UNSET_SOURCE_TYPE;
 export type GroupMode = 'or' | 'and';
 
 export interface FilterState {
@@ -32,7 +38,7 @@ export interface FilterState {
   peopleMode: GroupMode;
   locations: string[];
   importance: number[];
-  firstTime: Tri;
+  firstTime: TriUnset;
   favorite: Tri;
   hasPhoto: Tri;
   hasVideo: Tri;
@@ -40,7 +46,7 @@ export interface FilterState {
   tags: string[];
   tagsMode: GroupMode;
   sources: string[];
-  sourceTypes: SourceType[];
+  sourceTypes: SourceTypeFilter[];
   precisions: DatePrecision[];
   combinator: GroupMode;
 }
@@ -138,8 +144,10 @@ function groupTest(values: string[], mode: GroupMode, selected: string[]): boole
   return selected.some((s) => values.includes(s));
 }
 
-function triTest(value: boolean, tri: Tri): boolean {
-  return tri === 'any' || (tri === 'yes' ? value : !value);
+function triTest(value: boolean | null, tri: TriUnset): boolean {
+  if (tri === 'any') return true;
+  if (tri === 'unset') return value === null;
+  return tri === 'yes' ? value === true : value === false;
 }
 
 export function locationKey(event: MemoryEvent): string | null {
@@ -202,7 +210,7 @@ export function buildPredicates(filter: FilterState, ctx: FilterContext): Predic
         return !!k && filter.locations.includes(k);
       },
     });
-  if (filter.importance.length) p.push({ key: 'importance', test: (e) => filter.importance.includes(e.importance) });
+  if (filter.importance.length) p.push({ key: 'importance', test: (e) => filter.importance.includes(e.importance ?? UNSET_IMPORTANCE) });
   if (filter.firstTime !== 'any') p.push({ key: 'firstTime', test: (e) => triTest(e.isFirstTime, filter.firstTime) });
   if (filter.favorite !== 'any') p.push({ key: 'favorite', test: (e) => triTest(e.isFavorite, filter.favorite) });
   if (filter.hasPhoto !== 'any')
@@ -237,7 +245,7 @@ export function buildPredicates(filter: FilterState, ctx: FilterContext): Predic
     p.push({ key: 'tags', test: (e) => groupTest(e.tags.map(normalizeText), filter.tagsMode, wanted) });
   }
   if (filter.sources.length) p.push({ key: 'sources', test: (e) => filter.sources.includes(e.source.trim()) });
-  if (filter.sourceTypes.length) p.push({ key: 'sourceTypes', test: (e) => filter.sourceTypes.includes(e.sourceType) });
+  if (filter.sourceTypes.length) p.push({ key: 'sourceTypes', test: (e) => filter.sourceTypes.includes(e.sourceType ?? UNSET_SOURCE_TYPE) });
   if (filter.precisions.length) p.push({ key: 'precisions', test: (e) => filter.precisions.includes(e.datePrecision) });
   return p;
 }
@@ -324,7 +332,7 @@ export interface Facets {
   sources: FacetOption[];
   sourceTypes: FacetOption[];
   precisions: FacetOption[];
-  flags: Record<'firstTime' | 'favorite' | 'hasPhoto' | 'hasVideo' | 'hasAudio', { yes: number; no: number }>;
+  flags: Record<'firstTime' | 'favorite' | 'hasPhoto' | 'hasVideo' | 'hasAudio', { yes: number; no: number; unset: number }>;
 }
 
 function bump<K>(map: Map<K, number>, key: K) {
@@ -360,7 +368,7 @@ export function computeFacets(events: MemoryEvent[], filter: FilterState, ctx: F
     if (k) bump(locations, k);
   }
   const importance = new Map<number, number>();
-  for (const e of pool('importance')) bump(importance, e.importance);
+  for (const e of pool('importance')) bump(importance, e.importance ?? UNSET_IMPORTANCE);
   const tags = new Map<string, number>();
   const tagLabels = new Map<string, string>();
   for (const e of pool('tags'))
@@ -372,18 +380,21 @@ export function computeFacets(events: MemoryEvent[], filter: FilterState, ctx: F
   const sources = new Map<string, number>();
   for (const e of pool('sources')) if (e.source.trim()) bump(sources, e.source.trim());
   const sourceTypes = new Map<string, number>();
-  for (const e of pool('sourceTypes')) bump(sourceTypes, e.sourceType);
+  for (const e of pool('sourceTypes')) bump(sourceTypes, e.sourceType ?? UNSET_SOURCE_TYPE);
   const precisions = new Map<string, number>();
   for (const e of pool('precisions')) bump(precisions, e.datePrecision);
 
-  const flagCount = (key: 'firstTime' | 'favorite' | 'hasPhoto' | 'hasVideo' | 'hasAudio', test: (e: MemoryEvent) => boolean) => {
+  const flagCount = (key: 'firstTime' | 'favorite' | 'hasPhoto' | 'hasVideo' | 'hasAudio', test: (e: MemoryEvent) => boolean | null) => {
     let yes = 0;
     let no = 0;
+    let unset = 0;
     for (const e of pool(key)) {
-      if (test(e)) yes++;
+      const v = test(e);
+      if (v === null) unset++;
+      else if (v) yes++;
       else no++;
     }
-    return { yes, no };
+    return { yes, no, unset };
   };
 
   const personById = new Map(meta.people.map((p) => [p.id, p]));
@@ -401,10 +412,14 @@ export function computeFacets(events: MemoryEvent[], filter: FilterState, ctx: F
       .map((p) => ({ value: p.id, label: p.name, count: people.get(p.id) ?? 0, color: p.color ?? undefined }))
       .concat([...people.keys()].filter((id) => !personById.has(id)).map((id) => ({ value: id, label: id, count: people.get(id) ?? 0, color: undefined }))),
     locations: [...locations.entries()].sort((a, b) => b[1] - a[1]).map(([value, count]) => ({ value, label: value, count })),
-    importance: [5, 4, 3, 2, 1].map((v) => ({ value: v, label: IMPORTANCE_LABELS[v], count: importance.get(v) ?? 0 })),
+    importance: [5, 4, 3, 2, 1]
+      .map((v) => ({ value: v, label: IMPORTANCE_LABELS[v], count: importance.get(v) ?? 0 }))
+      .concat(importance.get(UNSET_IMPORTANCE) ? [{ value: UNSET_IMPORTANCE, label: 'Não informada', count: importance.get(UNSET_IMPORTANCE)! }] : []),
     tags: [...tags.entries()].sort((a, b) => b[1] - a[1]).map(([value, count]) => ({ value, label: tagLabels.get(value) ?? value, count })),
     sources: [...sources.entries()].sort((a, b) => b[1] - a[1]).map(([value, count]) => ({ value, label: value, count })),
-    sourceTypes: (Object.keys(SOURCE_TYPE_LABELS) as SourceType[]).map((v) => ({ value: v, label: SOURCE_TYPE_LABELS[v], count: sourceTypes.get(v) ?? 0 })),
+    sourceTypes: (Object.keys(SOURCE_TYPE_LABELS) as SourceType[])
+      .map((v): FacetOption => ({ value: v, label: SOURCE_TYPE_LABELS[v], count: sourceTypes.get(v) ?? 0 }))
+      .concat([{ value: UNSET_SOURCE_TYPE, label: 'Não informado', count: sourceTypes.get(UNSET_SOURCE_TYPE) ?? 0 }]),
     precisions: (Object.keys(DATE_PRECISION_LABELS) as DatePrecision[]).map((v) => ({ value: v, label: DATE_PRECISION_LABELS[v], count: precisions.get(v) ?? 0 })),
     flags: {
       firstTime: flagCount('firstTime', (e) => e.isFirstTime),
@@ -426,12 +441,12 @@ export interface FilterChip {
   remove: (filter: FilterState) => FilterState;
 }
 
-const TRI_LABELS: Record<'firstTime' | 'favorite' | 'hasPhoto' | 'hasVideo' | 'hasAudio', [string, string]> = {
-  firstTime: ['Primeiras vezes', 'Não é primeira vez'],
-  favorite: ['Favoritos', 'Não favoritos'],
-  hasPhoto: ['Com fotografia', 'Sem fotografia'],
-  hasVideo: ['Com vídeo', 'Sem vídeo'],
-  hasAudio: ['Com áudio', 'Sem áudio'],
+const TRI_LABELS: Record<'firstTime' | 'favorite' | 'hasPhoto' | 'hasVideo' | 'hasAudio', [string, string, string]> = {
+  firstTime: ['Primeiras vezes', 'Não é primeira vez', '“Primeira vez” não informado'],
+  favorite: ['Favoritos', 'Não favoritos', ''],
+  hasPhoto: ['Com fotografia', 'Sem fotografia', ''],
+  hasVideo: ['Com vídeo', 'Sem vídeo', ''],
+  hasAudio: ['Com áudio', 'Sem áudio', ''],
 };
 
 export function filterChips(filter: FilterState, meta: { categories: Category[]; people: Person[] }): FilterChip[] {
@@ -459,13 +474,23 @@ export function filterChips(filter: FilterState, meta: { categories: Category[];
   for (const s of filter.subcategories) chips.push({ id: `s-${s}`, label: s, remove: (f) => ({ ...f, subcategories: f.subcategories.filter((v) => v !== s) }) });
   for (const p of filter.people) chips.push({ id: `p-${p}`, label: ppl.get(p) ?? p, remove: (f) => ({ ...f, people: f.people.filter((v) => v !== p) }) });
   for (const l of filter.locations) chips.push({ id: `l-${l}`, label: l, remove: (f) => ({ ...f, locations: f.locations.filter((v) => v !== l) }) });
-  for (const i of filter.importance) chips.push({ id: `i-${i}`, label: `Importância ${i}`, remove: (f) => ({ ...f, importance: f.importance.filter((v) => v !== i) }) });
+  for (const i of filter.importance)
+    chips.push({
+      id: `i-${i}`,
+      label: i === UNSET_IMPORTANCE ? 'Importância não informada' : `Importância ${i}`,
+      remove: (f) => ({ ...f, importance: f.importance.filter((v) => v !== i) }),
+    });
   for (const key of Object.keys(TRI_LABELS) as Array<keyof typeof TRI_LABELS>) {
-    if (filter[key] !== 'any') chips.push({ id: key, label: TRI_LABELS[key][filter[key] === 'yes' ? 0 : 1], remove: (f) => ({ ...f, [key]: 'any' }) });
+    if (filter[key] !== 'any') chips.push({ id: key, label: TRI_LABELS[key][filter[key] === 'yes' ? 0 : filter[key] === 'no' ? 1 : 2], remove: (f) => ({ ...f, [key]: 'any' }) });
   }
   for (const t of filter.tags) chips.push({ id: `t-${t}`, label: `#${t}`, remove: (f) => ({ ...f, tags: f.tags.filter((v) => v !== t) }) });
   for (const s of filter.sources) chips.push({ id: `src-${s}`, label: s, remove: (f) => ({ ...f, sources: f.sources.filter((v) => v !== s) }) });
-  for (const s of filter.sourceTypes) chips.push({ id: `st-${s}`, label: SOURCE_TYPE_LABELS[s], remove: (f) => ({ ...f, sourceTypes: f.sourceTypes.filter((v) => v !== s) }) });
+  for (const s of filter.sourceTypes)
+    chips.push({
+      id: `st-${s}`,
+      label: s === UNSET_SOURCE_TYPE ? 'Tipo de origem não informado' : SOURCE_TYPE_LABELS[s],
+      remove: (f) => ({ ...f, sourceTypes: f.sourceTypes.filter((v) => v !== s) }),
+    });
   for (const p of filter.precisions) chips.push({ id: `pr-${p}`, label: DATE_PRECISION_LABELS[p], remove: (f) => ({ ...f, precisions: f.precisions.filter((v) => v !== p) }) });
   return chips;
 }

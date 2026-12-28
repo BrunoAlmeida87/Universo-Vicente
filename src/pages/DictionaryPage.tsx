@@ -21,6 +21,7 @@ import { pluralize } from '@/lib/text';
 import { cn } from '@/lib/cn';
 import {
   CONFIRMATION_LABEL,
+  confirmationText,
   EMPTY_WORD_FILTER,
   filterWords,
   groupByInitial,
@@ -31,6 +32,8 @@ import {
   WORD_KIND_LABEL,
   wordDate,
   wordsByMonth,
+  UNSET_CONFIRMATION,
+  type Confirmation,
   type WordFilter,
 } from '@/lib/words';
 import { WORD_CONFIRMATIONS, WORD_KINDS, type Word } from '@/domain/schema';
@@ -46,11 +49,12 @@ const VIEWS: Array<{ value: View; label: string }> = [
   { value: 'engracadas', label: 'Engraçadas' },
 ];
 
-const CONFIRMATION_STYLE: Record<Word['confirmation'], string> = {
+const CONFIRMATION_STYLE: Record<Confirmation, string> = {
   confirmada: 'bg-sage/35 text-ink',
   provavel: 'bg-sky/35 text-ink',
   incerta: 'border border-dashed border-line-strong text-ink-soft',
 };
+const confirmationStyle = (c: Word['confirmation']) => (c ? CONFIRMATION_STYLE[c] : 'border border-line text-ink-faint');
 
 function dateLine(w: Word, birthDate: string | null) {
   const d = wordDate(w);
@@ -82,8 +86,8 @@ function WordCard({ w, onOpen, birthDate }: { w: Word; onOpen: (w: Word) => void
       </span>
       <span className="flex flex-wrap items-center gap-1.5">
         <Badge>{WORD_KIND_LABEL[w.kind]}</Badge>
-        <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold', CONFIRMATION_STYLE[w.confirmation])}>
-          {CONFIRMATION_LABEL[w.confirmation]}
+        <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold', confirmationStyle(w.confirmation))}>
+          {confirmationText(w.confirmation)}
         </span>
       </span>
       <span className="text-[12px] text-ink-faint">{dateLine(w, birthDate)}</span>
@@ -102,6 +106,7 @@ function WordDetail({ word, onClose, onEdit }: { word: Word | null; onClose: () 
   const linked = word.eventId ? events.find((e) => e.id === word.eventId && !e.deletedAt) : null;
   const attemptAge = safeAgeAt(birthDate, word.firstAttemptDate);
   const confirmedAge = safeAgeAt(birthDate, word.firstConfirmedDate);
+  const recordedAge = safeAgeAt(birthDate, word.recordedDate);
   const remove = async () => {
     const ok = await confirmDialog({
       title: `Excluir “${word.word}”?`,
@@ -119,6 +124,7 @@ function WordDetail({ word, onClose, onEdit }: { word: Word | null; onClose: () 
       'Primeira tentativa',
       word.firstAttemptDate ? `${formatShortDate(word.firstAttemptDate)}${attemptAge && !attemptAge.beforeBirth ? ` · ${formatAgeShort(attemptAge)}` : ''}` : null,
     ],
+    ['Data do registro', word.recordedDate ? `${formatShortDate(word.recordedDate)}${recordedAge && !recordedAge.beforeBirth ? ` · ${formatAgeShort(recordedAge)}` : ''}` : null],
     [
       'Confirmada em',
       word.firstConfirmedDate ? `${formatShortDate(word.firstConfirmedDate)}${confirmedAge && !confirmedAge.beforeBirth ? ` · ${formatAgeShort(confirmedAge)}` : ''}` : null,
@@ -153,8 +159,8 @@ function WordDetail({ word, onClose, onEdit }: { word: Word | null; onClose: () 
     >
       <div className="flex flex-wrap gap-1.5">
         <Badge>{WORD_KIND_LABEL[word.kind]}</Badge>
-        <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold', CONFIRMATION_STYLE[word.confirmation])}>
-          {CONFIRMATION_LABEL[word.confirmation]}
+        <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold', confirmationStyle(word.confirmation))}>
+          {confirmationText(word.confirmation)}
         </span>
         {word.isFunny && <Badge>Engraçada</Badge>}
         {word.isDemo && <Badge>Fictícia (demonstração)</Badge>}
@@ -207,6 +213,7 @@ function WordForm({ open, initial, onClose }: { open: boolean; initial: Word | n
     confirmation: 'provavel',
     firstAttemptDate: today,
     firstConfirmedDate: null,
+    recordedDate: null,
     meaning: '',
     context: '',
     saidTo: [],
@@ -279,7 +286,8 @@ function WordForm({ open, initial, onClose }: { open: boolean; initial: Word | n
           </Select>
         </Field>
         <Field label="Certeza" hint="Incerta: pode ter sido coincidência. Confirmada: usou com intenção mais de uma vez.">
-          <Select value={w.confirmation} onChange={(e) => set('confirmation', e.target.value as Word['confirmation'])}>
+          <Select value={w.confirmation ?? ''} onChange={(e) => set('confirmation', (e.target.value || null) as Word['confirmation'])}>
+            <option value="">Não informada</option>
             {WORD_CONFIRMATIONS.map((c) => (
               <option key={c} value={c}>
                 {CONFIRMATION_LABEL[c]}
@@ -523,7 +531,7 @@ function MonthlyChart({ words, birthDate, theme }: { words: Word[]; birthDate: s
 }
 
 const CLOUD_SIZE: Record<Word['kind'], number> = { balbucio: 15, vocalizacao: 15, imitacao: 17, tentativa: 17, palavra: 23, expressao: 27, frase: 30 };
-const CLOUD_OPACITY: Record<Word['confirmation'], number> = { incerta: 0.6, provavel: 0.82, confirmada: 1 };
+const CLOUD_OPACITY: Record<Confirmation, number> = { incerta: 0.6, provavel: 0.82, confirmada: 1 };
 
 function Cloud({ words, onOpen }: { words: Word[]; onOpen: (w: Word) => void }) {
   // Ordem determinística, embaralhada pelo id, para a nuvem não seguir o alfabeto.
@@ -543,8 +551,8 @@ function Cloud({ words, onOpen }: { words: Word[]; onOpen: (w: Word) => void }) 
                 'rounded-lg px-1 leading-tight text-ink transition-colors hover:text-sky-deep',
                 w.kind === 'palavra' || w.kind === 'expressao' || w.kind === 'frase' ? 'font-display' : 'font-medium italic',
               )}
-              style={{ fontSize: CLOUD_SIZE[w.kind], opacity: CLOUD_OPACITY[w.confirmation] }}
-              title={`${WORD_KIND_LABEL[w.kind]} · ${CONFIRMATION_LABEL[w.confirmation]}`}
+              style={{ fontSize: CLOUD_SIZE[w.kind], opacity: w.confirmation ? CLOUD_OPACITY[w.confirmation] : 0.82 }}
+              title={`${WORD_KIND_LABEL[w.kind]} · ${confirmationText(w.confirmation)}`}
             >
               {w.word}
             </button>
@@ -701,9 +709,10 @@ export default function DictionaryPage() {
                   <Select
                     aria-label="Certeza"
                     value={filter.confirmations[0] ?? ''}
-                    onChange={(e) => setFilter((f) => ({ ...f, confirmations: e.target.value ? [e.target.value as Word['confirmation']] : [] }))}
+                    onChange={(e) => setFilter((f) => ({ ...f, confirmations: e.target.value ? [e.target.value as WordFilter['confirmations'][number]] : [] }))}
                   >
                     <option value="">Qualquer certeza</option>
+                    {active.some((w) => w.confirmation === null) && <option value={UNSET_CONFIRMATION}>Não informada</option>}
                     {WORD_CONFIRMATIONS.map((c) => (
                       <option key={c} value={c}>
                         {CONFIRMATION_LABEL[c]}

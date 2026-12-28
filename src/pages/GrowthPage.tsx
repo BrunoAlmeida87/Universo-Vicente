@@ -34,7 +34,8 @@ import { downloadBytes } from '@/services/backup';
 import { cn } from '@/lib/cn';
 import { MEASUREMENT_KINDS, type GrowthMeasurement } from '@/domain/schema';
 
-const KIND_LABEL: Record<GrowthMeasurement['kind'], string> = { consulta: 'Consulta', casa: 'Em casa', outro: 'Outro' };
+const KIND_NAMES: Record<NonNullable<GrowthMeasurement['kind']>, string> = { consulta: 'Consulta', casa: 'Em casa', outro: 'Outro' };
+const kindLabel = (k: GrowthMeasurement['kind']) => (k ? KIND_NAMES[k] : 'Não informado');
 const num = (v: number | null | undefined, digits: number) =>
   v === null || v === undefined ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const signed = (v: number | null, digits: number, unit: string) =>
@@ -120,6 +121,7 @@ function GrowthForm({ open, onClose, initial, birthDate }: { open: boolean; onCl
       professional: f.professional.trim() || null,
       place: f.place.trim() || null,
       notes: f.notes.trim(),
+      eventId: initial?.eventId ?? null,
       isDemo: initial?.isDemo ?? isDemo,
       deletedAt: null,
       createdAt: initial?.createdAt ?? now,
@@ -152,10 +154,11 @@ function GrowthForm({ open, onClose, initial, birthDate }: { open: boolean; onCl
           <Input type="date" value={f.date} max={today} min={birthDate ?? undefined} onChange={(e) => set('date', e.target.value)} />
         </Field>
         <Field label="Tipo">
-          <Select value={f.kind} onChange={(e) => set('kind', e.target.value as GrowthMeasurement['kind'])}>
+          <Select value={f.kind ?? ''} onChange={(e) => set('kind', (e.target.value || null) as GrowthMeasurement['kind'])}>
+            <option value="">Não informado</option>
             {MEASUREMENT_KINDS.map((k) => (
               <option key={k} value={k}>
-                {KIND_LABEL[k]}
+                {KIND_NAMES[k]}
               </option>
             ))}
           </Select>
@@ -435,7 +438,7 @@ export default function GrowthPage() {
     r.lengthCm === null ? '—' : `${num(r.lengthCm, 1)}${r.measurement.measurementMethod ? ` (${r.measurement.measurementMethod === 'deitado' ? 'deitado' : 'em pé'})` : ''}`,
     num(r.headCm, 1),
     num(r.bmi, 1),
-    KIND_LABEL[r.measurement.kind],
+    kindLabel(r.measurement.kind),
     [r.measurement.professional, r.measurement.place, r.measurement.notes].filter(Boolean).join(' · '),
   ]);
   const gainRows = gainList.map((g) => [
@@ -748,7 +751,7 @@ export default function GrowthPage() {
                         <td className="px-3 py-2 text-right text-ink tabular-nums" data-sensitive="text">
                           {num(r.bmi, 1)}
                         </td>
-                        <td className="px-3 py-2 text-ink-soft">{KIND_LABEL[r.measurement.kind]}</td>
+                        <td className="px-3 py-2 text-ink-soft">{kindLabel(r.measurement.kind)}</td>
                         <td className="px-2 py-1 text-right whitespace-nowrap">
                           <IconButton
                             label={`Editar medida de ${formatShortDate(r.measurement.date)}`}

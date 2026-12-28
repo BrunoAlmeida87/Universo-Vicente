@@ -153,14 +153,25 @@
     },
     "importance": {
       "default": 3,
-      "description": "Importância afetiva de 1 a 5.",
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 5
+      "description": "Importância afetiva de 1 a 5. null = não informada.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "isFirstTime": {
       "default": false,
-      "type": "boolean"
+      "description": "Se foi a primeira vez. null = não informado.",
+      "type": [
+        "boolean",
+        "null"
+      ]
     },
     "isFavorite": {
       "default": false,
@@ -324,16 +335,24 @@
     },
     "sourceType": {
       "default": "observacao-direta",
-      "type": "string",
-      "enum": [
-        "observacao-direta",
-        "relato-familiar",
-        "relato-escola",
-        "registro-saude",
-        "foto-video",
-        "outro"
-      ],
-      "description": "Natureza da informação: observacao-direta (presenciado por quem registrou), relato-familiar, relato-escola, registro-saude, foto-video, outro."
+      "description": "Natureza da informação. null = não informada.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "observacao-direta",
+            "relato-familiar",
+            "relato-escola",
+            "registro-saude",
+            "foto-video",
+            "outro"
+          ],
+          "description": "Natureza da informação: observacao-direta (presenciado por quem registrou), relato-familiar, relato-escola, registro-saude, foto-video, outro."
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "recordedBy": {
       "default": null,

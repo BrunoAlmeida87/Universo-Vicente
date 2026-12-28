@@ -373,9 +373,10 @@ export function Segmented<T extends string>({
   );
 }
 
-export function StarRating({ value, onChange, size = 18, label = 'Importância' }: { value: number; onChange?: (v: number) => void; size?: number; label?: string }) {
+export function StarRating({ value, onChange, size = 18, label = 'Importância' }: { value: number | null; onChange?: (v: number) => void; size?: number; label?: string }) {
+  const v = value ?? 0;
   return (
-    <div className="inline-flex items-center gap-0.5" role={onChange ? 'radiogroup' : 'img'} aria-label={`${label}: ${value} de 5`}>
+    <div className="inline-flex items-center gap-0.5" role={onChange ? 'radiogroup' : 'img'} aria-label={`${label}: ${value ? `${value} de 5` : 'não informada'}`}>
       {[1, 2, 3, 4, 5].map((n) =>
         onChange ? (
           <button
@@ -387,10 +388,10 @@ export function StarRating({ value, onChange, size = 18, label = 'Importância' 
             onClick={() => onChange(n)}
             className="rounded p-0.5 transition-transform hover:scale-110"
           >
-            <Star style={{ width: size, height: size }} className={n <= value ? 'fill-honey text-gold' : 'text-line-strong'} />
+            <Star style={{ width: size, height: size }} className={n <= v ? 'fill-honey text-gold' : 'text-line-strong'} />
           </button>
         ) : (
-          <Star key={n} style={{ width: size, height: size }} className={n <= value ? 'fill-honey text-gold' : 'text-line-strong'} aria-hidden />
+          <Star key={n} style={{ width: size, height: size }} className={n <= v ? 'fill-honey text-gold' : 'text-line-strong'} aria-hidden />
         ),
       )}
     </div>

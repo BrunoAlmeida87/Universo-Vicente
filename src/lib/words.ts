@@ -27,11 +27,21 @@ export const WORD_KIND_HINT: Record<Word['kind'], string> = {
   frase: 'Duas ou mais palavras juntas.',
 };
 
-export const CONFIRMATION_LABEL: Record<Word['confirmation'], string> = {
+export type Confirmation = NonNullable<Word['confirmation']>;
+
+export const CONFIRMATION_LABEL: Record<Confirmation, string> = {
   incerta: 'Incerta',
   provavel: 'Provável',
   confirmada: 'Confirmada',
 };
+
+/** Rótulo da certeza, inclusive quando ela não foi informada (palavras importadas). */
+export function confirmationText(c: Word['confirmation']): string {
+  return c ? CONFIRMATION_LABEL[c] : 'Certeza não informada';
+}
+
+/** Valor de filtro para "certeza não informada". */
+export const UNSET_CONFIRMATION = 'nao-informada';
 
 /** Grupos para gráficos (7 tipos seriam cores demais). */
 export const KIND_GROUPS = [
@@ -47,9 +57,12 @@ export function kindGroupOf(kind: Word['kind']): KindGroupId {
   return KIND_GROUPS.find((g) => (g.kinds as ReadonlyArray<string>).includes(kind))!.id;
 }
 
-/** Data de referência: a primeira confirmação; se não houver, a primeira tentativa. */
+/**
+ * Data de referência: a primeira confirmação; se não houver, a primeira tentativa; se não houver,
+ * a data em que a família registrou a palavra (ex.: a data da memória vinculada).
+ */
 export function wordDate(w: Word): string | null {
-  return w.firstConfirmedDate ?? w.firstAttemptDate ?? null;
+  return w.firstConfirmedDate ?? w.firstAttemptDate ?? w.recordedDate ?? null;
 }
 
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', ignorePunctuation: true, numeric: true });
@@ -90,7 +103,7 @@ export function groupByInitial(words: Word[]): Array<{ letter: string; words: Wo
 export interface WordFilter {
   text: string;
   kinds: Word['kind'][];
-  confirmations: Word['confirmation'][];
+  confirmations: Array<Confirmation | typeof UNSET_CONFIRMATION>;
   funnyOnly: boolean;
   audioOnly: boolean;
 }
@@ -107,7 +120,7 @@ export function filterWords(words: Word[], f: WordFilter): Word[] {
   return words.filter((w) => {
     if (w.deletedAt) return false;
     if (f.kinds.length && !f.kinds.includes(w.kind)) return false;
-    if (f.confirmations.length && !f.confirmations.includes(w.confirmation)) return false;
+    if (f.confirmations.length && !f.confirmations.includes(w.confirmation ?? UNSET_CONFIRMATION)) return false;
     if (f.funnyOnly && !w.isFunny) return false;
     if (f.audioOnly && !hasAudio(w)) return false;
     if (q && !normalizeText([w.word, w.pronunciation, w.meaning, w.context, w.notes, ...w.tags].join(' ')).includes(q)) return false;

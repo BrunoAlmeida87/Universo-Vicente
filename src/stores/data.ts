@@ -183,6 +183,15 @@ export const useData = create<DataState>()((set, get) => ({
       ? withHistory(event, { action: 'updated', fields: changedFields(prev, event), note: note ?? null })
       : withHistory(event, { action: 'created', fields: [], note: note ?? null });
     await get().upsert('events', event);
+    // Palavras registradas a partir desta memória acompanham a correção da data.
+    if (prev && prev.date !== event.date) {
+      const linked = get().words.filter((w) => w.eventId === event.id && w.recordedDate === prev.date);
+      if (linked.length)
+        await get().upsertMany(
+          'words',
+          linked.map((w) => ({ ...w, recordedDate: event.date, updatedAt: now })),
+        );
+    }
     return event;
   },
 

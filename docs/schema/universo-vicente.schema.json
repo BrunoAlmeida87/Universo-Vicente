@@ -471,14 +471,25 @@
           },
           "importance": {
             "default": 3,
-            "description": "Importância afetiva de 1 a 5.",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 5
+            "description": "Importância afetiva de 1 a 5. null = não informada.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "isFirstTime": {
             "default": false,
-            "type": "boolean"
+            "description": "Se foi a primeira vez. null = não informado.",
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "isFavorite": {
             "default": false,
@@ -642,16 +653,24 @@
           },
           "sourceType": {
             "default": "observacao-direta",
-            "type": "string",
-            "enum": [
-              "observacao-direta",
-              "relato-familiar",
-              "relato-escola",
-              "registro-saude",
-              "foto-video",
-              "outro"
-            ],
-            "description": "Natureza da informação: observacao-direta (presenciado por quem registrou), relato-familiar, relato-escola, registro-saude, foto-video, outro."
+            "description": "Natureza da informação. null = não informada.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "observacao-direta",
+                  "relato-familiar",
+                  "relato-escola",
+                  "registro-saude",
+                  "foto-video",
+                  "outro"
+                ],
+                "description": "Natureza da informação: observacao-direta (presenciado por quem registrou), relato-familiar, relato-escola, registro-saude, foto-video, outro."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "recordedBy": {
             "default": null,
@@ -831,11 +850,19 @@
           },
           "confirmation": {
             "default": "provavel",
-            "type": "string",
-            "enum": [
-              "incerta",
-              "provavel",
-              "confirmada"
+            "description": "Grau de certeza. null = não informado.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "incerta",
+                  "provavel",
+                  "confirmada"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "firstAttemptDate": {
@@ -855,6 +882,22 @@
           },
           "firstConfirmedDate": {
             "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Data civil no formato AAAA-MM-DD (sem horário).",
+                "examples": [
+                  "2026-11-29"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recordedDate": {
+            "default": null,
+            "description": "Data em que a família registrou ter ouvido a palavra (ex.: a data da memória vinculada). Não afirma primeira tentativa nem confirmação.",
             "anyOf": [
               {
                 "type": "string",
@@ -1148,11 +1191,19 @@
           },
           "kind": {
             "default": "consulta",
-            "type": "string",
-            "enum": [
-              "consulta",
-              "casa",
-              "outro"
+            "description": "Onde foi medido. null = não informado.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "consulta",
+                  "casa",
+                  "outro"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "professional": {
@@ -1172,6 +1223,14 @@
           "notes": {
             "default": "",
             "type": "string"
+          },
+          "eventId": {
+            "default": null,
+            "description": "Memória em que a medida foi registrada.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "isDemo": {
             "default": false,

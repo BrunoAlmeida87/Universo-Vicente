@@ -3,7 +3,7 @@ import { Bookmark, BookmarkPlus, ChevronDown, RotateCcw, Trash2, X } from 'lucid
 import { useFilters } from '@/stores/filters';
 import { useData } from '@/stores/data';
 import { useActiveEvents, useActivePeople, useCategories, useFacets, useFilteredEvents, useBirthDate } from '@/hooks/useAppData';
-import { coerceFilter, countActiveFilters, filterChips, toggleValue, type FacetOption, type GroupMode, type Tri } from '@/lib/filters';
+import { coerceFilter, countActiveFilters, filterChips, toggleValue, type FacetOption, type GroupMode, type TriUnset } from '@/lib/filters';
 import { Button, Chip, IconButton, Input, Segmented } from '@/components/ui/primitives';
 import { cn } from '@/lib/cn';
 import { newId, nowISO } from '@/lib/ids';
@@ -66,9 +66,11 @@ function ChipGroup<V extends string | number>({ options, selected, onToggle, lim
   );
 }
 
-function TriRow({ label, value, counts, onChange }: { label: string; value: Tri; counts: { yes: number; no: number }; onChange: (v: Tri) => void }) {
+function TriRow<V extends TriUnset>({ label, value, counts, onChange }: { label: string; value: V; counts: { yes: number; no: number; unset: number }; onChange: (v: V) => void }) {
+  // "Não informado" só aparece quando existe (ex.: registros importados sem essa informação).
+  const showUnset = counts.unset > 0 || value === 'unset';
   return (
-    <div className="flex items-center justify-between gap-3 py-1">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1">
       <span className="text-[13.5px] font-medium text-ink">{label}</span>
       <Segmented
         size="sm"
@@ -76,9 +78,10 @@ function TriRow({ label, value, counts, onChange }: { label: string; value: Tri;
         onChange={onChange}
         ariaLabel={label}
         options={[
-          { value: 'any', label: 'Todos' },
-          { value: 'yes', label: `Sim · ${counts.yes}` },
-          { value: 'no', label: `Não · ${counts.no}` },
+          { value: 'any' as V, label: 'Todos' },
+          { value: 'yes' as V, label: `Sim · ${counts.yes}` },
+          { value: 'no' as V, label: `Não · ${counts.no}` },
+          ...(showUnset ? [{ value: 'unset' as V, label: `Não informado · ${counts.unset}` }] : []),
         ]}
       />
     </div>

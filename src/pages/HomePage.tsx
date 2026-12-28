@@ -10,7 +10,7 @@ import { ageAt, formatAgeLong, formatAgeLabel, nextAnnualDate, nextBirthday } fr
 import { diffDays, formatLongDate, formatShortDate, todayISO } from '@/lib/dates';
 import { confirmedWords, countByCategory, countByMonth, countMedia, cumulative, discoverySummary, onThisDay } from '@/lib/stats';
 import { formatNumber, lowerFirst, pluralize } from '@/lib/text';
-import { coverMedia, eventAgeLabel, formatEventDate, primaryCategoryOf, sortEvents } from '@/domain/events';
+import { coverMedia, eventAgeLabel, formatEventDate, importanceRank, importanceWeight, primaryCategoryOf, sortEvents } from '@/domain/events';
 import { Button, Card, SectionTitle } from '@/components/ui/primitives';
 import { EventCard, CategoryBadge } from '@/components/events/EventCard';
 import { MediaImage, useMediaSrc, Avatar } from '@/components/media/Media';
@@ -137,7 +137,7 @@ function SinceCards({ events, today, name }: { events: MemoryEvent[]; today: str
     () =>
       events
         .filter((e) => e.isFirstTime && e.date && e.date <= today && e.datePrecision !== 'unknown')
-        .sort((a, b) => b.importance - a.importance || b.date!.localeCompare(a.date!))
+        .sort((a, b) => importanceRank(b) - importanceRank(a) || b.date!.localeCompare(a.date!))
         .slice(0, 10)
         .sort((a, b) => b.date!.localeCompare(a.date!)),
     [events, today],
@@ -273,7 +273,7 @@ export default function HomePage() {
   const series = useMemo(() => cumulative(countByMonth(events)), [events]);
   const topCats = useMemo(() => countByCategory(events, categories).slice(0, 6), [events, categories]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const random = useMemo(() => pickRandom(events.filter((e) => e.importance >= 3)), [events, randomSeed]);
+  const random = useMemo(() => pickRandom(events.filter((e) => importanceWeight(e) >= 3)), [events, randomSeed]);
 
   if (!events.length) {
     return (

@@ -5,7 +5,7 @@
 import { addDays, addYears } from './dates';
 import { hashString, seededRandom } from './random';
 import { wordDate } from './words';
-import { coverMedia, primaryCategoryOf } from '@/domain/events';
+import { coverMedia, importanceRank, primaryCategoryOf } from '@/domain/events';
 import type { Category, GrowthMeasurement, MediaRef, MemoryEvent, Person, Story, Word } from '@/domain/schema';
 
 export type RetroPeriod = { kind: 'ano'; year: number } | { kind: 'vida'; n: number };
@@ -57,8 +57,8 @@ export function buildRetrospective(data: RetroData, period: RetroPeriod, birthDa
   const inRange = (d: string | null) => d !== null && d >= range.from && d <= to;
   const events = data.events.filter((e) => !e.deletedAt && inRange(e.date)).sort((a, b) => a.date!.localeCompare(b.date!));
   const firsts = events.filter((e) => e.isFirstTime);
-  const highlights = [...firsts].sort((a, b) => b.importance - a.importance || Number(b.isFavorite) - Number(a.isFavorite) || a.date!.localeCompare(b.date!)).slice(0, 6);
-  const photoEvents = [...events].sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite) || b.importance - a.importance || a.date!.localeCompare(b.date!));
+  const highlights = [...firsts].sort((a, b) => importanceRank(b) - importanceRank(a) || Number(b.isFavorite) - Number(a.isFavorite) || a.date!.localeCompare(b.date!)).slice(0, 6);
+  const photoEvents = [...events].sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite) || importanceRank(b) - importanceRank(a) || a.date!.localeCompare(b.date!));
   const photos = photoEvents
     .map((e) => ({ media: coverMedia(e), event: e }))
     .filter((p): p is { media: MediaRef; event: MemoryEvent } => !!p.media && p.media.type === 'photo')

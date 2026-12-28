@@ -532,7 +532,8 @@ function AgeScatter({ events, theme }: { events: MemoryEvent[]; theme: ChartThem
     if (!birthDate) return [];
     return events.flatMap((e, i) => {
       const age = safeAgeAt(birthDate, e.date);
-      if (!age || age.beforeBirth) return [];
+      // Sem importância informada não há posição vertical honesta: o ponto fica de fora (e é contado abaixo).
+      if (!age || age.beforeBirth || e.importance === null) return [];
       // Pequeno deslocamento vertical determinístico para separar pontos iguais.
       const jitter = (((i * 2654435761) >>> 0) % 1000) / 1000 - 0.5;
       return [
@@ -545,6 +546,18 @@ function AgeScatter({ events, theme }: { events: MemoryEvent[]; theme: ChartThem
       <Card className="p-5">
         <h3 className="font-display text-lg text-ink">Idade e importância afetiva</h3>
         <p className="mt-2 text-sm text-ink-faint">Informe a data de nascimento nas configurações para ver este gráfico.</p>
+      </Card>
+    );
+  const unrated = events.filter((e) => e.importance === null).length;
+  if (!points.length)
+    return (
+      <Card className="p-5">
+        <h3 className="font-display text-lg text-ink">Idade e importância afetiva</h3>
+        <p className="mt-2 text-sm text-ink-faint">
+          {unrated
+            ? `A importância afetiva não foi informada ${unrated === 1 ? 'na memória deste recorte' : `nas ${unrated} memórias deste recorte`}. Ela pode ser atribuída ao editar cada memória.`
+            : 'Nenhuma memória com data neste recorte.'}
+        </p>
       </Card>
     );
   const maxX = Math.max(1, ...points.map((p) => p.x));
@@ -566,8 +579,11 @@ function AgeScatter({ events, theme }: { events: MemoryEvent[]; theme: ChartThem
     <ChartCard
       theme={theme}
       title="Idade e importância afetiva"
-      description="Cada ponto é uma memória. A importância é a que a família atribuiu — não é uma medida de desenvolvimento. Clique para abrir."
-      table={{ columns: ['Memória', 'Idade (meses)', 'Importância', 'Primeira vez'], rows: points.map((p) => [p.title, p.x.toFixed(1), p.importance, p.first ? 'sim' : 'não']) }}
+      description={`Cada ponto é uma memória. A importância é a que a família atribuiu — não é uma medida de desenvolvimento. Clique para abrir.${unrated ? ` ${unrated === 1 ? '1 memória sem importância informada fica' : `${unrated} memórias sem importância informada ficam`} de fora.` : ''}`}
+      table={{
+        columns: ['Memória', 'Idade (meses)', 'Importância', 'Primeira vez'],
+        rows: points.map((p) => [p.title, p.x.toFixed(1), p.importance ?? '', p.first === null ? 'não informado' : p.first ? 'sim' : 'não']),
+      }}
       legend={
         <Legend
           items={[

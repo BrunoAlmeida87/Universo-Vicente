@@ -9,7 +9,7 @@ import { useData } from '@/stores/data';
 import { confirmDialog, toast, useUI } from '@/stores/ui';
 import { useBirthDate, useCategoryMap, usePeopleMap } from '@/hooks/useAppData';
 import { eventAgeLabel, formatEventDate } from '@/domain/events';
-import { DATE_PRECISION_LABELS, SOURCE_TYPE_LABELS, IMPORTANCE_LABELS } from '@/domain/labels';
+import { DATE_PRECISION_LABELS, fieldLabels, importanceLabel, sourceTypeLabel } from '@/domain/labels';
 import type { Category, MediaRef, MemoryEvent } from '@/domain/schema';
 import { newId, nowISO } from '@/lib/ids';
 import { safeAgeAt, formatAgeLong } from '@/lib/age';
@@ -103,7 +103,7 @@ export function EventDetailBody({ event }: { event: MemoryEvent }) {
         </div>
         <div className="mt-3 flex items-center gap-3">
           <StarRating value={event.importance} size={16} />
-          <span className="text-xs text-ink-faint">{IMPORTANCE_LABELS[event.importance]}</span>
+          <span className="text-xs text-ink-faint">{importanceLabel(event.importance)}</span>
         </div>
       </div>
 
@@ -172,7 +172,7 @@ export function EventDetailBody({ event }: { event: MemoryEvent }) {
             <BookOpenText className="size-3.5" /> Origem do registro
           </dt>
           <dd className="mt-0.5 text-ink">
-            {SOURCE_TYPE_LABELS[event.sourceType]}
+            {sourceTypeLabel(event.sourceType)}
             {event.source && ` · ${event.source}`}
             {recorder && ` · registrado por ${recorder.name}`}
           </dd>
@@ -246,7 +246,7 @@ export function EventDetailBody({ event }: { event: MemoryEvent }) {
           {[...event.history].reverse().map((h, i) => (
             <li key={i}>
               <span className="font-semibold text-ink">{HISTORY_LABELS[h.action] ?? h.action}</span> · {new Date(h.at).toLocaleString('pt-BR')}
-              {h.fields.length > 0 && <span className="text-ink-faint"> — campos: {h.fields.join(', ')}</span>}
+              {h.fields.length > 0 && <span className="text-ink-faint"> — {fieldLabels(h.fields)}</span>}
               {h.note && <span className="text-ink-faint"> — {h.note}</span>}
             </li>
           ))}

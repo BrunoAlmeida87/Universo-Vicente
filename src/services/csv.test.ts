@@ -94,6 +94,23 @@ describe('CSV', () => {
     expect(same).toBe(existing);
   });
 
+  it('células vazias de importância, primeira vez e origem ficam como não informadas, inclusive na volta', () => {
+    const csv = ['title;date;importance;isFirstTime;sourceType', 'Sem detalhes;2025-01-10;;;', 'Com detalhes;2025-01-11;4;não;relato-familiar'].join('\n');
+    const { events } = csvToEvents(csv, ctx);
+    expect(events[0]).toMatchObject({ importance: null, isFirstTime: null, sourceType: null });
+    expect(events[1]).toMatchObject({ importance: 4, isFirstTime: false, sourceType: 'relato-familiar' });
+    const back = csvToEvents(eventsToCSV(events), ctx).events;
+    expect(back[0]).toMatchObject({ importance: null, isFirstTime: null, sourceType: null });
+    expect(back[1]).toMatchObject({ importance: 4, isFirstTime: false, sourceType: 'relato-familiar' });
+  });
+
+  it('ao atualizar por id, só as colunas presentes no CSV substituem o que existe', () => {
+    const existing = makeEvent({ id: 'ev-1', title: 'Antes', importance: 5, isFirstTime: true, parentNotes: 'nota da família' });
+    const res = csvToEvents(['id;title', 'ev-1;Depois'].join('\n'), ctx);
+    const [merged] = overlayCsvEvents(res.events, [existing], res.columns);
+    expect(merged).toMatchObject({ title: 'Depois', importance: 5, isFirstTime: true, parentNotes: 'nota da família' });
+  });
+
   it('o modelo de CSV é importável', () => {
     const res = csvToEvents(csvTemplate(), ctx);
     expect(res.errors).toEqual([]);
@@ -114,7 +131,8 @@ describe('CSV', () => {
     const { events, errors } = csvToEvents(csv, ctx);
     const by = Object.fromEntries(events.map((e) => [e.title, e]));
     expect(by['Mês só']).toMatchObject({ date: '2025-06-01', datePrecision: 'month', sourceType: 'relato-familiar' });
-    expect(by['Mês ISO']).toMatchObject({ date: '2025-07-01', datePrecision: 'month', sourceType: 'outro' });
+    // Célula vazia = não informado (não vira "outro").
+    expect(by['Mês ISO']).toMatchObject({ date: '2025-07-01', datePrecision: 'month', sourceType: null });
     expect(by['Ano só']).toMatchObject({ date: '2024-01-01', datePrecision: 'year', sourceType: 'observacao-direta' });
     expect(by['Aproximada']).toMatchObject({ date: '2025-03-14', datePrecision: 'approximate', sourceType: 'foto-video' });
     expect(by['Mês explícito']).toMatchObject({ date: '2025-08-01', datePrecision: 'month', sourceType: 'relato-escola' });

@@ -5,7 +5,7 @@ import { Dices, ExternalLink, X } from 'lucide-react';
 import { useUI } from '@/stores/ui';
 import { useActiveEvents, useBirthDate, useCategoryMap } from '@/hooks/useAppData';
 import { weightedPick } from '@/lib/random';
-import { coverMedia, eventAgeLabel, formatEventDate, primaryCategoryOf } from '@/domain/events';
+import { coverMedia, eventAgeLabel, formatEventDate, importanceWeight, primaryCategoryOf } from '@/domain/events';
 import { MediaImage } from '@/components/media/Media';
 import { CategoryBadge, FirstTimeSeal } from '@/components/events/EventCard';
 import { Sparkle } from '@/components/illustrations/Brand';
@@ -32,7 +32,7 @@ export function SurpriseModal() {
   const draw = () => {
     const choice = weightedPick(
       pool.filter((e) => e.id !== pick?.id || pool.length === 1),
-      (e) => e.importance + (e.isFavorite ? 2 : 0) + (e.media.length ? 1 : 0),
+      (e) => importanceWeight(e) + (e.isFavorite ? 2 : 0) + (e.media.length ? 1 : 0),
     );
     setPick(choice ?? null);
     setRound((r) => r + 1);

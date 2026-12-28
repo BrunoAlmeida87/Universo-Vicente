@@ -4,6 +4,7 @@
  */
 import { daysInMonth, isValidISODate } from './dates';
 import type { MemoryEvent } from '@/domain/schema';
+import { importanceRank } from '@/domain/events';
 
 export interface PixelDay {
   date: string;
@@ -40,7 +41,7 @@ export function pixelYear(events: MemoryEvent[], year: number): PixelYear {
     days.set(e.date, d);
   }
   for (const d of days.values()) {
-    const top = [...d.events].sort((a, b) => b.importance - a.importance || Number(b.isFirstTime) - Number(a.isFirstTime) || a.title.localeCompare(b.title))[0];
+    const top = [...d.events].sort((a, b) => importanceRank(b) - importanceRank(a) || Number(!!b.isFirstTime) - Number(!!a.isFirstTime) || a.title.localeCompare(b.title))[0];
     d.dominantCategory = top.categories[0] ?? 'sem-categoria';
   }
   const months = Array.from({ length: 12 }, (_, i) => {

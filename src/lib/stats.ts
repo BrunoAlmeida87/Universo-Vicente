@@ -2,6 +2,8 @@ import type { Category, GrowthMeasurement, MemoryEvent, Word } from '@/domain/sc
 import { addDays, diffDays, monthKey, startOfWeek, toDayNumber, MONTHS_SHORT_PT, isValidISODate, addMonths } from './dates';
 import { ageAt } from './age';
 import { pluralize, lowerFirst } from './text';
+import { importanceRank } from '@/domain/events';
+import { wordDate } from './words';
 
 /** Contagem por mês (AAAA-MM), preenchendo meses vazios entre o primeiro e o último. */
 export function countByMonth(events: MemoryEvent[], from?: string, to?: string): Array<{ key: string; label: string; count: number; firsts: number }> {
@@ -198,8 +200,11 @@ export function discoverySummary(params: { name: string; events: MemoryEvent[]; 
     .sort((a, b) => b[1] - a[1])
     .slice(0, 2)
     .map(([id]) => (catLabel.get(id) ?? id).toLowerCase());
-  const firsts = recent.filter((e) => e.isFirstTime).sort((a, b) => b.importance - a.importance);
-  const newWords = words.filter((w) => !w.deletedAt && w.firstConfirmedDate && diffDays(w.firstConfirmedDate, today) >= 0 && diffDays(w.firstConfirmedDate, today) < windowDays);
+  const firsts = recent.filter((e) => e.isFirstTime).sort((a, b) => importanceRank(b) - importanceRank(a));
+  const newWords = words.filter((w) => {
+    const d = wordDate(w);
+    return !w.deletedAt && d && diffDays(d, today) >= 0 && diffDays(d, today) < windowDays;
+  });
   const places = [...new Set(recent.map((e) => e.location?.name).filter(Boolean))] as string[];
 
   const headline = topCats.length > 1 ? `${name} anda explorando ${topCats[0]} e ${topCats[1]}.` : `${name} anda explorando ${topCats[0] ?? 'o mundo'}.`;
@@ -216,7 +221,7 @@ export function discoverySummary(params: { name: string; events: MemoryEvent[]; 
     paragraphs.push(`O dicionário ganhou ${pluralize(newWords.length, 'palavra nova', 'palavras novas')}: ${list.join(', ')}.`);
   }
   if (places.length) paragraphs.push(`Lugares desses dias: ${places.slice(0, 3).join(', ')}.`);
-  return { headline, paragraphs, highlights: (firsts.length ? firsts : [...recent].sort((a, b) => b.importance - a.importance)).slice(0, 4), windowDays };
+  return { headline, paragraphs, highlights: (firsts.length ? firsts : [...recent].sort((a, b) => importanceRank(b) - importanceRank(a))).slice(0, 4), windowDays };
 }
 
 /** Acontecimentos da mesma data (dia e mês) em anos anteriores. */
