@@ -334,13 +334,15 @@ function DemoRibbon() {
   const goToPrivate = useSession((s) => s.goToPrivate);
   if (space !== 'demo') return null;
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-honey/35 px-4 py-1.5 text-center text-[12.5px] font-medium text-navy-900 dark:bg-honey/15 dark:text-honey" data-no-print>
-      <FlaskConical className="size-3.5" aria-hidden />
-      <span>
+    <div className="flex items-center justify-center gap-x-3 bg-honey/35 px-4 py-1.5 text-center text-[12.5px] font-medium text-navy-900 dark:bg-honey/15 dark:text-honey" data-no-print>
+      <FlaskConical className="size-3.5 shrink-0" aria-hidden />
+      <span className="sm:hidden">Demonstração · dados fictícios</span>
+      <span className="hidden sm:inline">
         Modo demonstração — {isFictional ? 'todos os dados, nomes e imagens são fictícios.' : 'espaço de testes.'}
       </span>
-      <button type="button" onClick={() => void goToPrivate()} className="font-bold underline underline-offset-2">
-        Ir para o meu cofre privado
+      <button type="button" onClick={() => void goToPrivate()} className="shrink-0 font-bold underline underline-offset-2">
+        <span className="sm:hidden">Meu cofre</span>
+        <span className="hidden sm:inline">Ir para o meu cofre privado</span>
       </button>
     </div>
   );
@@ -403,7 +405,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <FilterPanel embedded onClose={() => setPanel(false)} />
         </BottomSheet>
       )}
-      <BottomNav onMore={() => setMoreOpen(true)} />
+      {!pathname.startsWith('/memoria/') && <BottomNav onMore={() => setMoreOpen(true)} />}
       <MobileMoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
       <EventDetailDrawer />
       <QuickAddModal />

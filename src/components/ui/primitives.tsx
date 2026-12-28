@@ -102,13 +102,13 @@ export function Card({ className, children, as: As = 'div', ...rest }: { classNa
 
 export function SectionTitle({ eyebrow, title, action, description, className }: { eyebrow?: string; title: ReactNode; action?: ReactNode; description?: ReactNode; className?: string }) {
   return (
-    <div className={cn('mb-4 flex flex-wrap items-end justify-between gap-3', className)}>
-      <div className="min-w-0">
+    <div className={cn('mb-4 flex items-end justify-between gap-3', className)}>
+      <div className="min-w-0 flex-1">
         {eyebrow && <p className="mb-1 text-[11px] font-bold tracking-[0.16em] text-ink-faint uppercase">{eyebrow}</p>}
         <h2 className="font-display text-xl leading-tight text-ink sm:text-2xl">{title}</h2>
         {description && <p className="mt-1 max-w-prose text-sm text-ink-soft">{description}</p>}
       </div>
-      {action}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
