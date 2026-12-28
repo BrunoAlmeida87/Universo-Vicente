@@ -357,6 +357,11 @@ test('retrospectiva: navega pelo teclado e exporta cartões 1080×1920', async (
   const fs = await import('node:fs');
   const png = fs.readFileSync((await download.path())!);
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
+  // A capa tem foto (blob: do aparelho): a exportação precisa funcionar com a CSP do build.
+  await page.getByRole('button', { name: '01 · Capa' }).click();
+  const [cover] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Exportar este cartão/ }).click()]);
+  expect(cover.suggestedFilename()).toMatch(/-01-capa\.png$/);
+  expect(fs.statSync((await cover.path())!).size).toBeGreaterThan(50_000);
   await page.getByRole('combobox', { name: 'Período' }).selectOption('vida-1');
   await expect(page).toHaveURL(/retrospectiva\/vida-1/);
   await expect(page.getByText('do nascimento ao 1º aniversário')).toBeVisible();

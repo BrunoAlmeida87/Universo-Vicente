@@ -36,7 +36,8 @@ const CSP = [
   "img-src 'self' blob: data: https://tile.openstreetmap.org",
   "media-src 'self' blob: data:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  // blob:/data: são locais (exportar imagens com fotos do aparelho); nada sai para a rede.
+  "connect-src 'self' blob: data:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
