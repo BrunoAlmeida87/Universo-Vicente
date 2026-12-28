@@ -18,7 +18,7 @@ Legenda: ✅ concluído e testado · 🟡 concluído com limitação conhecida �
 | 7   | Sistema de filtros            | ✅     | `src/lib/filters.ts`, `src/components/filters/`, `src/stores/filters.ts`                     |
 | 8   | Cadastro de acontecimentos    | ✅     | `src/pages/EventFormPage.tsx`, `src/components/events/`                                      |
 | 9   | Persistência e backup         | ✅     | `src/services/` ([guia de backup](docs/guia-backup.md))                                      |
-| 10  | Deploy                        | 🟡     | CI verde; a publicação depende de configuração no GitHub (veja abaixo)                       |
+| 10  | Deploy                        | ✅     | Publicado em https://brunoalmeida87.github.io/Universo-Vicente/ a partir do `main`           |
 | 11  | Demais módulos                | ✅     | Veja a lista a seguir                                                                        |
 
 ## Módulos
@@ -96,10 +96,9 @@ e **26 testes de ponta a ponta**, todos passando.
 
 ## Limitações conhecidas
 
-- **Publicação:** o repositório é privado e só tem o branch de desenvolvimento. A
-  publicação roda a partir de `main`. É preciso criar `main`, torná-lo o branch
-  padrão e ativar o Pages (_Source: GitHub Actions_). No plano gratuito do GitHub,
-  o Pages exige repositório público (veja o README).
+- **Publicação:** cada push no `main` passa pela CI e publica o site. O Pages
+  precisa continuar com _Source: GitHub Actions_: com "Deploy from a branch", o
+  GitHub serve os arquivos-fonte e o site fica parado na tela de carregamento.
 - **Sem sincronização:** cada aparelho tem seu cofre; a troca de dados é por
   backup. A interface `StorageAdapter` está pronta para um serviço privado
   autenticado.
