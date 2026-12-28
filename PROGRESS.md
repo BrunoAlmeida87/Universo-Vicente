@@ -65,7 +65,7 @@ Legenda: ✅ concluído e testado · 🟡 concluído com limitação conhecida �
 
 ## Testes
 
-Última execução completa: **151 testes unitários em 22 arquivos** e **25 testes de
+Última execução completa: **152 testes unitários em 22 arquivos** e **25 testes de
 ponta a ponta**, todos passando. A CI do GitHub Actions está verde.
 
 | Área                                                                                                                  | Onde                                                                       |
