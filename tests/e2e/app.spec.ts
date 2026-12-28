@@ -188,6 +188,45 @@ test('crescimento: registra, edita e exclui medidas, mostra percentis da OMS e e
   expect(errors).toEqual([]);
 });
 
+test('dicionário: adiciona, busca sem acentos, abre, edita e exclui uma palavra', async ({ page }) => {
+  const errors = trackErrors(page);
+  await openDemo(page);
+  await page.goto('./#/dicionario');
+  await expect(page.getByRole('heading', { name: 'Dicionário', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Nova palavra' }).click();
+  const form = page.getByRole('dialog', { name: 'Nova palavra' });
+  await form.getByRole('textbox', { name: 'Palavra ou som' }).fill('Abóbora');
+  await form.getByRole('textbox', { name: 'Como ele diz' }).fill('bóbora');
+  await form.getByRole('button', { name: 'Salvar' }).click();
+  await expect(form).toBeHidden();
+
+  await page.getByRole('textbox', { name: 'Buscar no dicionário' }).fill('abobora');
+  await expect(page.getByText('1 entrada de')).toBeVisible();
+  await page.getByRole('button', { name: /Abóbora/ }).click();
+  const detail = page.getByRole('dialog', { name: 'Abóbora' });
+  await expect(detail.getByText('Como ele diz: “bóbora”')).toBeVisible();
+  await detail.getByRole('button', { name: 'Editar' }).click();
+  const edit = page.getByRole('dialog', { name: 'Editar palavra' });
+  await edit.getByRole('combobox', { name: 'Certeza' }).selectOption('confirmada');
+  await edit.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByRole('button', { name: /Abóbora/ }).getByText('Confirmada')).toBeVisible();
+
+  for (const v of ['Linha do tempo', 'Acumulado', 'Nuvem', 'Evolução mensal', 'Áudios', 'Engraçadas', 'A–Z']) {
+    await page.getByRole('radio', { name: v }).click();
+    await expect(page.getByRole('radio', { name: v })).toBeChecked();
+  }
+
+  await page.getByRole('button', { name: /Abóbora/ }).click();
+  await page.getByRole('dialog', { name: 'Abóbora' }).getByRole('button', { name: 'Excluir' }).click();
+  await page
+    .getByRole('alertdialog')
+    .or(page.getByRole('dialog', { name: /Excluir/ }))
+    .getByRole('button', { name: 'Excluir' })
+    .click();
+  await expect(page.getByText('Nada encontrado')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('funciona offline depois do primeiro acesso', async ({ page, context }) => {
   await openDemo(page);
   await page.evaluate(async () => {
