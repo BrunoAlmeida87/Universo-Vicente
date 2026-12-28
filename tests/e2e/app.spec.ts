@@ -103,6 +103,8 @@ test('o cofre privado criptografado bloqueia, recusa senha errada e mantém os d
   await page.goto('./#/memoria/nova');
   await page.getByRole('textbox', { name: 'Título' }).fill('Memória do cofre (teste)');
   await page.getByRole('button', { name: 'Salvar memória' }).first().click();
+  // A confirmação só aparece depois da gravação criptografada terminar.
+  await expect(page.getByText('Memória registrada')).toBeVisible({ timeout: 20_000 });
   await page.keyboard.press('Escape');
 
   await page.reload();
