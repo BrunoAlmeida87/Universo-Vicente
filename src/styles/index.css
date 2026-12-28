@@ -441,3 +441,40 @@
 .uv-map-tip.leaflet-tooltip-top::before {
   border-top-color: var(--uv-surface);
 }
+
+/* ——— Retrospectiva ——— */
+@keyframes uv-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+.uv-progress {
+  animation: uv-progress linear forwards;
+}
+@keyframes uv-slide-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.uv-slide-in {
+  animation: uv-slide-in 0.35s ease-out;
+}
+/* Exportação: congela animações para a imagem sair no estado final. */
+[data-exporting='true'],
+[data-exporting='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .uv-slide-in {
+    animation: none;
+  }
+}
