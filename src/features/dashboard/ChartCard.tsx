@@ -136,7 +136,7 @@ export function ChartCard({
               Nenhum registro no recorte atual.
             </p>
           ) : showTable ? (
-            <div className="max-h-80 overflow-auto rounded-xl border border-line">
+            <div className="relative max-h-80 overflow-auto rounded-xl border border-line" tabIndex={0} role="region" aria-label={`Tabela: ${title}`}>
               <table className="w-full text-[13px]">
                 <caption className="sr-only">{title}</caption>
                 <thead className="sticky top-0 bg-surface-2 text-left text-ink-soft">

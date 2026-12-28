@@ -135,3 +135,98 @@ export async function exportEventsPdf(opts: EventsPdfOptions): Promise<Blob> {
   }
   return doc.output('blob');
 }
+
+export interface GrowthPdfOptions {
+  childName: string;
+  /** Linhas da tabela já formatadas (Data, Idade, Peso, Comprimento, PC, IMC, Tipo, Observações). */
+  rows: string[][];
+  gains: string[][];
+  /** Linhas de percentis (Data, Peso, Comprimento, PC, IMC) quando as curvas da OMS estão disponíveis. */
+  standings: string[][] | null;
+  whoSource: string | null;
+  /** Gráfico (PNG) opcional. */
+  chartPng?: { dataUrl: string; width: number; height: number; title: string } | null;
+}
+
+export async function exportGrowthPdf(opts: GrowthPdfOptions): Promise<Blob> {
+  const { jsPDF, autoTable } = await loadPdf();
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const header = () => {
+    doc.setFontSize(7);
+    doc.setTextColor(...SOFT);
+    doc.text(pdfSafe(`Crescimento — ${opts.childName}`), 12, 10);
+    doc.text(String(doc.getNumberOfPages()), W - 12, H - 8, { align: 'right' });
+  };
+  doc.setTextColor(...NAVY);
+  doc.setFont('times', 'normal');
+  doc.setFontSize(22);
+  doc.text(pdfSafe(`Crescimento de ${opts.childName}`), 12, 24);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(...SOFT);
+  doc.text(pdfSafe(`${opts.rows.length} medidas · gerado em ${formatLongDate(todayISO())} no Universo Vicente`), 12, 31);
+  const note = doc.splitTextToSize(
+    pdfSafe('Registro familiar das medidas. Não é laudo nem avaliação clínica: a interpretação cabe ao profissional de saúde que acompanha a criança.'),
+    W - 24,
+  );
+  doc.text(note, 12, 37);
+  let y = 37 + note.length * 4 + 4;
+
+  if (opts.chartPng) {
+    const w = W - 24;
+    const h = (opts.chartPng.height / opts.chartPng.width) * w;
+    doc.setFontSize(10);
+    doc.setTextColor(...NAVY);
+    doc.text(pdfSafe(opts.chartPng.title), 12, y);
+    doc.addImage(opts.chartPng.dataUrl, 'PNG', 12, y + 2, w, h);
+    y += h + 8;
+  }
+
+  const table = (title: string, head: string[], body: string[][]) => {
+    if (y > H - 40) {
+      doc.addPage();
+      y = 20;
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...NAVY);
+    doc.text(pdfSafe(title), 12, y);
+    autoTable(doc, {
+      head: [head.map(pdfSafe)],
+      body: body.map((r) => r.map(pdfSafe)),
+      startY: y + 2,
+      margin: { left: 12, right: 12, top: 16, bottom: 16 },
+      styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.6, textColor: NAVY, lineColor: [230, 225, 214], lineWidth: 0.1 },
+      headStyles: { fillColor: NAVY, textColor: CREAM, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [250, 248, 243] },
+      didDrawPage: header,
+    });
+    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10;
+  };
+
+  table('Medidas', ['Data', 'Idade', 'Peso (kg)', 'Comprimento/altura (cm)', 'PC (cm)', 'IMC', 'Tipo', 'Observações'], opts.rows);
+  if (opts.gains.length) table('Ganhos entre medidas', ['Período', 'Dias', 'Peso', 'g/dia', 'Comprimento', 'cm/mês', 'PC'], opts.gains);
+  if (opts.standings?.length) table('Percentis segundo os Padrões de Crescimento da OMS', ['Data', 'Peso', 'Comprimento/altura', 'PC', 'IMC'], opts.standings);
+  if (opts.whoSource) {
+    if (y > H - 24) {
+      doc.addPage();
+      y = 20;
+    }
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...SOFT);
+    doc.text(
+      doc.splitTextToSize(
+        pdfSafe(
+          `Fonte das curvas: ${opts.whoSource}. Percentis calculados pelo método LMS da OMS; comprimento ajustado em 0,7 cm quando o método de medida não corresponde à idade.`,
+        ),
+        W - 24,
+      ),
+      12,
+      y,
+    );
+  }
+  return doc.output('blob');
+}

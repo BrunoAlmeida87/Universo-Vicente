@@ -140,6 +140,54 @@ test('filtros afetam a linha do tempo, mostram chips e persistem', async ({ page
   await expect(page.getByRole('button', { name: /^Filtros · 1/ }).first()).toBeVisible();
 });
 
+test('crescimento: registra, edita e exclui medidas, mostra percentis da OMS e exporta CSV/PDF', async ({ page }) => {
+  const errors = trackErrors(page);
+  await openDemo(page);
+  await page.goto('./#/crescimento');
+  await expect(page.getByRole('heading', { name: 'Crescimento', level: 1 })).toBeVisible();
+  // Demonstração: perfil com sexo informado → percentis calculados pelas tabelas da OMS.
+  await expect(page.getByText(/percentil \d+/).first()).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Curvas da OMS' })).toBeChecked();
+
+  await page.getByRole('button', { name: 'Nova medida' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Nova medida' });
+  await dialog.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('Informe pelo menos uma medida.');
+  await dialog.getByRole('textbox', { name: 'Peso (kg)' }).fill('11,8');
+  await dialog.getByRole('textbox', { name: 'Comprimento ou altura (cm)' }).fill('86,4');
+  await dialog.getByRole('combobox', { name: 'Como foi medido' }).selectOption('em-pe');
+  await dialog.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dialog).toBeHidden();
+  const table = page.getByRole('table', { name: 'Medidas registradas' });
+  await expect(table.getByRole('cell', { name: '11,80' })).toBeVisible();
+
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'CSV' }).click()]);
+  const csvText = await (await csv.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks).toString('utf8'));
+  expect(csvText).toContain('peso_kg');
+  // Medida em pé antes dos 2 anos: comprimento ajustado +0,7 cm para a curva.
+  expect(csvText).toMatch(/,11\.8,86\.4,em-pe,87\.1,/);
+
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'PDF' }).click()]);
+  const pdfHead = await (await pdf.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks).subarray(0, 5).toString('latin1'));
+  expect(pdfHead).toBe('%PDF-');
+
+  const row = table.getByRole('row').filter({ hasText: '11,80' });
+  await row.getByRole('button', { name: /^Editar medida/ }).click();
+  const edit = page.getByRole('dialog', { name: 'Editar medida' });
+  await edit.getByRole('textbox', { name: 'Peso (kg)' }).fill('11,9');
+  await edit.getByRole('button', { name: 'Salvar' }).click();
+  await expect(table.getByRole('cell', { name: '11,90' })).toBeVisible();
+
+  await table
+    .getByRole('row')
+    .filter({ hasText: '11,90' })
+    .getByRole('button', { name: /^Excluir medida/ })
+    .click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Excluir' }).click();
+  await expect(table.getByRole('cell', { name: '11,90' })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('funciona offline depois do primeiro acesso', async ({ page, context }) => {
   await openDemo(page);
   await page.evaluate(async () => {
