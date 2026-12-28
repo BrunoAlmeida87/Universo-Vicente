@@ -7,7 +7,7 @@
  */
 import { eventSchema, DATE_PRECISIONS, SOURCE_TYPES, type Category, type DatePrecision, type MemoryEvent, type Person, type SourceType } from '@/domain/schema';
 import { isValidISODate, parseFlexibleDate } from '@/lib/dates';
-import { normalizeText } from '@/lib/text';
+import { normalizeText, slugify } from '@/lib/text';
 import { newEventId } from '@/lib/ids';
 
 export const CSV_COLUMNS = [
@@ -67,6 +67,71 @@ const HEADER_ALIASES: Record<string, (typeof CSV_COLUMNS)[number]> = {
 };
 
 const LIST_SEP = '|';
+
+/** Precisão da data em português, como costuma ser escrita numa planilha. */
+const PRECISION_ALIASES: Record<string, DatePrecision> = {
+  exata: 'exact',
+  exato: 'exact',
+  dia: 'exact',
+  'dia exato': 'exact',
+  aproximada: 'approximate',
+  aproximado: 'approximate',
+  'por volta de': 'approximate',
+  mes: 'month',
+  'so o mes': 'month',
+  ano: 'year',
+  'so o ano': 'year',
+  intervalo: 'range',
+  periodo: 'range',
+  desconhecida: 'unknown',
+  desconhecido: 'unknown',
+  'sem data': 'unknown',
+};
+
+const SOURCE_ALIASES: Record<string, SourceType> = {
+  observacao: 'observacao-direta',
+  'relato-da-familia': 'relato-familiar',
+  'relato-da-escola': 'relato-escola',
+  escola: 'relato-escola',
+  'registro-de-saude': 'registro-saude',
+  saude: 'registro-saude',
+  'foto-ou-video': 'foto-video',
+  foto: 'foto-video',
+  video: 'foto-video',
+};
+
+function parsePrecision(raw: string): DatePrecision | null {
+  if ((DATE_PRECISIONS as readonly string[]).includes(raw)) return raw as DatePrecision;
+  return (
+    PRECISION_ALIASES[
+      normalizeText(raw)
+        .replace(/[^a-z ]/g, '')
+        .trim()
+    ] ?? null
+  );
+}
+
+function parseSourceType(raw: string): SourceType {
+  if ((SOURCE_TYPES as readonly string[]).includes(raw)) return raw as SourceType;
+  const slug = slugify(raw);
+  if ((SOURCE_TYPES as readonly string[]).includes(slug)) return slug as SourceType;
+  return SOURCE_ALIASES[slug] ?? 'outro';
+}
+
+/** "2025-06", "06/2025" → mês; "2025" → ano. Guarda o 1º dia, como o formulário. */
+function parsePartialDate(value: string): { date: string; precision: DatePrecision } | null {
+  const v = value.trim();
+  const isoMonth = /^(\d{4})-(\d{1,2})$/.exec(v);
+  const brMonth = /^(\d{1,2})[/.-](\d{4})$/.exec(v);
+  if (isoMonth || brMonth) {
+    const y = Number(isoMonth ? isoMonth[1] : brMonth![2]);
+    const m = Number(isoMonth ? isoMonth[2] : brMonth![1]);
+    if (m < 1 || m > 12 || y < 1900 || y > 2200) return null;
+    return { date: `${y}-${String(m).padStart(2, '0')}-01`, precision: 'month' };
+  }
+  if (/^\d{4}$/.test(v) && Number(v) >= 1900 && Number(v) <= 2200) return { date: `${v}-01-01`, precision: 'year' };
+  return null;
+}
 
 function escapeCell(value: unknown): string {
   const s = value === null || value === undefined ? '' : String(value);
@@ -216,16 +281,24 @@ export function csvToEvents(text: string, ctx: CsvContext): CsvImportResult {
       return;
     }
     let date: string | null = get('date') || null;
+    let inferred: DatePrecision | null = null;
     if (date && !isValidISODate(date)) {
-      const parsed = parseFlexibleDate(date);
-      if (parsed) date = parsed;
-      else {
+      const partial = parsePartialDate(date);
+      const parsed = partial ? partial.date : parseFlexibleDate(date);
+      if (parsed) {
+        date = parsed;
+        inferred = partial?.precision ?? null;
+      } else {
         errors.push({ line, message: `Data "${date}" não reconhecida — importada como data desconhecida.` });
         date = null;
       }
     }
-    const precisionRaw = get('datePrecision') as DatePrecision;
-    const datePrecision: DatePrecision = (DATE_PRECISIONS as readonly string[]).includes(precisionRaw) ? precisionRaw : date ? 'exact' : 'unknown';
+    const precisionRaw = get('datePrecision');
+    const explicit = precisionRaw ? parsePrecision(precisionRaw) : null;
+    if (precisionRaw && !explicit) errors.push({ line, message: `Precisão "${precisionRaw}" não reconhecida — usada a precisão deduzida da data.` });
+    const datePrecision: DatePrecision = date ? (explicit ?? inferred ?? 'exact') : 'unknown';
+    if (date && datePrecision === 'month') date = `${date.slice(0, 7)}-01`;
+    if (date && datePrecision === 'year') date = `${date.slice(0, 4)}-01-01`;
     const dateEndRaw = get('dateEnd');
     const dateEnd = dateEndRaw ? (isValidISODate(dateEndRaw) ? dateEndRaw : parseFlexibleDate(dateEndRaw)) : null;
 
@@ -250,7 +323,7 @@ export function csvToEvents(text: string, ctx: CsvContext): CsvImportResult {
     const lng = get('longitude') ? Number(get('longitude').replace(',', '.')) : null;
     const locationName = get('location') || null;
     const importance = Math.round(Number(get('importance') || 3));
-    const sourceTypeRaw = get('sourceType') as SourceType;
+    const sourceTypeRaw = get('sourceType');
 
     const candidate = {
       id: get('id') || newEventId(date),
@@ -275,7 +348,7 @@ export function csvToEvents(text: string, ctx: CsvContext): CsvImportResult {
       developmentNotes: get('developmentNotes'),
       originalReport: get('originalReport'),
       source: get('source'),
-      sourceType: (SOURCE_TYPES as readonly string[]).includes(sourceTypeRaw) ? sourceTypeRaw : 'outro',
+      sourceType: parseSourceType(sourceTypeRaw),
     };
     const parsed = eventSchema.safeParse(candidate);
     if (!parsed.success) {

@@ -156,6 +156,7 @@ Regras:
 - Separe: "description" (o fato observado), "parentNotes" (sentimentos dos pais) e "developmentNotes" (interpretações, somente se eu escrever).
 - Use apenas estes ids de categoria: ${categories.map((c) => `${c.id} (${c.label})`).join(', ')}.
 - Em "people", use nomes como texto; eu reviso depois.
+- Não inclua "id": o aplicativo gera os identificadores.
 - "importance" de 1 a 5; "isFirstTime": true só quando eu disser que foi a primeira vez.
 
 JSON Schema de referência:

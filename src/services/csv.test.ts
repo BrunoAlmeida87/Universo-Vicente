@@ -99,4 +99,27 @@ describe('CSV', () => {
     expect(res.errors).toEqual([]);
     expect(res.events).toHaveLength(1);
   });
+
+  it('aceita precisão e origem em português e datas só com mês ou ano', () => {
+    const csv = [
+      'Título;Data;Precisão da data;Tipo de origem',
+      'Mês só;06/2025;;Relato da família',
+      'Mês ISO;2025-07;;',
+      'Ano só;2024;;Observação direta',
+      'Aproximada;14/03/2025;aproximada;foto ou vídeo',
+      'Mês explícito;2025-08-19;Mês;escola',
+      'Sem data;;;',
+      'Precisão estranha;2025-09-02;quase;',
+    ].join('\n');
+    const { events, errors } = csvToEvents(csv, ctx);
+    const by = Object.fromEntries(events.map((e) => [e.title, e]));
+    expect(by['Mês só']).toMatchObject({ date: '2025-06-01', datePrecision: 'month', sourceType: 'relato-familiar' });
+    expect(by['Mês ISO']).toMatchObject({ date: '2025-07-01', datePrecision: 'month', sourceType: 'outro' });
+    expect(by['Ano só']).toMatchObject({ date: '2024-01-01', datePrecision: 'year', sourceType: 'observacao-direta' });
+    expect(by['Aproximada']).toMatchObject({ date: '2025-03-14', datePrecision: 'approximate', sourceType: 'foto-video' });
+    expect(by['Mês explícito']).toMatchObject({ date: '2025-08-01', datePrecision: 'month', sourceType: 'relato-escola' });
+    expect(by['Sem data']).toMatchObject({ date: null, datePrecision: 'unknown' });
+    expect(by['Precisão estranha']).toMatchObject({ date: '2025-09-02', datePrecision: 'exact' });
+    expect(errors).toEqual([{ line: 8, message: 'Precisão "quase" não reconhecida — usada a precisão deduzida da data.' }]);
+  });
 });
