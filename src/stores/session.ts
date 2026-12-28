@@ -1,14 +1,5 @@
 import { create } from 'zustand';
-import {
-  createVault,
-  destroySpace,
-  hasDeviceKey,
-  openDemoSpace,
-  unlockVault,
-  unlockWithDeviceKey,
-  vaultExists,
-  type SpaceId,
-} from '@/services/storage/spaces';
+import { createVault, destroySpace, hasDeviceKey, openDemoSpace, unlockVault, unlockWithDeviceKey, vaultExists, type SpaceId } from '@/services/storage/spaces';
 import { loadDataset, seedDemo, setActiveAdapter, defaultProfile } from '@/services/repository';
 import type { StorageAdapter } from '@/services/storage/types';
 import type { Profile } from '@/domain/schema';
@@ -49,6 +40,18 @@ async function activate(adapter: StorageAdapter, space: SpaceId) {
   localStorage.setItem(LAST_SPACE_KEY, space);
 }
 
+/**
+ * Serializa as transições de espaço (abrir demo, desbloquear, bloquear…):
+ * duas transições simultâneas poderiam fechar o banco no meio de uma leitura.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+function serial<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(task, task);
+  queue = run.catch(() => undefined);
+  return run;
+}
+let bootPromise: Promise<void> | null = null;
+
 function teardown() {
   revokeAllBlobUrls();
   setActiveAdapter(null);
@@ -58,93 +61,104 @@ function teardown() {
   useUI.getState().openEvent(null);
 }
 
-export const useSession = create<SessionState>()((set, get) => ({
-  status: 'booting',
-  space: null,
-  encrypted: false,
-  vaultExists: false,
-  deviceRemembered: false,
-  error: null,
-
-  boot: async () => {
-    try {
-      const exists = await vaultExists();
-      const last = localStorage.getItem(LAST_SPACE_KEY) as SpaceId | null;
-      set({ vaultExists: exists });
-      if (last === 'demo') return await get().enterDemo();
-      if (exists) {
-        if (await hasDeviceKey()) {
-          const adapter = await unlockWithDeviceKey();
-          if (adapter) {
-            await activate(adapter, 'private');
-            set({ status: 'ready', space: 'private', encrypted: true, deviceRemembered: true });
-            return;
-          }
-        }
-        set({ status: 'locked', space: 'private', encrypted: true });
-        return;
-      }
-      set({ status: 'welcome' });
-    } catch (err) {
-      console.error(err);
-      set({ status: 'error', error: err instanceof Error ? err.message : String(err) });
-    }
-  },
-
-  enterDemo: async (reseed = false) => {
+export const useSession = create<SessionState>()((set, get) => {
+  const enterDemoNow = async (reseed = false) => {
     teardown();
     const adapter = await openDemoSpace();
     const seeded = await adapter.getMeta<string>('demoSeededAt');
     if (!seeded || reseed) await seedDemo(adapter);
     await activate(adapter, 'demo');
     set({ status: 'ready', space: 'demo', encrypted: false, error: null });
-  },
+  };
+  return {
+    status: 'booting',
+    space: null,
+    encrypted: false,
+    vaultExists: false,
+    deviceRemembered: false,
+    error: null,
 
-  createPrivate: async (password, hint, profile) => {
-    teardown();
-    const adapter = await createVault(password, hint);
-    await adapter.putProfile({ ...defaultProfile(), ...profile, isFictional: false, updatedAt: new Date().toISOString() });
-    await adapter.putMany('categories', DEFAULT_CATEGORIES);
-    await activate(adapter, 'private');
-    set({ status: 'ready', space: 'private', encrypted: true, vaultExists: true, error: null, deviceRemembered: false });
-  },
+    boot: () => {
+      bootPromise ??= serial(async () => {
+        try {
+          const exists = await vaultExists();
+          const last = localStorage.getItem(LAST_SPACE_KEY) as SpaceId | null;
+          set({ vaultExists: exists });
+          if (last === 'demo') return await enterDemoNow();
+          if (exists) {
+            if (await hasDeviceKey()) {
+              const adapter = await unlockWithDeviceKey();
+              if (adapter) {
+                await activate(adapter, 'private');
+                set({ status: 'ready', space: 'private', encrypted: true, deviceRemembered: true });
+                return;
+              }
+            }
+            set({ status: 'locked', space: 'private', encrypted: true });
+            return;
+          }
+          set({ status: 'welcome' });
+        } catch (err) {
+          console.error(err);
+          set({ status: 'error', error: err instanceof Error ? err.message : String(err) });
+        }
+      });
+      return bootPromise;
+    },
 
-  unlock: async (password, remember) => {
-    const adapter = await unlockVault(password, remember);
-    await activate(adapter, 'private');
-    set({ status: 'ready', space: 'private', encrypted: true, error: null, deviceRemembered: remember });
-  },
+    enterDemo: (reseed = false) => serial(() => enterDemoNow(reseed)),
 
-  lock: () => {
-    if (get().space !== 'private') return;
-    teardown();
-    set({ status: 'locked' });
-  },
+    createPrivate: (password, hint, profile) =>
+      serial(async () => {
+        teardown();
+        const adapter = await createVault(password, hint);
+        await adapter.putProfile({ ...defaultProfile(), ...profile, isFictional: false, updatedAt: new Date().toISOString() });
+        await adapter.putMany('categories', DEFAULT_CATEGORIES);
+        await activate(adapter, 'private');
+        set({ status: 'ready', space: 'private', encrypted: true, vaultExists: true, error: null, deviceRemembered: false });
+      }),
 
-  leave: () => {
-    teardown();
-    localStorage.removeItem(LAST_SPACE_KEY);
-    set({ status: 'welcome', space: null, encrypted: false });
-  },
+    unlock: (password, remember) =>
+      serial(async () => {
+        const adapter = await unlockVault(password, remember);
+        await activate(adapter, 'private');
+        set({ status: 'ready', space: 'private', encrypted: true, error: null, deviceRemembered: remember });
+      }),
 
-  goToPrivate: async () => {
-    teardown();
-    const exists = await vaultExists();
-    localStorage.setItem(LAST_SPACE_KEY, 'private');
-    set({ vaultExists: exists, status: exists ? 'locked' : 'welcome', space: exists ? 'private' : null, encrypted: exists });
-  },
+    lock: () => {
+      if (get().space !== 'private') return;
+      teardown();
+      set({ status: 'locked' });
+    },
 
-  deleteDemo: async () => {
-    if (get().space === 'demo') teardown();
-    await destroySpace('demo');
-    localStorage.removeItem(LAST_SPACE_KEY);
-    set({ status: 'welcome', space: null });
-  },
+    leave: () => {
+      teardown();
+      localStorage.removeItem(LAST_SPACE_KEY);
+      set({ status: 'welcome', space: null, encrypted: false });
+    },
 
-  deletePrivate: async () => {
-    if (get().space === 'private') teardown();
-    await destroySpace('private');
-    localStorage.removeItem(LAST_SPACE_KEY);
-    set({ status: 'welcome', space: null, vaultExists: false, deviceRemembered: false });
-  },
-}));
+    goToPrivate: () =>
+      serial(async () => {
+        teardown();
+        const exists = await vaultExists();
+        localStorage.setItem(LAST_SPACE_KEY, 'private');
+        set({ vaultExists: exists, status: exists ? 'locked' : 'welcome', space: exists ? 'private' : null, encrypted: exists });
+      }),
+
+    deleteDemo: () =>
+      serial(async () => {
+        if (get().space === 'demo') teardown();
+        await destroySpace('demo');
+        localStorage.removeItem(LAST_SPACE_KEY);
+        set({ status: 'welcome', space: null });
+      }),
+
+    deletePrivate: () =>
+      serial(async () => {
+        if (get().space === 'private') teardown();
+        await destroySpace('private');
+        localStorage.removeItem(LAST_SPACE_KEY);
+        set({ status: 'welcome', space: null, vaultExists: false, deviceRemembered: false });
+      }),
+  };
+});

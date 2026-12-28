@@ -57,7 +57,10 @@ export function EventDetailBody({ event }: { event: MemoryEvent }) {
 
   const addComment = async () => {
     if (!comment.trim()) return;
-    await saveEvent({ ...event, comments: [...event.comments, { id: newId('com'), author: author.trim() || 'Família', personId: null, text: comment.trim(), createdAt: nowISO() }] }, 'Comentário adicionado');
+    await saveEvent(
+      { ...event, comments: [...event.comments, { id: newId('com'), author: author.trim() || 'Família', personId: null, text: comment.trim(), createdAt: nowISO() }] },
+      'Comentário adicionado',
+    );
     setComment('');
   };
 
@@ -66,7 +69,13 @@ export function EventDetailBody({ event }: { event: MemoryEvent }) {
       {visualMedia.length > 0 && (
         <div className={cn('grid gap-2', visualMedia.length === 1 ? 'grid-cols-1' : 'grid-cols-2')}>
           {visualMedia.map((m, i) => (
-            <button key={m.id} type="button" onClick={() => setLightbox(i)} className={cn('overflow-hidden rounded-2xl', visualMedia.length === 3 && i === 0 && 'col-span-2')} aria-label={`Ver ${m.type === 'video' ? 'vídeo' : 'foto'} em tela cheia`}>
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setLightbox(i)}
+              className={cn('overflow-hidden rounded-2xl', visualMedia.length === 3 && i === 0 && 'col-span-2')}
+              aria-label={`Ver ${m.type === 'video' ? 'vídeo' : 'foto'} em tela cheia`}
+            >
               <MediaImage media={m} variant="full" className="max-h-80 w-full" />
             </button>
           ))}
@@ -74,15 +83,22 @@ export function EventDetailBody({ event }: { event: MemoryEvent }) {
       )}
       <div>
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          {event.categories.map((id) => cats.get(id)).filter(Boolean).map((c) => (
-            <CategoryBadge key={(c as Category).id} category={c as Category} size="sm" />
-          ))}
+          {event.categories
+            .map((id) => cats.get(id))
+            .filter(Boolean)
+            .map((c) => (
+              <CategoryBadge key={(c as Category).id} category={c as Category} size="sm" />
+            ))}
           {event.isFirstTime && <FirstTimeSeal />}
         </div>
         <h2 className="font-display text-[28px] leading-tight text-ink">{event.title}</h2>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
           <span>{formatEventDate(event)}</span>
-          {age && <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold">{event.datePrecision === 'exact' ? formatAgeLong(age) : eventAgeLabel(event, birthDate)}</span>}
+          {age && (
+            <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold">
+              {event.datePrecision === 'exact' ? formatAgeLong(age) : eventAgeLabel(event, birthDate)}
+            </span>
+          )}
           <Badge>{DATE_PRECISION_LABELS[event.datePrecision]}</Badge>
         </div>
         <div className="mt-3 flex items-center gap-3">
@@ -91,7 +107,9 @@ export function EventDetailBody({ event }: { event: MemoryEvent }) {
         </div>
       </div>
 
-      {event.shortDescription && event.shortDescription !== event.description && <p className="font-display text-lg leading-relaxed text-ink-soft italic">{event.shortDescription}</p>}
+      {event.shortDescription && event.shortDescription !== event.description && (
+        <p className="font-display text-lg leading-relaxed text-ink-soft italic">{event.shortDescription}</p>
+      )}
 
       <NoteBlock icon={Eye} title="O que aconteceu (fato observado)" tone="transparent">
         {event.description}
@@ -176,7 +194,12 @@ export function EventDetailBody({ event }: { event: MemoryEvent }) {
           </h4>
           <div className="flex flex-col gap-1">
             {[...related, ...relatedBack].map((r) => (
-              <button key={r.id} type="button" onClick={() => openEvent(r.id)} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-surface-2">
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => openEvent(r.id)}
+                className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-surface-2"
+              >
                 <span className="truncate font-semibold text-ink">{r.title}</span>
                 <span className="shrink-0 text-xs text-ink-faint">{formatEventDate(r, 'short')}</span>
               </button>
@@ -198,7 +221,14 @@ export function EventDetailBody({ event }: { event: MemoryEvent }) {
           ))}
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input className="h-10 sm:w-36" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Quem escreve" aria-label="Autor do comentário" />
-            <Input className="h-10 flex-1" value={comment} onChange={(e) => setComment(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void addComment()} placeholder="Escreva um comentário…" aria-label="Comentário" />
+            <Input
+              className="h-10 flex-1"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && void addComment()}
+              placeholder="Escreva um comentário…"
+              aria-label="Comentário"
+            />
             <Button size="md" icon={<Send className="size-4" />} onClick={() => void addComment()} disabled={!comment.trim()}>
               Enviar
             </Button>
@@ -259,7 +289,12 @@ export function EventDetailDrawer() {
         event && (
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
             <div className="flex gap-1">
-              <Button variant="ghost" size="sm" icon={<Heart className={cn('size-4', event.isFavorite && 'fill-rose text-rose-deep')} />} onClick={() => void toggleFavorite(event.id)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<Heart className={cn('size-4', event.isFavorite && 'fill-rose text-rose-deep')} />}
+                onClick={() => void toggleFavorite(event.id)}
+              >
                 {event.isFavorite ? 'Favorito' : 'Favoritar'}
               </Button>
               <Button

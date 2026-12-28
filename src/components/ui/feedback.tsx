@@ -7,7 +7,21 @@ import { EmptyIllustration, type EmptyKind } from '@/components/illustrations/Em
 import { Button, Input } from './primitives';
 import { Modal } from './overlay';
 
-export function EmptyState({ title, description, action, kind = 'planet', className, compact }: { title: string; description?: ReactNode; action?: ReactNode; kind?: EmptyKind; className?: string; compact?: boolean }) {
+export function EmptyState({
+  title,
+  description,
+  action,
+  kind = 'planet',
+  className,
+  compact,
+}: {
+  title: string;
+  description?: ReactNode;
+  action?: ReactNode;
+  kind?: EmptyKind;
+  className?: string;
+  compact?: boolean;
+}) {
   return (
     <div className={cn('flex flex-col items-center justify-center text-center', compact ? 'gap-2 py-8' : 'gap-3 py-14', className)}>
       <EmptyIllustration kind={kind} className={compact ? 'h-20' : undefined} />
@@ -35,12 +49,24 @@ export function Toaster() {
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-lift"
             >
-              <Icon className={cn('mt-0.5 size-5 shrink-0', t.kind === 'success' ? 'text-sage-deep dark:text-sage' : t.kind === 'error' ? 'text-[#b04545]' : 'text-sky-deep dark:text-sky')} />
+              <Icon
+                className={cn(
+                  'mt-0.5 size-5 shrink-0',
+                  t.kind === 'success' ? 'text-sage-deep dark:text-sage' : t.kind === 'error' ? 'text-[#b04545]' : 'text-sky-deep dark:text-sky',
+                )}
+              />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-ink">{t.title}</p>
                 {t.description && <p className="mt-0.5 text-xs break-words text-ink-soft">{t.description}</p>}
                 {t.action && (
-                  <button type="button" className="mt-1.5 text-xs font-bold text-ink underline underline-offset-2" onClick={() => { t.action?.onClick(); dismiss(t.id); }}>
+                  <button
+                    type="button"
+                    className="mt-1.5 text-xs font-bold text-ink underline underline-offset-2"
+                    onClick={() => {
+                      t.action?.onClick();
+                      dismiss(t.id);
+                    }}
+                  >
                     {t.action.label}
                   </button>
                 )}
@@ -64,15 +90,32 @@ export function ConfirmHost() {
   return (
     <Modal
       open={!!req}
-      onClose={() => { setTyped(''); resolve(false); }}
+      onClose={() => {
+        setTyped('');
+        resolve(false);
+      }}
       title={req?.title}
       size="sm"
       footer={
         <>
-          <Button variant="ghost" onClick={() => { setTyped(''); resolve(false); }}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setTyped('');
+              resolve(false);
+            }}
+          >
             {req?.cancelLabel ?? 'Cancelar'}
           </Button>
-          <Button variant={req?.tone === 'danger' ? 'danger' : 'primary'} disabled={!canConfirm} onClick={() => { setTyped(''); resolve(true); }} data-autofocus>
+          <Button
+            variant={req?.tone === 'danger' ? 'danger' : 'primary'}
+            disabled={!canConfirm}
+            onClick={() => {
+              setTyped('');
+              resolve(true);
+            }}
+            data-autofocus
+          >
             {req?.confirmLabel ?? 'Confirmar'}
           </Button>
         </>

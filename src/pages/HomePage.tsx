@@ -143,7 +143,15 @@ function SinceCards({ events, today, name }: { events: MemoryEvent[]; today: str
     [events, today],
   );
   const openEvent = useUI((s) => s.openEvent);
-  if (!items.length) return <EmptyState compact kind="moon" title="Nenhuma primeira vez registrada ainda" description="Marque memórias como “primeira vez” para acompanhar há quanto tempo cada conquista aconteceu." />;
+  if (!items.length)
+    return (
+      <EmptyState
+        compact
+        kind="moon"
+        title="Nenhuma primeira vez registrada ainda"
+        description="Marque memórias como “primeira vez” para acompanhar há quanto tempo cada conquista aconteceu."
+      />
+    );
   return (
     <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:px-0">
       {items.map((e) => {
@@ -151,7 +159,12 @@ function SinceCards({ events, today, name }: { events: MemoryEvent[]; today: str
         const cat = primaryCategoryOf(e, cats);
         const phrase = e.achievementPhrase ? `${name} ${lowerFirst(e.achievementPhrase)}.` : `${e.title}.`;
         return (
-          <button key={e.id} type="button" onClick={() => openEvent(e.id)} className="group relative w-[230px] shrink-0 snap-start overflow-hidden rounded-[22px] border border-line bg-surface p-4 text-left shadow-soft transition hover:shadow-lift">
+          <button
+            key={e.id}
+            type="button"
+            onClick={() => openEvent(e.id)}
+            className="group relative w-[230px] shrink-0 snap-start overflow-hidden rounded-[22px] border border-line bg-surface p-4 text-left shadow-soft transition hover:shadow-lift"
+          >
             <span className="absolute -top-8 -right-8 size-24 rounded-full opacity-40 transition group-hover:scale-110" style={{ backgroundColor: cat.color }} aria-hidden />
             <CategoryIcon name={cat.icon} className="relative size-5" style={{ color: cat.colorDeep }} />
             <p className="relative mt-3 text-xs font-semibold text-ink-faint">Há</p>
@@ -210,7 +223,9 @@ function UpcomingBirthdays({ today }: { today: string }) {
               {b.detail && ` · ${b.detail}`}
             </p>
           </div>
-          <span className={cn('rounded-full px-2.5 py-1 text-xs font-bold tabular-nums', b.days === 0 ? 'bg-honey text-navy-900' : 'bg-surface-2 text-ink-soft')}>{b.days === 0 ? 'hoje!' : `em ${b.days} d`}</span>
+          <span className={cn('rounded-full px-2.5 py-1 text-xs font-bold tabular-nums', b.days === 0 ? 'bg-honey text-navy-900' : 'bg-surface-2 text-ink-soft')}>
+            {b.days === 0 ? 'hoje!' : `em ${b.days} d`}
+          </span>
         </li>
       ))}
     </ul>
@@ -243,7 +258,14 @@ export default function HomePage() {
   }, [events, words, profile.birthDate, today]);
 
   const summary = useMemo(() => discoverySummary({ name, events, words, categories, today }), [name, events, words, categories, today]);
-  const latest = useMemo(() => sortEvents(events.filter((e) => e.date && e.date <= today), 'desc').slice(0, 5), [events, today]);
+  const latest = useMemo(
+    () =>
+      sortEvents(
+        events.filter((e) => e.date && e.date <= today),
+        'desc',
+      ).slice(0, 5),
+    [events, today],
+  );
   const last30 = useMemo(() => events.filter((e) => e.date && diffDays(e.date, today) >= 0 && diffDays(e.date, today) < 30), [events, today]);
   const last30Cats = useMemo(() => countByCategory(last30, categories).slice(0, 4), [last30, categories]);
   const last30Media = useMemo(() => countMedia(last30), [last30]);
@@ -277,7 +299,12 @@ export default function HomePage() {
             <OrbitPortrait />
           </div>
         </section>
-        <EmptyState kind="telescope" title="O céu ainda está calmo" description="Cada memória registrada vira uma estrela. Comece por uma lembrança recente ou importe um arquivo JSON/CSV preparado antes." className="mt-6" />
+        <EmptyState
+          kind="telescope"
+          title="O céu ainda está calmo"
+          description="Cada memória registrada vira uma estrela. Comece por uma lembrança recente ou importe um arquivo JSON/CSV preparado antes."
+          className="mt-6"
+        />
       </div>
     );
   }
@@ -345,7 +372,12 @@ export default function HomePage() {
           {summary.highlights.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-2">
               {summary.highlights.map((e) => (
-                <button key={e.id} type="button" onClick={() => openEvent(e.id)} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-2/70 py-1 pr-3 pl-1 text-[13px] font-semibold text-ink hover:border-line-strong">
+                <button
+                  key={e.id}
+                  type="button"
+                  onClick={() => openEvent(e.id)}
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-2/70 py-1 pr-3 pl-1 text-[13px] font-semibold text-ink hover:border-line-strong"
+                >
                   <span className="flex size-6 items-center justify-center rounded-full" style={{ backgroundColor: primaryCategoryOf(e, cats).color }}>
                     <CategoryIcon name={primaryCategoryOf(e, cats).icon} className="size-3.5 text-navy" />
                   </span>
@@ -390,14 +422,29 @@ export default function HomePage() {
 
       {/* HÁ QUANTO TEMPO */}
       <section>
-        <SectionTitle eyebrow="Contagem afetiva" title="Há quanto tempo…" action={<Link to="/primeiras-vezes" className="text-sm font-semibold text-ink-soft hover:text-ink">Todas as primeiras vezes →</Link>} />
+        <SectionTitle
+          eyebrow="Contagem afetiva"
+          title="Há quanto tempo…"
+          action={
+            <Link to="/primeiras-vezes" className="text-sm font-semibold text-ink-soft hover:text-ink">
+              Todas as primeiras vezes →
+            </Link>
+          }
+        />
         <SinceCards events={events} today={today} name={name} />
       </section>
 
       {/* LISTAS */}
       <section className="grid gap-5 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-1">
-          <SectionTitle title="Últimos acontecimentos" action={<Link to="/explorar/vertical" className="text-xs font-semibold text-ink-soft hover:text-ink">ver tudo</Link>} />
+          <SectionTitle
+            title="Últimos acontecimentos"
+            action={
+              <Link to="/explorar/vertical" className="text-xs font-semibold text-ink-soft hover:text-ink">
+                ver tudo
+              </Link>
+            }
+          />
           <div className="-mx-2 space-y-0.5">
             {latest.map((e) => (
               <EventCard key={e.id} event={e} variant="compact" />
@@ -409,7 +456,15 @@ export default function HomePage() {
           <UpcomingBirthdays today={today} />
         </Card>
         <Card className="p-5">
-          <SectionTitle title="Neste dia" eyebrow={formatShortDate(today, false)} action={<Link to="/neste-dia" className="text-xs font-semibold text-ink-soft hover:text-ink">abrir</Link>} />
+          <SectionTitle
+            title="Neste dia"
+            eyebrow={formatShortDate(today, false)}
+            action={
+              <Link to="/neste-dia" className="text-xs font-semibold text-ink-soft hover:text-ink">
+                abrir
+              </Link>
+            }
+          />
           {thisDay.length ? (
             <div className="-mx-2 space-y-0.5">
               {thisDay.slice(0, 4).map((e) => (
@@ -420,7 +475,9 @@ export default function HomePage() {
               ))}
             </div>
           ) : (
-            <p className="text-sm leading-relaxed text-ink-faint">Nenhuma memória registrada nesta mesma data em anos anteriores — ainda. Volte amanhã para outra viagem no tempo.</p>
+            <p className="text-sm leading-relaxed text-ink-faint">
+              Nenhuma memória registrada nesta mesma data em anos anteriores — ainda. Volte amanhã para outra viagem no tempo.
+            </p>
           )}
         </Card>
       </section>
@@ -458,7 +515,15 @@ export default function HomePage() {
           </Card>
         )}
         <Card className="flex flex-col p-5">
-          <SectionTitle eyebrow="Evolução dos registros" title={`${pluralize(events.length, 'memória', 'memórias')} no céu`} action={<Link to="/painel" className="text-xs font-semibold text-ink-soft hover:text-ink">painel completo</Link>} />
+          <SectionTitle
+            eyebrow="Evolução dos registros"
+            title={`${pluralize(events.length, 'memória', 'memórias')} no céu`}
+            action={
+              <Link to="/painel" className="text-xs font-semibold text-ink-soft hover:text-ink">
+                painel completo
+              </Link>
+            }
+          />
           <div className="h-40 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={series} margin={{ top: 6, right: 4, left: 4, bottom: 0 }}>
@@ -475,7 +540,9 @@ export default function HomePage() {
                     active && payload?.[0] ? (
                       <div className="rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-soft">
                         <p className="font-semibold text-ink">{payload[0].payload.label}</p>
-                        <p className="text-ink-soft">{payload[0].payload.count} no mês · {payload[0].payload.total} no total</p>
+                        <p className="text-ink-soft">
+                          {payload[0].payload.count} no mês · {payload[0].payload.total} no total
+                        </p>
                       </div>
                     ) : null
                   }
@@ -504,8 +571,15 @@ export default function HomePage() {
             const Icon = m.icon;
             const tones = ['#A8C8E8', '#A8C5AD', '#DF9678', '#F2CE78', '#B8A6D9', '#243B53', '#E5B5B5', '#8FC1B5'];
             return (
-              <Link key={m.id} to={m.to} className="group relative overflow-hidden rounded-[22px] border border-line bg-surface p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift">
-                <span className="flex size-10 items-center justify-center rounded-2xl" style={{ backgroundColor: `${tones[i]}${i === 5 ? '' : '66'}`, color: i === 5 ? '#F2CE78' : '#243B53' }}>
+              <Link
+                key={m.id}
+                to={m.to}
+                className="group relative overflow-hidden rounded-[22px] border border-line bg-surface p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift"
+              >
+                <span
+                  className="flex size-10 items-center justify-center rounded-2xl"
+                  style={{ backgroundColor: `${tones[i]}${i === 5 ? '' : '66'}`, color: i === 5 ? '#F2CE78' : '#243B53' }}
+                >
                   <Icon className="size-5" />
                 </span>
                 <p className="mt-3 font-display text-[17px] text-ink">{m.label}</p>
@@ -522,7 +596,11 @@ export default function HomePage() {
             { to: '/retrospectiva', label: 'Retrospectiva anual', icon: Sparkles },
             { to: '/pixels', label: 'Meu ano em pixels', icon: Star },
           ].map((x) => (
-            <Link key={x.to} to={x.to} className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface-2/60 px-4 py-3 text-sm font-semibold text-ink hover:bg-surface">
+            <Link
+              key={x.to}
+              to={x.to}
+              className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface-2/60 px-4 py-3 text-sm font-semibold text-ink hover:bg-surface"
+            >
               <x.icon className="size-4 text-ink-faint" /> {x.label}
             </Link>
           ))}

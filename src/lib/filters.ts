@@ -194,13 +194,44 @@ export function buildPredicates(filter: FilterState, ctx: FilterContext): Predic
   if (filter.categories.length) p.push({ key: 'categories', test: (e) => groupTest(e.categories, filter.categoriesMode, filter.categories) });
   if (filter.subcategories.length) p.push({ key: 'subcategories', test: (e) => filter.subcategories.some((s) => e.subcategories.includes(s)) });
   if (filter.people.length) p.push({ key: 'people', test: (e) => groupTest(e.people, filter.peopleMode, filter.people) });
-  if (filter.locations.length) p.push({ key: 'locations', test: (e) => { const k = locationKey(e); return !!k && filter.locations.includes(k); } });
+  if (filter.locations.length)
+    p.push({
+      key: 'locations',
+      test: (e) => {
+        const k = locationKey(e);
+        return !!k && filter.locations.includes(k);
+      },
+    });
   if (filter.importance.length) p.push({ key: 'importance', test: (e) => filter.importance.includes(e.importance) });
   if (filter.firstTime !== 'any') p.push({ key: 'firstTime', test: (e) => triTest(e.isFirstTime, filter.firstTime) });
   if (filter.favorite !== 'any') p.push({ key: 'favorite', test: (e) => triTest(e.isFavorite, filter.favorite) });
-  if (filter.hasPhoto !== 'any') p.push({ key: 'hasPhoto', test: (e) => triTest(e.media.some((m) => m.type === 'photo'), filter.hasPhoto) });
-  if (filter.hasVideo !== 'any') p.push({ key: 'hasVideo', test: (e) => triTest(e.media.some((m) => m.type === 'video'), filter.hasVideo) });
-  if (filter.hasAudio !== 'any') p.push({ key: 'hasAudio', test: (e) => triTest(e.media.some((m) => m.type === 'audio'), filter.hasAudio) });
+  if (filter.hasPhoto !== 'any')
+    p.push({
+      key: 'hasPhoto',
+      test: (e) =>
+        triTest(
+          e.media.some((m) => m.type === 'photo'),
+          filter.hasPhoto,
+        ),
+    });
+  if (filter.hasVideo !== 'any')
+    p.push({
+      key: 'hasVideo',
+      test: (e) =>
+        triTest(
+          e.media.some((m) => m.type === 'video'),
+          filter.hasVideo,
+        ),
+    });
+  if (filter.hasAudio !== 'any')
+    p.push({
+      key: 'hasAudio',
+      test: (e) =>
+        triTest(
+          e.media.some((m) => m.type === 'audio'),
+          filter.hasAudio,
+        ),
+    });
   if (filter.tags.length) {
     const wanted = filter.tags.map(normalizeText);
     p.push({ key: 'tags', test: (e) => groupTest(e.tags.map(normalizeText), filter.tagsMode, wanted) });
@@ -300,12 +331,7 @@ function bump<K>(map: Map<K, number>, key: K) {
   map.set(key, (map.get(key) ?? 0) + 1);
 }
 
-export function computeFacets(
-  events: MemoryEvent[],
-  filter: FilterState,
-  ctx: FilterContext,
-  meta: { categories: Category[]; people: Person[] },
-): Facets {
+export function computeFacets(events: MemoryEvent[], filter: FilterState, ctx: FilterContext, meta: { categories: Category[]; people: Person[] }): Facets {
   const predicates = buildPredicates(filter, ctx);
   const base = (key: FacetKey) => (predicates.length ? events.filter((e) => matches(e, predicates, filter.combinator === 'or' ? 'and' : filter.combinator, key)) : events);
   // Em modo OU, os contadores mostram o total de cada opção sem considerar os demais grupos.
@@ -353,7 +379,10 @@ export function computeFacets(
   const flagCount = (key: 'firstTime' | 'favorite' | 'hasPhoto' | 'hasVideo' | 'hasAudio', test: (e: MemoryEvent) => boolean) => {
     let yes = 0;
     let no = 0;
-    for (const e of pool(key)) (test(e) ? yes++ : no++);
+    for (const e of pool(key)) {
+      if (test(e)) yes++;
+      else no++;
+    }
     return { yes, no };
   };
 
@@ -362,10 +391,10 @@ export function computeFacets(
   return {
     years: [...years.entries()].sort((a, b) => a[0] - b[0]).map(([value, count]) => ({ value, label: String(value), count })),
     months: Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: MONTHS_PT[i], count: months.get(i + 1) ?? 0 })),
-    ageYears: [...ageYears.entries()].sort((a, b) => a[0] - b[0]).map(([value, count]) => ({ value, label: value === 0 ? 'Primeiro ano' : `${value} ${value === 1 ? 'ano' : 'anos'}`, count })),
-    categories: meta.categories
-      .filter((c) => !c.hidden || categories.has(c.id))
-      .map((c) => ({ value: c.id, label: c.label, count: categories.get(c.id) ?? 0, color: c.color })),
+    ageYears: [...ageYears.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([value, count]) => ({ value, label: value === 0 ? 'Primeiro ano' : `${value} ${value === 1 ? 'ano' : 'anos'}`, count })),
+    categories: meta.categories.filter((c) => !c.hidden || categories.has(c.id)).map((c) => ({ value: c.id, label: c.label, count: categories.get(c.id) ?? 0, color: c.color })),
     subcategories: [...subcategories.entries()].sort((a, b) => b[1] - a[1]).map(([value, count]) => ({ value, label: value, count })),
     people: meta.people
       .filter((p) => !p.deletedAt)
@@ -424,7 +453,8 @@ export function filterChips(filter: FilterState, meta: { categories: Category[];
       label: `Idade ${filter.ageMonthsFrom ?? 0}–${filter.ageMonthsTo ?? '…'} meses`,
       remove: (f) => ({ ...f, ageMonthsFrom: null, ageMonthsTo: null }),
     });
-  for (const a of filter.ageYears) chips.push({ id: `ay-${a}`, label: a === 0 ? 'Primeiro ano' : `${a} anos`, remove: (f) => ({ ...f, ageYears: f.ageYears.filter((v) => v !== a) }) });
+  for (const a of filter.ageYears)
+    chips.push({ id: `ay-${a}`, label: a === 0 ? 'Primeiro ano' : `${a} anos`, remove: (f) => ({ ...f, ageYears: f.ageYears.filter((v) => v !== a) }) });
   for (const c of filter.categories) chips.push({ id: `c-${c}`, label: cat.get(c) ?? c, remove: (f) => ({ ...f, categories: f.categories.filter((v) => v !== c) }) });
   for (const s of filter.subcategories) chips.push({ id: `s-${s}`, label: s, remove: (f) => ({ ...f, subcategories: f.subcategories.filter((v) => v !== s) }) });
   for (const p of filter.people) chips.push({ id: `p-${p}`, label: ppl.get(p) ?? p, remove: (f) => ({ ...f, people: f.people.filter((v) => v !== p) }) });

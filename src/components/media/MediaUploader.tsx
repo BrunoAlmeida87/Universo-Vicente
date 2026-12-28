@@ -68,7 +68,19 @@ function AudioRecorder({ onRecorded }: { onRecorded: (file: File) => void }) {
 }
 
 /** Seleção e processamento de mídias (câmera, galeria, áudio, documentos). */
-export function MediaUploader({ value, onChange, onUploaded, accept = 'image/*,video/*,audio/*,application/pdf', compact }: { value: MediaRef[]; onChange: (media: MediaRef[]) => void; onUploaded?: (ref: MediaRef) => void; accept?: string; compact?: boolean }) {
+export function MediaUploader({
+  value,
+  onChange,
+  onUploaded,
+  accept = 'image/*,video/*,audio/*,application/pdf',
+  compact,
+}: {
+  value: MediaRef[];
+  onChange: (media: MediaRef[]) => void;
+  onUploaded?: (ref: MediaRef) => void;
+  accept?: string;
+  compact?: boolean;
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const media = useSettings((s) => s.media);
@@ -119,7 +131,11 @@ export function MediaUploader({ value, onChange, onUploaded, accept = 'image/*,v
           setDragOver(false);
           void handleFiles(e.dataTransfer.files);
         }}
-        className={cn('flex flex-wrap items-center gap-2 rounded-2xl border border-dashed p-3 transition', dragOver ? 'border-focus bg-sky/10' : 'border-line-strong', compact && 'p-2')}
+        className={cn(
+          'flex flex-wrap items-center gap-2 rounded-2xl border border-dashed p-3 transition',
+          dragOver ? 'border-focus bg-sky/10' : 'border-line-strong',
+          compact && 'p-2',
+        )}
       >
         <Button size="sm" icon={<ImagePlus className="size-4" />} onClick={() => fileRef.current?.click()} loading={busy > 0}>
           {busy > 0 ? `Processando ${busy}…` : 'Adicionar arquivos'}
@@ -133,22 +149,62 @@ export function MediaUploader({ value, onChange, onUploaded, accept = 'image/*,v
             <Upload className="size-3.5" /> ou arraste fotos, vídeos e áudios aqui
           </span>
         )}
-        <input ref={fileRef} type="file" accept={accept} multiple hidden onChange={(e) => { void handleFiles(e.target.files); e.target.value = ''; }} />
-        <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void handleFiles(e.target.files); e.target.value = ''; }} />
+        <input
+          ref={fileRef}
+          type="file"
+          accept={accept}
+          multiple
+          hidden
+          onChange={(e) => {
+            void handleFiles(e.target.files);
+            e.target.value = '';
+          }}
+        />
+        <input
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={(e) => {
+            void handleFiles(e.target.files);
+            e.target.value = '';
+          }}
+        />
       </div>
       {value.length > 0 && (
         <ul className={cn('grid gap-3', compact ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3')}>
           {value.map((m) => (
             <li key={m.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
-              {m.type === 'audio' ? <div className="p-2"><AudioPlayer media={m} compact /></div> : <MediaImage media={m} className="aspect-[4/3] w-full" lazy={false} />}
+              {m.type === 'audio' ? (
+                <div className="p-2">
+                  <AudioPlayer media={m} compact />
+                </div>
+              ) : (
+                <MediaImage media={m} className="aspect-[4/3] w-full" lazy={false} />
+              )}
               {!compact && (
                 <div className="space-y-1.5 p-2">
-                  <Input className="h-8 rounded-xl text-xs" value={m.caption} onChange={(e) => update(m.id, { caption: e.target.value })} placeholder="Legenda" aria-label="Legenda da mídia" />
+                  <Input
+                    className="h-8 rounded-xl text-xs"
+                    value={m.caption}
+                    onChange={(e) => update(m.id, { caption: e.target.value })}
+                    placeholder="Legenda"
+                    aria-label="Legenda da mídia"
+                  />
                 </div>
               )}
               <div className="flex items-center justify-between px-1.5 pb-1.5">
-                {(m.type === 'photo' || m.type === 'video') ? (
-                  <button type="button" onClick={() => setCover(m.id)} className={cn('inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold', m.isCover ? 'bg-honey/50 text-navy-900' : 'text-ink-faint hover:bg-surface-2')} aria-pressed={m.isCover}>
+                {m.type === 'photo' || m.type === 'video' ? (
+                  <button
+                    type="button"
+                    onClick={() => setCover(m.id)}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold',
+                      m.isCover ? 'bg-honey/50 text-navy-900' : 'text-ink-faint hover:bg-surface-2',
+                    )}
+                    aria-pressed={m.isCover}
+                  >
                     <Star className="size-3" /> {m.isCover ? 'Capa' : 'Usar como capa'}
                   </button>
                 ) : (

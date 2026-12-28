@@ -36,7 +36,15 @@ export function UpdatePrompt() {
             Atualizar
           </Button>
         )}
-        <button type="button" aria-label="Dispensar" className="rounded-full p-1 text-ink-faint hover:bg-surface-2" onClick={() => { setUpdate(null); setOfflineReady(false); }}>
+        <button
+          type="button"
+          aria-label="Dispensar"
+          className="rounded-full p-1 text-ink-faint hover:bg-surface-2"
+          onClick={() => {
+            setUpdate(null);
+            setOfflineReady(false);
+          }}
+        >
           <X className="size-4" />
         </button>
       </div>

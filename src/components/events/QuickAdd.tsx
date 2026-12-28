@@ -183,7 +183,13 @@ export function QuickAddModal() {
           <Field label="Categorias">
             <div className="flex flex-wrap gap-1.5">
               {categories.map((c) => (
-                <button key={c.id} type="button" onClick={() => patch({ categories: toggleValue(draft.categories, c.id) })} aria-pressed={draft.categories.includes(c.id)} className={draft.categories.includes(c.id) ? '' : 'opacity-45 grayscale hover:opacity-80'}>
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => patch({ categories: toggleValue(draft.categories, c.id) })}
+                  aria-pressed={draft.categories.includes(c.id)}
+                  className={draft.categories.includes(c.id) ? '' : 'opacity-45 grayscale hover:opacity-80'}
+                >
                   <CategoryBadge category={c} size="sm" />
                 </button>
               ))}
@@ -213,7 +219,18 @@ export function QuickAddModal() {
             </Field>
           )}
           <Field label="Tags" hint="Separe por vírgulas" htmlFor="qa-tags">
-            <Input id="qa-tags" value={draft.tags.join(', ')} onChange={(e) => patch({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} />
+            <Input
+              id="qa-tags"
+              value={draft.tags.join(', ')}
+              onChange={(e) =>
+                patch({
+                  tags: e.target.value
+                    .split(',')
+                    .map((t) => t.trim())
+                    .filter(Boolean),
+                })
+              }
+            />
           </Field>
           <Field label="Relato original (guardado como foi escrito)">
             <p className="rounded-2xl bg-surface-2 p-3 text-sm text-ink-soft italic">{draft.originalReport}</p>

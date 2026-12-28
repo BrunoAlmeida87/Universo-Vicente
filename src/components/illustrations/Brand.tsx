@@ -50,7 +50,15 @@ export function StarField({ count = 40, className, seed = 3 }: { count?: number;
   return (
     <svg className={cn('pointer-events-none absolute inset-0 h-full w-full', className)} aria-hidden preserveAspectRatio="none">
       {stars.map((st) => (
-        <circle key={st.i} cx={`${st.x}%`} cy={`${st.y}%`} r={st.r} fill="currentColor" className="animate-twinkle" style={{ animationDelay: `${st.d}s`, transformOrigin: `${st.x}% ${st.y}%` }} />
+        <circle
+          key={st.i}
+          cx={`${st.x}%`}
+          cy={`${st.y}%`}
+          r={st.r}
+          fill="currentColor"
+          className="animate-twinkle"
+          style={{ animationDelay: `${st.d}s`, transformOrigin: `${st.x}% ${st.y}%` }}
+        />
       ))}
     </svg>
   );

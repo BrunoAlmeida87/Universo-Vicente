@@ -89,10 +89,27 @@ export function MediaImage({ media, variant = 'thumb', className, imgClassName, 
         </div>
       )}
       {src && media.type === 'photo' && (
-        <img src={src} alt={alt ?? media.caption ?? ''} loading="lazy" decoding="async" onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} className={cn('h-full w-full object-cover transition-opacity duration-500', loaded ? 'opacity-100' : 'opacity-0', imgClassName)} draggable={false} />
+        <img
+          src={src}
+          alt={alt ?? media.caption ?? ''}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
+          className={cn('h-full w-full object-cover transition-opacity duration-500', loaded ? 'opacity-100' : 'opacity-0', imgClassName)}
+          draggable={false}
+        />
       )}
       {src && isVideo && (
-        <video src={src} muted playsInline preload="metadata" onLoadedData={() => setLoaded(true)} className={cn('h-full w-full object-cover', imgClassName)} aria-label={alt ?? media.caption ?? 'Vídeo'} />
+        <video
+          src={src}
+          muted
+          playsInline
+          preload="metadata"
+          onLoadedData={() => setLoaded(true)}
+          className={cn('h-full w-full object-cover', imgClassName)}
+          aria-label={alt ?? media.caption ?? 'Vídeo'}
+        />
       )}
       {media.type === 'audio' && (
         <div className="flex h-full min-h-20 w-full items-center justify-center bg-lilac/30 text-lilac-deep dark:text-lilac">
@@ -125,7 +142,8 @@ export function MediaView({ media, className }: { media: MediaRef; className?: s
     );
   }
   if (!src) return <div className={cn('animate-pulse rounded-2xl bg-surface-2', className)} style={{ minHeight: 200 }} />;
-  if (media.type === 'photo') return <img src={src} alt={media.caption || 'Fotografia'} data-sensitive="media" className={cn('max-h-full max-w-full object-contain', className)} draggable={false} />;
+  if (media.type === 'photo')
+    return <img src={src} alt={media.caption || 'Fotografia'} data-sensitive="media" className={cn('max-h-full max-w-full object-contain', className)} draggable={false} />;
   if (media.type === 'video')
     return (
       <video src={src} controls playsInline data-sensitive="media" className={cn('max-h-full max-w-full rounded-2xl bg-black', className)}>
@@ -140,7 +158,11 @@ export function MediaView({ media, className }: { media: MediaRef; className?: s
       </div>
     );
   return (
-    <a href={src} download={media.name ?? 'documento'} className={cn('flex items-center gap-3 rounded-2xl border border-line bg-surface-2 p-4 text-sm font-semibold text-ink hover:bg-surface-3', className)}>
+    <a
+      href={src}
+      download={media.name ?? 'documento'}
+      className={cn('flex items-center gap-3 rounded-2xl border border-line bg-surface-2 p-4 text-sm font-semibold text-ink hover:bg-surface-3', className)}
+    >
       <FileText className="size-5" /> {media.name ?? 'Documento'} — baixar
     </a>
   );

@@ -31,7 +31,14 @@ export function useNow(ms = 1000): Date {
 
 export function useActiveEvents(): MemoryEvent[] {
   const events = useData((s) => s.events);
-  return useMemo(() => sortEvents(events.filter((e) => !e.deletedAt), 'asc'), [events]);
+  return useMemo(
+    () =>
+      sortEvents(
+        events.filter((e) => !e.deletedAt),
+        'asc',
+      ),
+    [events],
+  );
 }
 
 export function useCategories(includeHidden = false): Category[] {

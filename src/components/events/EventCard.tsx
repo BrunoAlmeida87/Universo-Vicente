@@ -46,7 +46,10 @@ export const EventCard = memo(function EventCard({ event, variant = 'timeline', 
   const cover = coverMedia(event);
   const age = showAge ? eventAgeLabel(event, birthDate) : null;
   const open = () => (onOpen ? onOpen(event.id) : openEvent(event.id));
-  const extraCats = event.categories.filter((c) => c !== cat.id).map((c) => cats.get(c)).filter(Boolean) as Category[];
+  const extraCats = event.categories
+    .filter((c) => c !== cat.id)
+    .map((c) => cats.get(c))
+    .filter(Boolean) as Category[];
   const names = event.people.map((id) => people.get(id)?.name).filter(Boolean) as string[];
 
   if (variant === 'compact') {
@@ -75,11 +78,21 @@ export const EventCard = memo(function EventCard({ event, variant = 'timeline', 
 
   if (variant === 'tile') {
     return (
-      <button type="button" onClick={open} className={cn('group relative flex h-full w-full flex-col overflow-hidden rounded-card border border-line bg-surface text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift', className)}>
+      <button
+        type="button"
+        onClick={open}
+        className={cn(
+          'group relative flex h-full w-full flex-col overflow-hidden rounded-card border border-line bg-surface text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift',
+          className,
+        )}
+      >
         {cover ? (
           <MediaImage media={cover} className="aspect-[4/3] w-full" />
         ) : (
-          <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden" style={{ background: `linear-gradient(135deg, ${cat.color}66, ${cat.color}22)` }}>
+          <div
+            className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden"
+            style={{ background: `linear-gradient(135deg, ${cat.color}66, ${cat.color}22)` }}
+          >
             <CategoryIcon name={cat.icon} className="size-10 opacity-70" style={{ color: cat.colorDeep }} />
           </div>
         )}

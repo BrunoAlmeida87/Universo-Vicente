@@ -78,7 +78,12 @@ export function eventHasMedia(event: MemoryEvent, type: 'photo' | 'video' | 'aud
 }
 
 export function coverMedia(event: MemoryEvent) {
-  return event.media.find((m) => m.isCover && (m.type === 'photo' || m.type === 'video')) ?? event.media.find((m) => m.type === 'photo') ?? event.media.find((m) => m.type === 'video') ?? null;
+  return (
+    event.media.find((m) => m.isCover && (m.type === 'photo' || m.type === 'video')) ??
+    event.media.find((m) => m.type === 'photo') ??
+    event.media.find((m) => m.type === 'video') ??
+    null
+  );
 }
 
 export function monthLabel(month: number): string {

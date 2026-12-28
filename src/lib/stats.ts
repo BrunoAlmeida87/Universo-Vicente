@@ -108,7 +108,10 @@ export function topLocations(events: MemoryEvent[], limit = 8) {
     const name = e.location?.name?.trim();
     if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
   }
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([name, count]) => ({ name, count }));
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([name, count]) => ({ name, count }));
 }
 
 /** Calor diário: número de registros por data. */
@@ -167,14 +170,12 @@ export function lastMeasurementUntil(growth: GrowthMeasurement[], date: string, 
  * Resumo automático "O que Vicente anda descobrindo?" — gerado localmente com regras simples
  * a partir dos registros dos últimos dias. Não faz avaliações nem comparações clínicas.
  */
-export function discoverySummary(params: {
-  name: string;
-  events: MemoryEvent[];
-  words: Word[];
-  categories: Category[];
-  today: string;
-  days?: number;
-}): { headline: string; paragraphs: string[]; highlights: MemoryEvent[]; windowDays: number } {
+export function discoverySummary(params: { name: string; events: MemoryEvent[]; words: Word[]; categories: Category[]; today: string; days?: number }): {
+  headline: string;
+  paragraphs: string[];
+  highlights: MemoryEvent[];
+  windowDays: number;
+} {
   const { name, events, words, categories, today } = params;
   let windowDays = params.days ?? 30;
   let recent = events.filter((e) => e.date && diffDays(e.date, today) >= 0 && diffDays(e.date, today) < windowDays);
@@ -193,17 +194,19 @@ export function discoverySummary(params: {
   const catLabel = new Map(categories.map((c) => [c.id, c.label]));
   const counts = new Map<string, number>();
   for (const e of recent) for (const c of e.categories) counts.set(c, (counts.get(c) ?? 0) + 1);
-  const topCats = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => (catLabel.get(id) ?? id).toLowerCase());
+  const topCats = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([id]) => (catLabel.get(id) ?? id).toLowerCase());
   const firsts = recent.filter((e) => e.isFirstTime).sort((a, b) => b.importance - a.importance);
   const newWords = words.filter((w) => !w.deletedAt && w.firstConfirmedDate && diffDays(w.firstConfirmedDate, today) >= 0 && diffDays(w.firstConfirmedDate, today) < windowDays);
   const places = [...new Set(recent.map((e) => e.location?.name).filter(Boolean))] as string[];
 
-  const headline =
-    topCats.length > 1
-      ? `${name} anda explorando ${topCats[0]} e ${topCats[1]}.`
-      : `${name} anda explorando ${topCats[0] ?? 'o mundo'}.`;
+  const headline = topCats.length > 1 ? `${name} anda explorando ${topCats[0]} e ${topCats[1]}.` : `${name} anda explorando ${topCats[0] ?? 'o mundo'}.`;
   const paragraphs: string[] = [];
-  paragraphs.push(`Nos últimos ${windowDays} dias, a família registrou ${pluralize(recent.length, 'momento', 'momentos')}${firsts.length ? `, entre eles ${pluralize(firsts.length, 'primeira vez', 'primeiras vezes')}` : ''}.`);
+  paragraphs.push(
+    `Nos últimos ${windowDays} dias, a família registrou ${pluralize(recent.length, 'momento', 'momentos')}${firsts.length ? `, entre eles ${pluralize(firsts.length, 'primeira vez', 'primeiras vezes')}` : ''}.`,
+  );
   if (firsts.length) {
     const items = firsts.slice(0, 3).map((e) => lowerFirst(e.achievementPhrase ?? e.title));
     paragraphs.push(`Entre as novidades: ${items.length > 1 ? `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}` : items[0]}.`);

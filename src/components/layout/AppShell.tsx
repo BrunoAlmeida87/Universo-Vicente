@@ -1,24 +1,7 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  ChevronsLeft,
-  ChevronsRight,
-  Dices,
-  Filter,
-  Lock,
-  Menu,
-  Moon,
-  Plus,
-  Search,
-  Sun,
-  SunMoon,
-  Eye,
-  EyeOff,
-  Zap,
-  PenLine,
-  FlaskConical,
-} from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Dices, Filter, Lock, Menu, Moon, Plus, Search, Sun, SunMoon, Eye, EyeOff, Zap, PenLine, FlaskConical } from 'lucide-react';
 import { NAV_GROUPS, FILTERABLE_PREFIXES, type NavItem } from './nav';
 import { Logo, Wordmark } from '@/components/illustrations/Brand';
 import { Button, IconButton, Spinner } from '@/components/ui/primitives';
@@ -139,7 +122,10 @@ function Sidebar() {
         <button
           type="button"
           onClick={() => setSurprise(true)}
-          className={cn('flex w-full items-center gap-3 rounded-2xl border border-dashed border-line-strong px-3 py-2.5 text-[14px] font-semibold text-ink-soft transition hover:border-gold hover:text-ink', collapsed && 'justify-center px-0')}
+          className={cn(
+            'flex w-full items-center gap-3 rounded-2xl border border-dashed border-line-strong px-3 py-2.5 text-[14px] font-semibold text-ink-soft transition hover:border-gold hover:text-ink',
+            collapsed && 'justify-center px-0',
+          )}
           title="Memória surpresa"
         >
           <Dices className="size-[18px] text-gold" />
@@ -148,7 +134,12 @@ function Sidebar() {
       </nav>
       <div className={cn('flex items-center gap-1 border-t border-line px-3 py-3', collapsed ? 'flex-col' : 'justify-between')}>
         {!collapsed && (
-          <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold', space === 'demo' ? 'bg-honey/40 text-honey-deep dark:text-honey' : 'bg-sage/35 text-sage-deep dark:text-sage')}>
+          <span
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold',
+              space === 'demo' ? 'bg-honey/40 text-honey-deep dark:text-honey' : 'bg-sage/35 text-sage-deep dark:text-sage',
+            )}
+          >
             {space === 'demo' ? <FlaskConical className="size-3" /> : <Lock className="size-3" />}
             {space === 'demo' ? 'Demonstração' : 'Cofre privado'}
           </span>
@@ -173,7 +164,12 @@ function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () => void
               {g.items.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <NavLink key={item.to} to={item.to} onClick={onClose} className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface-2/60 px-3 py-3 text-[13.5px] font-semibold text-ink">
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={onClose}
+                    className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface-2/60 px-3 py-3 text-[13.5px] font-semibold text-ink"
+                  >
                     <Icon className="size-[18px] shrink-0 text-ink-faint" />
                     <span className="truncate">{item.label}</span>
                   </NavLink>
@@ -207,7 +203,11 @@ function BottomNav({ onMore }: { onMore: () => void }) {
     const Icon = item.icon;
     const active = isActivePath(pathname, item.to);
     return (
-      <NavLink to={item.to} className={cn('flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-semibold', active ? 'text-ink' : 'text-ink-faint')} aria-current={active ? 'page' : undefined}>
+      <NavLink
+        to={item.to}
+        className={cn('flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-semibold', active ? 'text-ink' : 'text-ink-faint')}
+        aria-current={active ? 'page' : undefined}
+      >
         <Icon className="size-[22px]" />
         <span>{item.label === 'Linhas do tempo' ? 'Explorar' : item.label}</span>
       </NavLink>
@@ -296,14 +296,25 @@ function Topbar() {
         </div>
         <div className={cn('flex-1 sm:hidden', searchOpen && 'hidden')} />
         <div className="flex items-center gap-1">
-          <IconButton label="Buscar" className="sm:hidden" onClick={() => { setSearchOpen(true); window.setTimeout(() => inputRef.current?.focus(), 10); }}>
+          <IconButton
+            label="Buscar"
+            className="sm:hidden"
+            onClick={() => {
+              setSearchOpen(true);
+              window.setTimeout(() => inputRef.current?.focus(), 10);
+            }}
+          >
             <Search className="size-[18px]" />
           </IconButton>
           <div className="relative">
             <IconButton label={`Filtros${active ? ` (${active} ativos)` : ''}`} active={panelOpen} onClick={() => setPanel(!panelOpen)}>
               <Filter className="size-[18px]" />
             </IconButton>
-            {active > 0 && <span className="pointer-events-none absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full bg-terracotta text-[10px] font-bold text-navy-900">{active}</span>}
+            {active > 0 && (
+              <span className="pointer-events-none absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full bg-terracotta text-[10px] font-bold text-navy-900">
+                {active}
+              </span>
+            )}
           </div>
           <IconButton label={discreet ? 'Sair do modo discreto' : 'Modo discreto (ocultar fotos e dados sensíveis)'} onClick={() => setDiscreet(!discreet)} active={discreet}>
             {discreet ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
@@ -334,12 +345,13 @@ function DemoRibbon() {
   const goToPrivate = useSession((s) => s.goToPrivate);
   if (space !== 'demo') return null;
   return (
-    <div className="flex items-center justify-center gap-x-3 bg-honey/35 px-4 py-1.5 text-center text-[12.5px] font-medium text-navy-900 dark:bg-honey/15 dark:text-honey" data-no-print>
+    <div
+      className="flex items-center justify-center gap-x-3 bg-honey/35 px-4 py-1.5 text-center text-[12.5px] font-medium text-navy-900 dark:bg-honey/15 dark:text-honey"
+      data-no-print
+    >
       <FlaskConical className="size-3.5 shrink-0" aria-hidden />
       <span className="sm:hidden">Demonstração · dados fictícios</span>
-      <span className="hidden sm:inline">
-        Modo demonstração — {isFictional ? 'todos os dados, nomes e imagens são fictícios.' : 'espaço de testes.'}
-      </span>
+      <span className="hidden sm:inline">Modo demonstração — {isFictional ? 'todos os dados, nomes e imagens são fictícios.' : 'espaço de testes.'}</span>
       <button type="button" onClick={() => void goToPrivate()} className="shrink-0 font-bold underline underline-offset-2">
         <span className="sm:hidden">Meu cofre</span>
         <span className="hidden sm:inline">Ir para o meu cofre privado</span>

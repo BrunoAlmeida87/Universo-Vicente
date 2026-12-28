@@ -15,7 +15,12 @@ function Section({ title, children, defaultOpen = true, aside }: { title: string
   return (
     <section className="border-b border-line/70 py-3.5">
       <div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={() => setOpen(!open)} className="flex flex-1 items-center gap-2 text-left text-[12px] font-bold tracking-[0.12em] text-ink-faint uppercase" aria-expanded={open}>
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          className="flex flex-1 items-center gap-2 text-left text-[12px] font-bold tracking-[0.12em] text-ink-faint uppercase"
+          aria-expanded={open}
+        >
           <ChevronDown className={cn('size-3.5 transition-transform', !open && '-rotate-90')} />
           {title}
         </button>
@@ -165,7 +170,11 @@ export function FilterPanel({ onClose, embedded }: { onClose?: () => void; embed
           <div className="space-y-1.5">
             {savedFilters.map((s) => (
               <div key={s.id} className="flex items-center gap-1.5">
-                <button type="button" className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm font-medium text-ink hover:bg-surface-2" onClick={() => setFilter(coerceFilter(s.filter))}>
+                <button
+                  type="button"
+                  className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm font-medium text-ink hover:bg-surface-2"
+                  onClick={() => setFilter(coerceFilter(s.filter))}
+                >
                   <Bookmark className="size-3.5 shrink-0 text-gold" />
                   <span className="truncate">{s.name}</span>
                 </button>
@@ -192,7 +201,13 @@ export function FilterPanel({ onClose, embedded }: { onClose?: () => void; embed
             <summary className="cursor-pointer text-xs font-semibold text-ink-soft">Dia do mês</summary>
             <div className="mt-2 grid grid-cols-8 gap-1">
               {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-                <button key={d} type="button" aria-pressed={filter.days.includes(d)} onClick={() => patch({ days: toggleValue(filter.days, d) })} className={cn('h-8 rounded-lg text-xs font-semibold', filter.days.includes(d) ? 'bg-ink text-bg' : 'bg-surface-2 text-ink-soft hover:bg-surface-3')}>
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={filter.days.includes(d)}
+                  onClick={() => patch({ days: toggleValue(filter.days, d) })}
+                  className={cn('h-8 rounded-lg text-xs font-semibold', filter.days.includes(d) ? 'bg-ink text-bg' : 'bg-surface-2 text-ink-soft hover:bg-surface-3')}
+                >
                   {d}
                 </button>
               ))}
@@ -218,11 +233,25 @@ export function FilterPanel({ onClose, embedded }: { onClose?: () => void; embed
               <div className="grid grid-cols-2 gap-2">
                 <label className="text-xs font-semibold text-ink-soft">
                   De (meses)
-                  <Input type="number" min={0} max={240} className="mt-1 h-9 text-sm" value={filter.ageMonthsFrom ?? ''} onChange={(e) => patch({ ageMonthsFrom: e.target.value === '' ? null : Number(e.target.value) })} />
+                  <Input
+                    type="number"
+                    min={0}
+                    max={240}
+                    className="mt-1 h-9 text-sm"
+                    value={filter.ageMonthsFrom ?? ''}
+                    onChange={(e) => patch({ ageMonthsFrom: e.target.value === '' ? null : Number(e.target.value) })}
+                  />
                 </label>
                 <label className="text-xs font-semibold text-ink-soft">
                   Até (meses)
-                  <Input type="number" min={0} max={240} className="mt-1 h-9 text-sm" value={filter.ageMonthsTo ?? ''} onChange={(e) => patch({ ageMonthsTo: e.target.value === '' ? null : Number(e.target.value) })} />
+                  <Input
+                    type="number"
+                    min={0}
+                    max={240}
+                    className="mt-1 h-9 text-sm"
+                    value={filter.ageMonthsTo ?? ''}
+                    onChange={(e) => patch({ ageMonthsTo: e.target.value === '' ? null : Number(e.target.value) })}
+                  />
                 </label>
               </div>
               <p className="mt-3 mb-1.5 text-xs font-semibold text-ink-soft">Idade em anos</p>
@@ -236,7 +265,12 @@ export function FilterPanel({ onClose, embedded }: { onClose?: () => void; embed
           {facets.subcategories.length > 0 && (
             <>
               <p className="mt-3 mb-1.5 text-xs font-semibold text-ink-soft">Subcategorias</p>
-              <ChipGroup options={facets.subcategories} selected={filter.subcategories} onToggle={(v) => patch({ subcategories: toggleValue(filter.subcategories, v) })} limit={16} />
+              <ChipGroup
+                options={facets.subcategories}
+                selected={filter.subcategories}
+                onToggle={(v) => patch({ subcategories: toggleValue(filter.subcategories, v) })}
+                limit={16}
+              />
             </>
           )}
         </Section>
@@ -267,11 +301,19 @@ export function FilterPanel({ onClose, embedded }: { onClose?: () => void; embed
 
         <Section title="Origem e precisão" defaultOpen={false}>
           <p className="mb-1.5 text-xs font-semibold text-ink-soft">Natureza do registro</p>
-          <ChipGroup options={facets.sourceTypes.filter((o) => o.count > 0 || filter.sourceTypes.includes(o.value as never))} selected={filter.sourceTypes as string[]} onToggle={(v) => patch({ sourceTypes: toggleValue(filter.sourceTypes as string[], v) as typeof filter.sourceTypes })} />
+          <ChipGroup
+            options={facets.sourceTypes.filter((o) => o.count > 0 || filter.sourceTypes.includes(o.value as never))}
+            selected={filter.sourceTypes as string[]}
+            onToggle={(v) => patch({ sourceTypes: toggleValue(filter.sourceTypes as string[], v) as typeof filter.sourceTypes })}
+          />
           <p className="mt-3 mb-1.5 text-xs font-semibold text-ink-soft">Origem informada</p>
           <ChipGroup options={facets.sources} selected={filter.sources} onToggle={(v) => patch({ sources: toggleValue(filter.sources, v) })} limit={12} />
           <p className="mt-3 mb-1.5 text-xs font-semibold text-ink-soft">Grau de precisão da data</p>
-          <ChipGroup options={facets.precisions} selected={filter.precisions as string[]} onToggle={(v) => patch({ precisions: toggleValue(filter.precisions as string[], v) as typeof filter.precisions })} />
+          <ChipGroup
+            options={facets.precisions}
+            selected={filter.precisions as string[]}
+            onToggle={(v) => patch({ precisions: toggleValue(filter.precisions as string[], v) as typeof filter.precisions })}
+          />
         </Section>
       </div>
       <div className={cn('flex items-center justify-between gap-2 border-t border-line py-3', !embedded && 'px-5')}>
@@ -297,7 +339,9 @@ export function ActiveFilterBar({ className }: { className?: string }) {
   if (!chips.length) return null;
   return (
     <div className={cn('flex flex-wrap items-center gap-1.5', className)} data-no-print>
-      <span className="mr-1 text-xs font-semibold text-ink-faint">{filtered.length} resultado{filtered.length === 1 ? '' : 's'} ·</span>
+      <span className="mr-1 text-xs font-semibold text-ink-faint">
+        {filtered.length} resultado{filtered.length === 1 ? '' : 's'} ·
+      </span>
       {chips.map((c) => (
         <Chip key={c.id} onRemove={() => setFilter(c.remove(filter))}>
           {c.label}

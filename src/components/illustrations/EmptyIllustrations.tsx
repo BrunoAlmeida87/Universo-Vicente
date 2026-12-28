@@ -6,7 +6,16 @@ export type EmptyKind = 'telescope' | 'moon' | 'planet' | 'book' | 'letter' | 'm
 export function EmptyIllustration({ kind = 'planet', className }: { kind?: EmptyKind; className?: string }) {
   const stroke = 'currentColor';
   return (
-    <svg viewBox="0 0 160 120" className={cn('h-28 w-auto text-ink-faint', className)} fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 160 120"
+      className={cn('h-28 w-auto text-ink-faint', className)}
+      fill="none"
+      stroke={stroke}
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <g opacity="0.5">
         <path d="M20 18 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" fill="#F2CE78" stroke="none" />
         <circle cx="140" cy="22" r="1.6" fill="currentColor" stroke="none" />

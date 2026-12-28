@@ -114,7 +114,21 @@ export function DateField({ value, onChange, error }: { value: DateValue; onChan
 /* Entrada de etiquetas                                                         */
 /* -------------------------------------------------------------------------- */
 
-export function ChipInput({ value, onChange, suggestions = [], placeholder, label, id }: { value: string[]; onChange: (v: string[]) => void; suggestions?: string[]; placeholder?: string; label: string; id?: string }) {
+export function ChipInput({
+  value,
+  onChange,
+  suggestions = [],
+  placeholder,
+  label,
+  id,
+}: {
+  value: string[];
+  onChange: (v: string[]) => void;
+  suggestions?: string[];
+  placeholder?: string;
+  label: string;
+  id?: string;
+}) {
   const [text, setText] = useState('');
   const listId = useId();
   const add = (raw: string) => {
@@ -166,7 +180,12 @@ export function ChipInput({ value, onChange, suggestions = [], placeholder, labe
       {remaining.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {remaining.slice(0, 8).map((s) => (
-            <button key={s} type="button" onClick={() => add(s)} className="rounded-full border border-dashed border-line-strong px-2.5 py-0.5 text-xs text-ink-soft hover:border-ink-faint hover:text-ink">
+            <button
+              key={s}
+              type="button"
+              onClick={() => add(s)}
+              className="rounded-full border border-dashed border-line-strong px-2.5 py-0.5 text-xs text-ink-soft hover:border-ink-faint hover:text-ink"
+            >
               + {s}
             </button>
           ))}
@@ -180,7 +199,17 @@ export function ChipInput({ value, onChange, suggestions = [], placeholder, labe
 /* Categorias                                                                   */
 /* -------------------------------------------------------------------------- */
 
-export function CategoryPicker({ categories, value, primary, onChange }: { categories: Category[]; value: string[]; primary: string | null; onChange: (ids: string[], primary: string | null) => void }) {
+export function CategoryPicker({
+  categories,
+  value,
+  primary,
+  onChange,
+}: {
+  categories: Category[];
+  value: string[];
+  primary: string | null;
+  onChange: (ids: string[], primary: string | null) => void;
+}) {
   const upsert = useData((s) => s.upsert);
   const all = useData((s) => s.categories);
   const [creating, setCreating] = useState(false);
@@ -252,7 +281,11 @@ export function CategoryPicker({ categories, value, primary, onChange }: { categ
             </button>
           );
         })}
-        <button type="button" onClick={() => setCreating((v) => !v)} className="inline-flex items-center gap-1 rounded-full border border-dashed border-line-strong px-3 py-1 text-[13px] font-semibold text-ink-soft hover:text-ink">
+        <button
+          type="button"
+          onClick={() => setCreating((v) => !v)}
+          className="inline-flex items-center gap-1 rounded-full border border-dashed border-line-strong px-3 py-1 text-[13px] font-semibold text-ink-soft hover:text-ink"
+        >
           <Plus className="size-3.5" /> Nova categoria
         </button>
       </div>
@@ -286,7 +319,16 @@ export function CategoryPicker({ categories, value, primary, onChange }: { categ
           </Field>
           <div className="flex gap-1 pb-1.5" role="radiogroup" aria-label="Cor">
             {CATEGORY_PALETTE.slice(0, 8).map((p, i) => (
-              <button key={p.color} type="button" role="radio" aria-checked={palette === i} aria-label={`Cor ${i + 1}`} onClick={() => setPalette(i)} className={cn('size-7 rounded-full ring-offset-2 ring-offset-surface-2', palette === i && 'ring-2 ring-ink')} style={{ backgroundColor: p.color }} />
+              <button
+                key={p.color}
+                type="button"
+                role="radio"
+                aria-checked={palette === i}
+                aria-label={`Cor ${i + 1}`}
+                onClick={() => setPalette(i)}
+                className={cn('size-7 rounded-full ring-offset-2 ring-offset-surface-2', palette === i && 'ring-2 ring-ink')}
+                style={{ backgroundColor: p.color }}
+              />
             ))}
           </div>
           <Button variant="primary" onClick={() => void create()} disabled={!label.trim()}>
@@ -340,7 +382,10 @@ export function PeoplePicker({ people, value, onChange, label = 'Pessoas present
               type="button"
               aria-pressed={on}
               onClick={() => onChange(on ? value.filter((x) => x !== p.id) : [...value, p.id])}
-              className={cn('inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-[13px] font-semibold transition', on ? 'border-ink bg-ink text-bg' : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink')}
+              className={cn(
+                'inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-[13px] font-semibold transition',
+                on ? 'border-ink bg-ink text-bg' : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink',
+              )}
             >
               <Avatar person={p} size={24} />
               {p.nickname ?? p.name}
@@ -348,7 +393,11 @@ export function PeoplePicker({ people, value, onChange, label = 'Pessoas present
             </button>
           );
         })}
-        <button type="button" onClick={() => setCreating((v) => !v)} className="inline-flex items-center gap-1 rounded-full border border-dashed border-line-strong px-3 py-1 text-[13px] font-semibold text-ink-soft hover:text-ink">
+        <button
+          type="button"
+          onClick={() => setCreating((v) => !v)}
+          className="inline-flex items-center gap-1 rounded-full border border-dashed border-line-strong px-3 py-1 text-[13px] font-semibold text-ink-soft hover:text-ink"
+        >
           <Plus className="size-3.5" /> Nova pessoa
         </button>
       </div>
@@ -406,7 +455,12 @@ export function RelatedPicker({ events, selfId, value, onChange }: { events: Mem
               <li key={id} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">{e?.title ?? 'Memória removida'}</span>
                 {e && <span className="hidden text-xs text-ink-faint sm:inline">{formatEventDate(e, 'short')}</span>}
-                <button type="button" aria-label="Remover relação" onClick={() => onChange(value.filter((x) => x !== id))} className="rounded-full p-1 text-ink-faint hover:bg-surface-2 hover:text-ink">
+                <button
+                  type="button"
+                  aria-label="Remover relação"
+                  onClick={() => onChange(value.filter((x) => x !== id))}
+                  className="rounded-full p-1 text-ink-faint hover:bg-surface-2 hover:text-ink"
+                >
                   <X className="size-3.5" />
                 </button>
               </li>

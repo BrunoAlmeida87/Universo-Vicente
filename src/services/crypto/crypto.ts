@@ -48,13 +48,7 @@ export async function deriveKeyFromPassword(
   usages: KeyUsage[] = ['wrapKey', 'unwrapKey'],
 ): Promise<CryptoKey> {
   const material = await subtle().importKey('raw', enc.encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
-  return subtle().deriveKey(
-    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
-    material,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    usages,
-  );
+  return subtle().deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, usages);
 }
 
 export async function generateDataKey(): Promise<CryptoKey> {
@@ -68,15 +62,10 @@ export async function wrapDataKey(dataKey: CryptoKey, wrappingKey: CryptoKey): P
 }
 
 export async function unwrapDataKey(wrapped: string, iv: string, wrappingKey: CryptoKey, extractable = false): Promise<CryptoKey> {
-  return subtle().unwrapKey(
-    'raw',
-    fromBase64(wrapped),
-    wrappingKey,
-    { name: 'AES-GCM', iv: fromBase64(iv) },
-    { name: 'AES-GCM', length: 256 },
-    extractable,
-    ['encrypt', 'decrypt'],
-  );
+  return subtle().unwrapKey('raw', fromBase64(wrapped), wrappingKey, { name: 'AES-GCM', iv: fromBase64(iv) }, { name: 'AES-GCM', length: 256 }, extractable, [
+    'encrypt',
+    'decrypt',
+  ]);
 }
 
 export interface EncryptedPayload {

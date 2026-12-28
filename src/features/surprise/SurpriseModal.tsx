@@ -57,7 +57,15 @@ export function SurpriseModal() {
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[110] flex items-center justify-center p-4 night-sky" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label="Memória surpresa">
+        <motion.div
+          className="fixed inset-0 z-[110] flex items-center justify-center p-4 night-sky"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Memória surpresa"
+        >
           <div className="pointer-events-none absolute inset-0 overflow-hidden text-cream/80">
             {Array.from({ length: 36 }).map((_, i) => (
               <motion.span
@@ -72,7 +80,12 @@ export function SurpriseModal() {
               </motion.span>
             ))}
           </div>
-          <button type="button" onClick={() => setOpen(false)} className="absolute top-4 right-4 inline-flex size-11 items-center justify-center rounded-full bg-white/10 text-cream hover:bg-white/20" aria-label="Fechar">
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="absolute top-4 right-4 inline-flex size-11 items-center justify-center rounded-full bg-white/10 text-cream hover:bg-white/20"
+            aria-label="Fechar"
+          >
             <X className="size-5" />
           </button>
           <div className="relative flex w-full max-w-md flex-col items-center gap-5">

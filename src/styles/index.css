@@ -309,3 +309,20 @@
 .print-only {
   display: none;
 }
+
+/* Livro de memórias: na impressão, só o contêiner do livro aparece. */
+.book-print {
+  display: none;
+}
+@media print {
+  body.printing-book #root {
+    display: none !important;
+  }
+  body.printing-book .book-print {
+    display: block !important;
+  }
+  .book-print * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

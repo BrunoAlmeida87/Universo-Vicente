@@ -1,7 +1,21 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-export function PageHeader({ eyebrow, title, description, actions, className, children }: { eyebrow?: ReactNode; title: ReactNode; description?: ReactNode; actions?: ReactNode; className?: string; children?: ReactNode }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  description,
+  actions,
+  className,
+  children,
+}: {
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}) {
   return (
     <header className={cn('px-4 pt-6 pb-4 sm:px-6 lg:px-10 lg:pt-8', className)}>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -10,7 +24,11 @@ export function PageHeader({ eyebrow, title, description, actions, className, ch
           <h1 className="font-display text-[30px] leading-[1.1] text-ink text-balance sm:text-[38px]">{title}</h1>
           {description && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">{description}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2" data-no-print>{actions}</div>}
+        {actions && (
+          <div className="flex flex-wrap items-center gap-2" data-no-print>
+            {actions}
+          </div>
+        )}
       </div>
       {children}
     </header>

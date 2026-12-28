@@ -41,11 +41,7 @@ export const mediaRefSchema = z
     id: z.string().min(1),
     type: mediaTypeSchema,
     blobId: z.string().nullable().default(null).meta({ description: 'Identificador do arquivo armazenado localmente.' }),
-    url: z
-      .string()
-      .nullable()
-      .default(null)
-      .meta({ description: 'Endereço externo opcional (ex.: arquivo seu em um serviço privado). Não é baixado automaticamente.' }),
+    url: z.string().nullable().default(null).meta({ description: 'Endereço externo opcional (ex.: arquivo seu em um serviço privado). Não é baixado automaticamente.' }),
     mime: z.string().nullable().default(null),
     name: z.string().nullable().default(null),
     caption: text('Legenda.'),
@@ -86,8 +82,7 @@ export const historyEntrySchema = z.object({
 
 export const SOURCE_TYPES = ['observacao-direta', 'relato-familiar', 'relato-escola', 'registro-saude', 'foto-video', 'outro'] as const;
 export const sourceTypeSchema = z.enum(SOURCE_TYPES).meta({
-  description:
-    'Natureza da informação: observacao-direta (presenciado por quem registrou), relato-familiar, relato-escola, registro-saude, foto-video, outro.',
+  description: 'Natureza da informação: observacao-direta (presenciado por quem registrou), relato-familiar, relato-escola, registro-saude, foto-video, outro.',
 });
 
 export const VISIBILITIES = ['private', 'family'] as const;
@@ -110,9 +105,7 @@ export const eventSchema = z
     importance: z.number().int().min(1).max(5).default(3).meta({ description: 'Importância afetiva de 1 a 5.' }),
     isFirstTime: z.boolean().default(false),
     isFavorite: z.boolean().default(false),
-    achievementPhrase: nullableText(
-      'Frase para a seção "Há quanto tempo…", completando "Há X dias Vicente …" (ex.: "começou a andar").',
-    ),
+    achievementPhrase: nullableText('Frase para a seção "Há quanto tempo…", completando "Há X dias Vicente …" (ex.: "começou a andar").'),
     media: z.array(mediaRefSchema).default([]),
     relatedEvents: z.array(z.string()).default([]).meta({ description: 'Identificadores de memórias relacionadas.' }),
     parentNotes: text('Palavras dos pais — usadas como citações no livro.'),
@@ -138,11 +131,7 @@ export const profileSchema = z.object({
   birthDate: isoDate.nullable().default(null).meta({ description: 'Data de nascimento. null enquanto não for informada.' }),
   birthTime: z.string().nullable().default(null),
   birthPlace: z.string().nullable().default(null),
-  sex: z
-    .enum(['male', 'female'])
-    .nullable()
-    .default(null)
-    .meta({ description: 'Sexo biológico, usado apenas para as curvas de referência da OMS.' }),
+  sex: z.enum(['male', 'female']).nullable().default(null).meta({ description: 'Sexo biológico, usado apenas para as curvas de referência da OMS.' }),
   heroBlobId: z.string().nullable().default(null),
   coverQuote: z.string().nullable().default(null),
   bookTitle: z.string().nullable().default(null),
@@ -219,11 +208,7 @@ export const growthSchema = z.object({
   weightKg: z.number().positive().max(200).nullable().default(null),
   lengthCm: z.number().positive().max(250).nullable().default(null),
   headCm: z.number().positive().max(80).nullable().default(null),
-  measurementMethod: z
-    .enum(['deitado', 'em-pe'])
-    .nullable()
-    .default(null)
-    .meta({ description: 'Como o comprimento/altura foi medido (deitado ou em pé).' }),
+  measurementMethod: z.enum(['deitado', 'em-pe']).nullable().default(null).meta({ description: 'Como o comprimento/altura foi medido (deitado ou em pé).' }),
   kind: z.enum(MEASUREMENT_KINDS).default('consulta'),
   professional: z.string().nullable().default(null),
   place: z.string().nullable().default(null),
@@ -334,17 +319,7 @@ export type Dataset = z.infer<typeof datasetSchema>;
 export type EventInput = z.input<typeof eventSchema>;
 
 /** Coleções persistidas no armazenamento local. */
-export const COLLECTIONS = [
-  'events',
-  'people',
-  'categories',
-  'words',
-  'growth',
-  'letters',
-  'stories',
-  'skillLinks',
-  'savedFilters',
-] as const;
+export const COLLECTIONS = ['events', 'people', 'categories', 'words', 'growth', 'letters', 'stories', 'skillLinks', 'savedFilters'] as const;
 export type CollectionName = (typeof COLLECTIONS)[number];
 
 export interface CollectionTypes {

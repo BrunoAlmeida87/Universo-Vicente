@@ -79,7 +79,8 @@ function CreateVaultForm({ onCancel }: { onCancel: () => void }) {
           <AlertTriangle className="size-4 text-terracotta-deep" /> Importante sobre a senha
         </p>
         <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">
-          A senha nunca sai deste dispositivo e não existe “recuperação”. Se ela for esquecida, os dados do cofre não poderão ser abertos. Faça backups regulares em <strong>Backup e dados</strong>. Os dados também não são sincronizados entre aparelhos automaticamente.
+          A senha nunca sai deste dispositivo e não existe “recuperação”. Se ela for esquecida, os dados do cofre não poderão ser abertos. Faça backups regulares em{' '}
+          <strong>Backup e dados</strong>. Os dados também não são sincronizados entre aparelhos automaticamente.
         </p>
         <div className="mt-3">
           <Switch checked={understood} onChange={setUnderstood} label="Entendi e vou guardar a senha e fazer backups" />
@@ -117,7 +118,9 @@ export function WelcomePage() {
           <Logo className="size-20 drop-shadow-xl" />
           <p className="mt-6 text-[12px] font-bold tracking-[0.24em] text-honey uppercase">Universo Vicente</p>
           <h1 className="mt-3 max-w-2xl font-display text-[34px] leading-[1.08] text-balance sm:text-5xl">A história das minhas primeiras vezes</h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-cream/80">Um álbum vivo, privado e offline para guardar marcos, palavras, medidas, fotografias e memórias de família — para hoje e para daqui a vinte anos.</p>
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-cream/80">
+            Um álbum vivo, privado e offline para guardar marcos, palavras, medidas, fotografias e memórias de família — para hoje e para daqui a vinte anos.
+          </p>
         </motion.div>
 
         {!creating ? (
@@ -128,9 +131,17 @@ export function WelcomePage() {
               </span>
               <h2 className="mt-4 font-display text-2xl text-ink">{vault ? 'Abrir meu cofre' : 'Criar meu universo'}</h2>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
-                {vault ? 'Há um cofre criptografado neste dispositivo. Desbloqueie com a sua senha.' : 'Comece o registro real com um cofre local criptografado por senha. Nada é enviado para a internet.'}
+                {vault
+                  ? 'Há um cofre criptografado neste dispositivo. Desbloqueie com a sua senha.'
+                  : 'Comece o registro real com um cofre local criptografado por senha. Nada é enviado para a internet.'}
               </p>
-              <Button variant="primary" size="lg" className="mt-5 self-start" iconRight={<ArrowRight className="size-4" />} onClick={() => (vault ? void goToPrivate() : setCreating(true))}>
+              <Button
+                variant="primary"
+                size="lg"
+                className="mt-5 self-start"
+                iconRight={<ArrowRight className="size-4" />}
+                onClick={() => (vault ? void goToPrivate() : setCreating(true))}
+              >
                 {vault ? 'Desbloquear' : 'Criar cofre privado'}
               </Button>
             </Card>
@@ -139,7 +150,9 @@ export function WelcomePage() {
                 <FlaskConical className="size-5" />
               </span>
               <h2 className="mt-4 font-display text-2xl text-ink">Explorar a demonstração</h2>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">Conheça todas as visualizações com um perfil inteiramente fictício: mais de 90 memórias, palavras, medidas e ilustrações geradas por código.</p>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
+                Conheça todas as visualizações com um perfil inteiramente fictício: mais de 90 memórias, palavras, medidas e ilustrações geradas por código.
+              </p>
               <Button
                 variant="secondary"
                 size="lg"

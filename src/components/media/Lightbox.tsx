@@ -14,7 +14,19 @@ export interface LightboxItem {
 }
 
 /** Visualização em tela cheia com teclado, gestos e apresentação de slides. */
-export function Lightbox({ items, index, onClose, onIndex, autoPlay = false }: { items: LightboxItem[]; index: number; onClose: () => void; onIndex: (i: number) => void; autoPlay?: boolean }) {
+export function Lightbox({
+  items,
+  index,
+  onClose,
+  onIndex,
+  autoPlay = false,
+}: {
+  items: LightboxItem[];
+  index: number;
+  onClose: () => void;
+  onIndex: (i: number) => void;
+  autoPlay?: boolean;
+}) {
   const [playing, setPlaying] = useState(autoPlay);
   const [direction, setDirection] = useState(0);
   const birthDate = useBirthDate();
@@ -63,7 +75,12 @@ export function Lightbox({ items, index, onClose, onIndex, autoPlay = false }: {
           {index + 1} / {items.length}
         </p>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setPlaying((p) => !p)} className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold hover:bg-white/10" aria-pressed={playing}>
+          <button
+            type="button"
+            onClick={() => setPlaying((p) => !p)}
+            className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold hover:bg-white/10"
+            aria-pressed={playing}
+          >
             {playing ? <Pause className="size-4" /> : <Play className="size-4" />} {playing ? 'Pausar' : 'Apresentação'}
           </button>
           <button type="button" onClick={onClose} className="inline-flex size-10 items-center justify-center rounded-full hover:bg-white/10" aria-label="Fechar">
@@ -94,10 +111,20 @@ export function Lightbox({ items, index, onClose, onIndex, autoPlay = false }: {
         </AnimatePresence>
         {items.length > 1 && (
           <>
-            <button type="button" onClick={() => go(-1)} className="absolute left-2 hidden size-12 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 sm:flex" aria-label="Anterior">
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              className="absolute left-2 hidden size-12 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 sm:flex"
+              aria-label="Anterior"
+            >
               <ChevronLeft className="size-6" />
             </button>
-            <button type="button" onClick={() => go(1)} className="absolute right-2 hidden size-12 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 sm:flex" aria-label="Próxima">
+            <button
+              type="button"
+              onClick={() => go(1)}
+              className="absolute right-2 hidden size-12 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 sm:flex"
+              aria-label="Próxima"
+            >
               <ChevronRight className="size-6" />
             </button>
           </>

@@ -38,7 +38,12 @@ export function LockScreen() {
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden night-sky px-5 py-10 text-cream">
       <StarField count={80} className="text-cream/70" />
-      <motion.form initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} onSubmit={(e) => void submit(e)} className="relative w-full max-w-sm rounded-[30px] border border-white/10 bg-white/[0.06] p-7 shadow-2xl backdrop-blur-xl">
+      <motion.form
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        onSubmit={(e) => void submit(e)}
+        className="relative w-full max-w-sm rounded-[30px] border border-white/10 bg-white/[0.06] p-7 shadow-2xl backdrop-blur-xl"
+      >
         <div className="flex flex-col items-center text-center">
           <Logo className="size-16" />
           <h1 className="mt-4 font-display text-2xl">Cofre bloqueado</h1>
@@ -87,7 +92,8 @@ export function LockScreen() {
       <Modal open={forgotOpen} onClose={() => setForgotOpen(false)} title="Esqueceu a senha?" size="sm">
         <div className="space-y-3 text-sm leading-relaxed text-ink-soft">
           <p>
-            Por segurança, a senha não pode ser recuperada: ela é a única forma de abrir a chave que protege os dados. Nem o aplicativo, nem o GitHub, nem ninguém consegue desbloquear o cofre sem ela.
+            Por segurança, a senha não pode ser recuperada: ela é a única forma de abrir a chave que protege os dados. Nem o aplicativo, nem o GitHub, nem ninguém consegue
+            desbloquear o cofre sem ela.
           </p>
           <p>Se você tem um backup (arquivo .zip ou .uvbackup), pode apagar este cofre, criar um novo com outra senha e restaurar o backup em Backup e dados.</p>
           <Button

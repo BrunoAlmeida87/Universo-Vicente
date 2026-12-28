@@ -89,7 +89,7 @@ export default function EventFormPage() {
   const duplicateEvent = useData((s) => s.duplicateEvent);
   const openEvent = useUI((s) => s.openEvent);
 
-  const existing = useMemo(() => (id ? allEvents.find((e) => e.id === id) ?? null : null), [id, allEvents]);
+  const existing = useMemo(() => (id ? (allEvents.find((e) => e.id === id) ?? null) : null), [id, allEvents]);
   const draftKey = `${DRAFT_PREFIX}${id ?? 'new'}`;
   const isNew = !id;
 
@@ -152,7 +152,10 @@ export default function EventFormPage() {
   const patch = (p: Partial<MemoryEvent>) => setForm((f) => (f ? { ...f, ...p } : f));
 
   const clearDraft = async () => {
-    if (hasActiveAdapter()) await getActiveAdapter().removeMeta(draftKey).catch(() => undefined);
+    if (hasActiveAdapter())
+      await getActiveAdapter()
+        .removeMeta(draftKey)
+        .catch(() => undefined);
     setDraftSavedAt(null);
   };
 
@@ -182,7 +185,12 @@ export default function EventFormPage() {
   if (id && !existing) {
     return (
       <div className="px-4 py-10">
-        <EmptyState kind="telescope" title="Memória não encontrada" description="Ela pode ter sido removida definitivamente ou pertencer a outro espaço de dados." action={<Button onClick={() => navigate('/')}>Voltar ao início</Button>} />
+        <EmptyState
+          kind="telescope"
+          title="Memória não encontrada"
+          description="Ela pode ter sido removida definitivamente ou pertencer a outro espaço de dados."
+          action={<Button onClick={() => navigate('/')}>Voltar ao início</Button>}
+        />
       </div>
     );
   }
@@ -248,7 +256,12 @@ export default function EventFormPage() {
 
   const remove = async () => {
     if (!existing) return;
-    const ok = await confirmDialog({ title: 'Mover para a lixeira?', description: 'Você poderá restaurar esta memória em Backup e dados › Lixeira.', confirmLabel: 'Mover para a lixeira', tone: 'danger' });
+    const ok = await confirmDialog({
+      title: 'Mover para a lixeira?',
+      description: 'Você poderá restaurar esta memória em Backup e dados › Lixeira.',
+      confirmLabel: 'Mover para a lixeira',
+      tone: 'danger',
+    });
     if (!ok) return;
     savedRef.current = true;
     await softDelete('events', existing.id);
@@ -357,7 +370,11 @@ export default function EventFormPage() {
               <DateField value={dateValue} onChange={(v) => patch(v)} error={submitted ? errors.date : null} />
               {(ageLabel || warnings.length > 0) && (
                 <div className="space-y-1 text-xs">
-                  {ageLabel && <p className="text-ink-soft">Idade nesse dia: <strong className="text-ink">{ageLabel}</strong></p>}
+                  {ageLabel && (
+                    <p className="text-ink-soft">
+                      Idade nesse dia: <strong className="text-ink">{ageLabel}</strong>
+                    </p>
+                  )}
                   {warnings.map((w) => (
                     <p key={w} className="text-terracotta-deep">
                       {w}
@@ -366,14 +383,24 @@ export default function EventFormPage() {
                 </div>
               )}
               <Field label="Categorias" hint="Uma memória pode pertencer a várias áreas. A primeira escolhida é a principal.">
-                <CategoryPicker categories={categories} value={form.categories} primary={form.primaryCategory} onChange={(ids, primary) => patch({ categories: ids, primaryCategory: primary })} />
+                <CategoryPicker
+                  categories={categories}
+                  value={form.categories}
+                  primary={form.primaryCategory}
+                  onChange={(ids, primary) => patch({ categories: ids, primaryCategory: primary })}
+                />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Importância afetiva" hint={IMPORTANCE_LABELS[form.importance]}>
                   <StarRating value={form.importance} onChange={(v) => patch({ importance: v })} size={24} />
                 </Field>
                 <div className="space-y-3">
-                  <Switch checked={form.isFirstTime} onChange={(v) => patch({ isFirstTime: v })} label="É uma primeira vez" description="Aparece em Primeiras vezes e em “Há quanto tempo…”." />
+                  <Switch
+                    checked={form.isFirstTime}
+                    onChange={(v) => patch({ isFirstTime: v })}
+                    label="É uma primeira vez"
+                    description="Aparece em Primeiras vezes e em “Há quanto tempo…”."
+                  />
                   <Switch checked={form.isFavorite} onChange={(v) => patch({ isFavorite: v })} label="Favorita" />
                 </div>
               </div>
@@ -397,7 +424,12 @@ export default function EventFormPage() {
               <Field label="Palavras dos pais" htmlFor="ev-parents" optional hint="Sentimentos e lembranças — aparecem como citações no livro.">
                 <Textarea id="ev-parents" rows={3} value={form.parentNotes} onChange={(e) => patch({ parentNotes: e.target.value })} />
               </Field>
-              <Field label="Interpretação (opcional)" htmlFor="ev-dev" optional hint="Leituras pessoais sobre o momento. Não é avaliação clínica; fica claramente separada dos fatos.">
+              <Field
+                label="Interpretação (opcional)"
+                htmlFor="ev-dev"
+                optional
+                hint="Leituras pessoais sobre o momento. Não é avaliação clínica; fica claramente separada dos fatos."
+              >
                 <Textarea id="ev-dev" rows={2} value={form.developmentNotes} onChange={(e) => patch({ developmentNotes: e.target.value })} />
               </Field>
             </Section>
@@ -411,7 +443,13 @@ export default function EventFormPage() {
                 <PeoplePicker people={people} value={form.people} onChange={(ids) => patch({ people: ids })} />
               </Field>
               <Field label="Local" htmlFor="ev-loc" optional error={errors.location}>
-                <Input id="ev-loc" list="ev-loc-list" value={form.location?.name ?? ''} onChange={(e) => patch({ location: { latitude: form.location?.latitude ?? null, longitude: form.location?.longitude ?? null, name: e.target.value || null } })} placeholder="Ex.: Casa da vovó" />
+                <Input
+                  id="ev-loc"
+                  list="ev-loc-list"
+                  value={form.location?.name ?? ''}
+                  onChange={(e) => patch({ location: { latitude: form.location?.latitude ?? null, longitude: form.location?.longitude ?? null, name: e.target.value || null } })}
+                  placeholder="Ex.: Casa da vovó"
+                />
                 <datalist id="ev-loc-list">
                   {locationNames.map((n) => (
                     <option key={n} value={n} />
@@ -420,10 +458,40 @@ export default function EventFormPage() {
               </Field>
               <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <Field label="Latitude" htmlFor="ev-lat" optional>
-                  <Input id="ev-lat" type="number" step="any" inputMode="decimal" value={form.location?.latitude ?? ''} onChange={(e) => patch({ location: { name: form.location?.name ?? null, longitude: form.location?.longitude ?? null, latitude: e.target.value === '' ? null : Number(e.target.value) } })} />
+                  <Input
+                    id="ev-lat"
+                    type="number"
+                    step="any"
+                    inputMode="decimal"
+                    value={form.location?.latitude ?? ''}
+                    onChange={(e) =>
+                      patch({
+                        location: {
+                          name: form.location?.name ?? null,
+                          longitude: form.location?.longitude ?? null,
+                          latitude: e.target.value === '' ? null : Number(e.target.value),
+                        },
+                      })
+                    }
+                  />
                 </Field>
                 <Field label="Longitude" htmlFor="ev-lng" optional>
-                  <Input id="ev-lng" type="number" step="any" inputMode="decimal" value={form.location?.longitude ?? ''} onChange={(e) => patch({ location: { name: form.location?.name ?? null, latitude: form.location?.latitude ?? null, longitude: e.target.value === '' ? null : Number(e.target.value) } })} />
+                  <Input
+                    id="ev-lng"
+                    type="number"
+                    step="any"
+                    inputMode="decimal"
+                    value={form.location?.longitude ?? ''}
+                    onChange={(e) =>
+                      patch({
+                        location: {
+                          name: form.location?.name ?? null,
+                          latitude: form.location?.latitude ?? null,
+                          longitude: e.target.value === '' ? null : Number(e.target.value),
+                        },
+                      })
+                    }
+                  />
                 </Field>
                 <Button icon={<LocateFixed className="size-4" />} onClick={useMyLocation} className="mb-0.5">
                   Usar minha localização
@@ -437,7 +505,13 @@ export default function EventFormPage() {
                 <ChipInput label="Etiquetas" value={form.tags} onChange={(tags) => patch({ tags })} suggestions={tagSuggestions} placeholder="parque, banho, vovó…" />
               </Field>
               <Field label="Subcategorias" optional>
-                <ChipInput label="Subcategorias" value={form.subcategories} onChange={(subcategories) => patch({ subcategories })} suggestions={subSuggestions} placeholder="Ex.: equilíbrio" />
+                <ChipInput
+                  label="Subcategorias"
+                  value={form.subcategories}
+                  onChange={(subcategories) => patch({ subcategories })}
+                  suggestions={subSuggestions}
+                  placeholder="Ex.: equilíbrio"
+                />
               </Field>
               <Field label="Memórias relacionadas" optional hint="Ex.: “engatinhou” relacionado a “primeiros passos”. A relação é registrada nas duas memórias.">
                 <RelatedPicker events={activeEvents} selfId={form.id} value={form.relatedEvents} onChange={(relatedEvents) => patch({ relatedEvents })} />
@@ -485,7 +559,13 @@ export default function EventFormPage() {
                   {preview ? 'Resumo' : 'Detalhada'}
                 </Button>
               </div>
-              <div className="mt-3">{preview ? <EventDetailBody event={{ ...form, title: form.title || 'Sem título' }} /> : <EventCard event={{ ...form, title: form.title || 'Sem título' }} variant="timeline" onOpen={() => setPreview(true)} />}</div>
+              <div className="mt-3">
+                {preview ? (
+                  <EventDetailBody event={{ ...form, title: form.title || 'Sem título' }} />
+                ) : (
+                  <EventCard event={{ ...form, title: form.title || 'Sem título' }} variant="timeline" onOpen={() => setPreview(true)} />
+                )}
+              </div>
             </Card>
             <div className="hidden space-y-2 lg:block">
               <Button variant="primary" size="lg" className="w-full" icon={<Save className="size-4" />} onClick={() => void submit()} disabled={saving}>

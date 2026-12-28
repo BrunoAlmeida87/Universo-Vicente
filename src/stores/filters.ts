@@ -16,7 +16,10 @@ function persistLater(filter: FilterState) {
   if (!hasActiveAdapter()) return;
   window.clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => {
-    if (hasActiveAdapter()) void getActiveAdapter().putMeta('filter', filter).catch(() => undefined);
+    if (hasActiveAdapter())
+      void getActiveAdapter()
+        .putMeta('filter', filter)
+        .catch(() => undefined);
   }, 600);
 }
 

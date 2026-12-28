@@ -68,9 +68,7 @@ export function formatAgeLabel(age: Age): string {
   if (age.totalDays === 0) return 'dia do nascimento';
   if (age.totalMonths === 0) return plural(age.totalDays, 'dia', 'dias');
   if (age.years === 0) {
-    return age.days && age.totalMonths < 3
-      ? `${plural(age.months, 'mês', 'meses')} e ${plural(age.days, 'dia', 'dias')}`
-      : plural(age.months, 'mês', 'meses');
+    return age.days && age.totalMonths < 3 ? `${plural(age.months, 'mês', 'meses')} e ${plural(age.days, 'dia', 'dias')}` : plural(age.months, 'mês', 'meses');
   }
   if (age.months === 0) return plural(age.years, 'ano', 'anos');
   return `${plural(age.years, 'ano', 'anos')} e ${plural(age.months, 'mês', 'meses')}`;

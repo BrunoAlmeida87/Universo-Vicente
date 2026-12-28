@@ -31,7 +31,31 @@ export interface QuickParseResult {
 }
 
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
-  'motricidade-ampla': ['andou', 'andar', 'passos', 'passo', 'engatinh', 'sentou', 'sentar', 'rolou', 'rolar', 'pulou', 'pular', 'correu', 'correr', 'subiu', 'subir', 'escada', 'degrau', 'escorreg', 'equilibr', 'chutou', 'chutar', 'ficou em pe', 'levantou'],
+  'motricidade-ampla': [
+    'andou',
+    'andar',
+    'passos',
+    'passo',
+    'engatinh',
+    'sentou',
+    'sentar',
+    'rolou',
+    'rolar',
+    'pulou',
+    'pular',
+    'correu',
+    'correr',
+    'subiu',
+    'subir',
+    'escada',
+    'degrau',
+    'escorreg',
+    'equilibr',
+    'chutou',
+    'chutar',
+    'ficou em pe',
+    'levantou',
+  ],
   'motricidade-fina': ['pinca', 'encaix', 'rabisc', 'desenh', 'empilh', 'segurou', 'giz', 'massinha', 'abriu a tampa', 'virou a pagina', 'botao'],
   'linguagem-expressiva': ['falou', 'disse', 'palavra', 'balbuci', 'frase', 'chamou de', 'pronunci', 'conversou', 'cantarol'],
   'linguagem-receptiva': ['entendeu', 'compreend', 'obedeceu', 'atendeu', 'quando pedi', 'quando pedimos', 'reconheceu o nome', 'mostrou o', 'mostrou a'],
@@ -44,14 +68,70 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
   alimentacao: ['comeu', 'provou', 'papinha', 'fruta', 'suco', 'leite', 'mamou', 'mamada', 'laranja', 'banana', 'almoco', 'jantar', 'comida', 'mamadeira', 'copo', 'colher'],
   saude: ['vacina', 'febre', 'medico', 'pediatra', 'consulta', 'dente', 'remedio', 'doente', 'gripe', 'tosse'],
   crescimento: ['pesou', 'mediu', 'cresceu', 'peso', 'altura', 'centimetro', 'quilo', 'roupa nova', 'ficou pequena'],
-  experiencias: ['viagem', 'viajou', 'praia', 'parque', 'zoologico', 'passeio', 'passear', 'visitou', 'conheceu', 'piscina', 'festa', 'aniversario', 'parquinho', 'shopping', 'sitio'],
+  experiencias: [
+    'viagem',
+    'viajou',
+    'praia',
+    'parque',
+    'zoologico',
+    'passeio',
+    'passear',
+    'visitou',
+    'conheceu',
+    'piscina',
+    'festa',
+    'aniversario',
+    'parquinho',
+    'shopping',
+    'sitio',
+  ],
   'memorias-afetivas': ['familia', 'emocion', 'especial', 'inesquec', 'lembranca'],
 };
 
 const TAG_WORDS = [
-  'suco', 'laranja', 'banana', 'maçã', 'água', 'leite', 'parque', 'parquinho', 'praia', 'escada', 'escorregador', 'bola', 'cachorro', 'gato',
-  'livro', 'música', 'banho', 'piscina', 'aniversário', 'escola', 'tchau', 'beijo', 'não', 'dente', 'carro', 'avião', 'chuva', 'lua', 'estrela',
-  'balanço', 'areia', 'mar', 'festa', 'bolo', 'sapato', 'chapéu', 'urso', 'boneca', 'tambor', 'palmas', 'dedo', 'colher', 'copo',
+  'suco',
+  'laranja',
+  'banana',
+  'maçã',
+  'água',
+  'leite',
+  'parque',
+  'parquinho',
+  'praia',
+  'escada',
+  'escorregador',
+  'bola',
+  'cachorro',
+  'gato',
+  'livro',
+  'música',
+  'banho',
+  'piscina',
+  'aniversário',
+  'escola',
+  'tchau',
+  'beijo',
+  'não',
+  'dente',
+  'carro',
+  'avião',
+  'chuva',
+  'lua',
+  'estrela',
+  'balanço',
+  'areia',
+  'mar',
+  'festa',
+  'bolo',
+  'sapato',
+  'chapéu',
+  'urso',
+  'boneca',
+  'tambor',
+  'palmas',
+  'dedo',
+  'colher',
+  'copo',
 ];
 
 const FIRST_TIME_PATTERNS = ['primeira vez', 'pela primeira', 'primeiro ', 'primeira ', 'aprendeu', 'comecou a', 'conseguiu', 'estreou', 'nunca tinha'];
@@ -138,10 +218,7 @@ function capitalizeFirst(s: string) {
   return s ? s.charAt(0).toLocaleUpperCase('pt-BR') + s.slice(1) : s;
 }
 
-export function parseQuickEntry(
-  input: string,
-  ctx: { today: string; childName: string; people: Person[]; categories: Category[] },
-): QuickParseResult {
+export function parseQuickEntry(input: string, ctx: { today: string; childName: string; people: Person[]; categories: Category[] }): QuickParseResult {
   const original = input.trim();
   const hints: string[] = [];
   const n = normalizeText(original);
@@ -158,7 +235,10 @@ export function parseQuickEntry(
     if (CATEGORY_KEYWORDS[c.id]) continue;
     if (n.includes(normalizeText(c.label))) scores.set(c.id, (scores.get(c.id) ?? 0) + 2);
   }
-  const categories = [...scores.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id);
+  const categories = [...scores.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([id]) => id);
   if (!categories.length) categories.push(ctx.categories.find((c) => c.id === 'memorias-afetivas')?.id ?? ctx.categories[0]?.id ?? 'memorias-afetivas');
   hints.push(`Categorias sugeridas por palavras-chave: ${categories.map((id) => ctx.categories.find((c) => c.id === id)?.label ?? id).join(', ')}`);
 
@@ -193,7 +273,10 @@ export function parseQuickEntry(
   core = core.replace(nameRe, '');
   if (childNorm && normalizeText(core).startsWith(childNorm)) core = core.slice(ctx.childName.length);
   const mainClause = core.split(/\s+(?:quando|enquanto|porque|depois que|logo depois|assim que|na hora em que)\s+|[.;!?]|,\s(?=e |mas )/i)[0]?.trim() ?? core.trim();
-  const phrase = mainClause.replace(/\s+/g, ' ').replace(/[,.;:!?]+$/, '').trim();
+  const phrase = mainClause
+    .replace(/\s+/g, ' ')
+    .replace(/[,.;:!?]+$/, '')
+    .trim();
   const title = capitalizeFirst(phrase.length > 80 ? `${phrase.slice(0, 77).trimEnd()}…` : phrase) || 'Nova memória';
   const shortDescription = original.split(/(?<=[.!?])\s/)[0]?.trim() ?? original;
 

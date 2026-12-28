@@ -92,7 +92,12 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
 /* Superfícies                                                         */
 /* ------------------------------------------------------------------ */
 
-export function Card({ className, children, as: As = 'div', ...rest }: { className?: string; children?: ReactNode; as?: 'div' | 'section' | 'article' | 'li' } & Record<string, unknown>) {
+export function Card({
+  className,
+  children,
+  as: As = 'div',
+  ...rest
+}: { className?: string; children?: ReactNode; as?: 'div' | 'section' | 'article' | 'li' } & Record<string, unknown>) {
   return (
     <As className={cn('rounded-card border border-line bg-surface shadow-soft', className)} {...rest}>
       {children}
@@ -100,7 +105,19 @@ export function Card({ className, children, as: As = 'div', ...rest }: { classNa
   );
 }
 
-export function SectionTitle({ eyebrow, title, action, description, className }: { eyebrow?: string; title: ReactNode; action?: ReactNode; description?: ReactNode; className?: string }) {
+export function SectionTitle({
+  eyebrow,
+  title,
+  action,
+  description,
+  className,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  action?: ReactNode;
+  description?: ReactNode;
+  className?: string;
+}) {
   return (
     <div className={cn('mb-4 flex items-end justify-between gap-3', className)}>
       <div className="min-w-0 flex-1">
@@ -136,7 +153,23 @@ export function Badge({ children, className, color, tone = 'soft' }: { children:
   );
 }
 
-export function Chip({ children, onRemove, active, onClick, color, count, className }: { children: ReactNode; onRemove?: () => void; active?: boolean; onClick?: () => void; color?: string; count?: number; className?: string }) {
+export function Chip({
+  children,
+  onRemove,
+  active,
+  onClick,
+  color,
+  count,
+  className,
+}: {
+  children: ReactNode;
+  onRemove?: () => void;
+  active?: boolean;
+  onClick?: () => void;
+  color?: string;
+  count?: number;
+  className?: string;
+}) {
   const Tag = onClick ? 'button' : 'span';
   return (
     <Tag
@@ -172,7 +205,23 @@ export function Chip({ children, onRemove, active, onClick, color, count, classN
 /* Formulários                                                         */
 /* ------------------------------------------------------------------ */
 
-export function Field({ label, hint, error, children, className, htmlFor, optional }: { label: ReactNode; hint?: ReactNode; error?: string | null; children: ReactNode; className?: string; htmlFor?: string; optional?: boolean }) {
+export function Field({
+  label,
+  hint,
+  error,
+  children,
+  className,
+  htmlFor,
+  optional,
+}: {
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: string | null;
+  children: ReactNode;
+  className?: string;
+  htmlFor?: string;
+  optional?: boolean;
+}) {
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       <label htmlFor={htmlFor} className="flex items-center gap-2 text-[13px] font-semibold text-ink">
@@ -198,13 +247,33 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...rest }, ref) {
   return (
-    <select ref={ref} className={cn(inputBase, 'h-11 appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-9', className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366768a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...rest}>
+    <select
+      ref={ref}
+      className={cn(inputBase, 'h-11 appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-9', className)}
+      style={{
+        backgroundImage:
+          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366768a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
+      }}
+      {...rest}
+    >
       {children}
     </select>
   );
 });
 
-export function Switch({ checked, onChange, label, description, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; description?: ReactNode; disabled?: boolean }) {
+export function Switch({
+  checked,
+  onChange,
+  label,
+  description,
+  disabled,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: ReactNode;
+  description?: ReactNode;
+  disabled?: boolean;
+}) {
   const id = useId();
   return (
     <div className="flex items-start justify-between gap-4">
@@ -227,9 +296,27 @@ export function Switch({ checked, onChange, label, description, disabled }: { ch
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange, size = 'md', className, ariaLabel }: { value: T; options: Array<{ value: T; label: ReactNode; icon?: ReactNode }>; onChange: (v: T) => void; size?: 'sm' | 'md'; className?: string; ariaLabel?: string }) {
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  size = 'md',
+  className,
+  ariaLabel,
+}: {
+  value: T;
+  options: Array<{ value: T; label: ReactNode; icon?: ReactNode }>;
+  onChange: (v: T) => void;
+  size?: 'sm' | 'md';
+  className?: string;
+  ariaLabel?: string;
+}) {
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className={cn('inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-line bg-surface-2 p-1 scrollbar-none', className)}>
+    <div
+      role="radiogroup"
+      aria-label={ariaLabel}
+      className={cn('inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-line bg-surface-2 p-1 scrollbar-none', className)}
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -256,7 +343,15 @@ export function StarRating({ value, onChange, size = 18, label = 'Importância' 
     <div className="inline-flex items-center gap-0.5" role={onChange ? 'radiogroup' : 'img'} aria-label={`${label}: ${value} de 5`}>
       {[1, 2, 3, 4, 5].map((n) =>
         onChange ? (
-          <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} estrela${n > 1 ? 's' : ''}`} onClick={() => onChange(n)} className="rounded p-0.5 transition-transform hover:scale-110">
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={value === n}
+            aria-label={`${n} estrela${n > 1 ? 's' : ''}`}
+            onClick={() => onChange(n)}
+            className="rounded p-0.5 transition-transform hover:scale-110"
+          >
             <Star style={{ width: size, height: size }} className={n <= value ? 'fill-honey text-gold' : 'text-line-strong'} />
           </button>
         ) : (
