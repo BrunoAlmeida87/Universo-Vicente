@@ -1,0 +1,311 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/manrope/index.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* Tokens estáticos da marca                                           */
+/* ------------------------------------------------------------------ */
+@theme {
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-cream: #faf8f3;
+  --color-paper: #fffdf9;
+  --color-navy: #243b53;
+  --color-navy-900: #17283a;
+  --color-night: #0e1726;
+  --color-sky: #a8c8e8;
+  --color-sky-deep: #2f5f8f;
+  --color-sage: #a8c5ad;
+  --color-sage-deep: #3f6b4a;
+  --color-terracotta: #df9678;
+  --color-terracotta-deep: #a4502f;
+  --color-honey: #f2ce78;
+  --color-honey-deep: #8a6410;
+  --color-lilac: #b8a6d9;
+  --color-lilac-deep: #5f4b96;
+  --color-rose: #e5b5b5;
+  --color-rose-deep: #9c4f55;
+
+  --radius-card: 1.5rem;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 1px 2px rgb(36 59 83 / 0.05), 0 10px 30px -18px rgb(36 59 83 / 0.28);
+  --shadow-lift: 0 2px 4px rgb(36 59 83 / 0.06), 0 22px 44px -22px rgb(36 59 83 / 0.38);
+  --shadow-glow: 0 0 0 1px rgb(242 206 120 / 0.55), 0 8px 30px -10px rgb(242 206 120 / 0.6);
+
+  --ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-orbit: orbit 60s linear infinite;
+  --animate-fade-up: fade-up 0.6s var(--ease-gentle) both;
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Tokens semânticos (claro / escuro)                                  */
+/* ------------------------------------------------------------------ */
+@theme inline {
+  --color-bg: var(--uv-bg);
+  --color-surface: var(--uv-surface);
+  --color-surface-2: var(--uv-surface-2);
+  --color-surface-3: var(--uv-surface-3);
+  --color-line: var(--uv-line);
+  --color-line-strong: var(--uv-line-strong);
+  --color-ink: var(--uv-ink);
+  --color-ink-soft: var(--uv-ink-soft);
+  --color-ink-faint: var(--uv-ink-faint);
+  --color-accent: var(--uv-accent);
+  --color-accent-ink: var(--uv-accent-ink);
+  --color-gold: var(--uv-gold);
+  --color-focus: var(--uv-focus);
+}
+
+:root {
+  --uv-bg: #faf8f3;
+  --uv-surface: #fffdf9;
+  --uv-surface-2: #f4f0e7;
+  --uv-surface-3: #ebe5d8;
+  --uv-line: #e7e1d5;
+  --uv-line-strong: #d6cebe;
+  --uv-ink: #243b53;
+  --uv-ink-soft: #4a5d71;
+  --uv-ink-faint: #5f6f82;
+  --uv-accent: #243b53;
+  --uv-accent-ink: #faf8f3;
+  --uv-gold: #c8942a;
+  --uv-focus: #2f5f8f;
+  color-scheme: light;
+}
+
+.dark {
+  --uv-bg: #0d1625;
+  --uv-surface: #142135;
+  --uv-surface-2: #1a2a42;
+  --uv-surface-3: #22344f;
+  --uv-line: #24364f;
+  --uv-line-strong: #33496a;
+  --uv-ink: #f3efe6;
+  --uv-ink-soft: #c9d0db;
+  --uv-ink-faint: #9aa6b8;
+  --uv-accent: #f2ce78;
+  --uv-accent-ink: #17283a;
+  --uv-gold: #f2ce78;
+  --uv-focus: #a8c8e8;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-bg font-sans text-ink;
+    font-feature-settings: 'ss01', 'cv11';
+    overscroll-behavior-y: none;
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-variation-settings:
+      'SOFT' 60,
+      'WONK' 0;
+    letter-spacing: -0.012em;
+  }
+  ::selection {
+    background: rgb(242 206 120 / 0.55);
+    color: #17283a;
+  }
+  :focus-visible {
+    outline: 2px solid var(--uv-focus);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+  button,
+  [role='button'] {
+    -webkit-tap-highlight-color: transparent;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+  }
+  .dark input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilitários próprios                                                */
+/* ------------------------------------------------------------------ */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility scrollbar-soft {
+  scrollbar-width: thin;
+  scrollbar-color: var(--uv-line-strong) transparent;
+}
+
+@utility paper-grain {
+  background-image:
+    radial-gradient(circle at 20% 15%, rgb(242 206 120 / 0.08), transparent 40%),
+    radial-gradient(circle at 85% 0%, rgb(168 200 232 / 0.12), transparent 35%);
+}
+
+@utility night-sky {
+  background:
+    radial-gradient(ellipse at 20% 10%, rgb(184 166 217 / 0.22), transparent 50%),
+    radial-gradient(ellipse at 80% 90%, rgb(168 200 232 / 0.16), transparent 55%),
+    linear-gradient(180deg, #0b1322 0%, #132138 60%, #1a2a45 100%);
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+@utility discreet-blur {
+  filter: blur(18px) saturate(0.6);
+}
+
+/* Modo discreto: oculta fotos e dados sensíveis até interação. */
+.discreet [data-sensitive='media'] {
+  filter: blur(22px) saturate(0.4);
+  transition: filter 0.3s ease;
+}
+.discreet [data-sensitive='media']:hover,
+.discreet [data-sensitive='media']:focus-within {
+  filter: none;
+}
+.discreet [data-sensitive='text'] {
+  filter: blur(6px);
+  transition: filter 0.3s ease;
+}
+.discreet [data-sensitive='text']:hover {
+  filter: none;
+}
+
+/* Recharts: tipografia e eixos coerentes com a identidade */
+.recharts-cartesian-axis-tick-value {
+  font-size: 11px;
+  fill: var(--uv-ink-faint);
+}
+.recharts-cartesian-grid line {
+  stroke: var(--uv-line);
+}
+.recharts-legend-item-text {
+  color: var(--uv-ink-soft) !important;
+}
+.recharts-surface:focus,
+.recharts-wrapper:focus,
+.recharts-sector:focus {
+  outline: none;
+}
+
+/* Leaflet sem mapa-base: fundo coerente com o tema */
+.leaflet-container {
+  background: var(--uv-surface-2);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Impressão (livro de memórias, relatórios)                           */
+/* ------------------------------------------------------------------ */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #1d2b3a !important;
+  }
+  .no-print,
+  [data-no-print] {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-page {
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-avoid {
+    break-inside: avoid;
+  }
+}
+.print-only {
+  display: none;
+}

@@ -1,0 +1,39 @@
+# Dependências e builds
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Testes
+test-results/
+playwright-report/
+blob-report/
+tests/e2e/__screenshots__/
+
+# Ambiente e editores
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# ============================================================
+# DADOS PRIVADOS — nunca versionar
+# Guarde memórias reais, fotos, vídeos e backups fora do repositório
+# ou dentro destas pastas, que são ignoradas pelo Git.
+# ============================================================
+private/
+dados-privados/
+backups/
+*.uvbackup
+*.uvzip
+universo-vicente-backup-*.zip
+universo-vicente-*.json
+!docs/schema/*.json
+.private-patterns

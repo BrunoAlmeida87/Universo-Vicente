@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf8f3" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Universo Vicente — a história das minhas primeiras vezes. Álbum familiar privado, local e offline." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- A política de segurança de conteúdo (CSP) é inserida no build de produção pelo vite.config.ts -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Universo" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <title>Universo Vicente — a história das minhas primeiras vezes</title>
+    <style>
+      #boot-splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #faf8f3; z-index: 9999; }
+      @media (prefers-color-scheme: dark) { #boot-splash { background: #0d1625; } }
+      #boot-splash svg { width: 72px; height: 72px; animation: uvpulse 1.6s ease-in-out infinite; }
+      @keyframes uvpulse { 50% { transform: scale(0.92); opacity: 0.8; } }
+    </style>
+  </head>
+  <body>
+    <div id="boot-splash" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#243B53"/><circle cx="30" cy="34" r="13" fill="#A8C8E8"/><ellipse cx="30" cy="34" rx="22" ry="6.5" fill="none" stroke="#F2CE78" stroke-width="2.2" transform="rotate(-18 30 34)"/><path d="M47 13 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6z" fill="#F2CE78"/></svg>
+    </div>
+    <div id="root"></div>
+    <noscript>O Universo Vicente precisa de JavaScript para funcionar.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
