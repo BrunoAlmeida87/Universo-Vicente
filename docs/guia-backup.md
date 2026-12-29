@@ -1,10 +1,11 @@
 # Guia de backup e restauração
 
-As memórias ficam **somente no aparelho** onde foram registradas, dentro do cofre
-criptografado do navegador. O aplicativo não sincroniza nada automaticamente. O
-backup é a única forma de proteger os dados contra a perda do aparelho, a
-limpeza do navegador ou uma reinstalação, e também a forma de levá-los para
-outro aparelho.
+Os dados do Vicente vêm do arquivo publicado com o site (`public/dados/vicente.json`)
+e não se perdem com o aparelho. Mas o que é **criado ou editado no aplicativo**
+(memórias novas, correções, fotos, vídeos, áudios, cartas) fica **somente no
+navegador** onde foi feito, sem sincronização. O backup protege esse trabalho contra a
+perda do aparelho, a limpeza do navegador ou uma reinstalação, e é a forma de levá-lo
+para outro aparelho.
 
 Tudo fica em **Backup e dados** (menu lateral, ou `#/dados`).
 
@@ -22,11 +23,10 @@ O backup completo inclui memórias, pessoas, categorias, palavras, medidas,
 cartas, frases e histórias, ligações da árvore, filtros salvos, o perfil e todas
 as fotos, vídeos e áudios (com as miniaturas).
 
-## Fazer um backup criptografado
+## Fazer um backup com senha
 
-1. Abra **Backup e dados → Backup completo → Criar backup criptografado**.
-2. Escolha uma senha para o arquivo e confirme. Ela pode ser diferente da senha do
-   cofre.
+1. Abra **Backup e dados → Backup completo → Criar backup com senha**.
+2. Escolha uma senha para o arquivo e confirme.
 3. Marque "Entendo que sem esta senha o backup não pode ser recuperado".
 4. O navegador baixa um arquivo `universo-vicente-backup-AAAA-MM-DD.uvbackup`
    (no espaço de demonstração, `universo-vicente-demo-backup-…`).
@@ -76,9 +76,8 @@ arquivo não pode ser aberto.
 
 1. No aparelho antigo: crie um backup `.uvbackup`.
 2. Transfira o arquivo (nuvem, cabo, AirDrop, e-mail para você mesmo).
-3. No aparelho novo: abra o aplicativo, crie o cofre privado (pode ser com outra
-   senha) e restaure o backup com **Substituir tudo** (ou **Mesclar**, se o novo
-   aparelho já tiver memórias).
+3. No aparelho novo: abra o aplicativo (os dados do site já aparecem) e restaure o
+   backup em **Backup e dados → Escolher arquivo**, com **Mesclar**.
 
 Os dois aparelhos não ficam sincronizados: o que for registrado depois em um
 deles precisa de um novo backup para chegar ao outro. Se a família registra em
@@ -118,4 +117,4 @@ permite:
   `private/` e `dados-privados/` e os arquivos `*.uvbackup` são ignorados pelo Git,
   e o build falha se algum deles aparecer no site publicado.
 - Teste a restauração de vez em quando: abra o backup em outro navegador ou
-  aparelho, crie um cofre de teste e confira os dados.
+  aparelho e confira os dados.

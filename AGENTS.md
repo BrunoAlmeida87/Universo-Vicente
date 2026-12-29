@@ -6,18 +6,30 @@ português do Brasil**.
 
 ## Regras de privacidade (inegociáveis)
 
-Este projeto guarda informações pessoais de uma criança. O repositório e o GitHub
-Pages contêm **somente o aplicativo e dados fictícios de demonstração**.
+Este projeto guarda informações pessoais de uma criança. **Por decisão da família**,
+os dados do Vicente são publicados junto com o site, no arquivo
+`public/dados/vicente.json`, para que ele abra direto, sem senha. O repositório é
+público: o que entra nesse arquivo fica visível a qualquer pessoa e permanece no
+histórico do Git, mesmo se for apagado depois. Veja o
+[guia de privacidade](docs/guia-privacidade.md).
 
-- Nunca inclua no repositório ou no site: nome completo real da criança, data de
-  nascimento real, fotografias ou vídeos pessoais, informações médicas, endereços,
-  coordenadas privadas, relatos familiares reais, credenciais ou tokens.
-- Dados reais ficam no cofre local criptografado de cada aparelho. Não crie
-  mecanismos que enviem dados para fora do aparelho sem uma ação explícita e
-  informada do usuário.
+- Os dados reais ficam **somente** em `public/dados/vicente.json`. Não copie o
+  conteúdo dele para código, testes, documentação ou mensagens de commit. Os testes
+  usam a estrutura fictícia (`src/test/fixtures/*.exemplo.json`), e os testes de
+  ponta a ponta trocam a rota do arquivo de dados por ela.
+- Fotos, vídeos e áudios pessoais não entram no repositório nem no site: ficam no
+  navegador onde foram adicionados e nos backups. Pergunte à família antes de
+  publicar qualquer mídia real.
+- O site pede aos buscadores que não o indexem (`noindex` no `index.html`). Não
+  remova.
+- O que é criado ou editado no aplicativo fica no navegador. Não apresente isso como
+  sincronização entre aparelhos: para todos verem uma mudança, o arquivo de dados é
+  atualizado no repositório.
+- O cofre criptografado (`src/services/storage/spaces.ts`, `src/services/crypto/`)
+  está fora da interface por decisão da família, mas o código continua testado. Não
+  o remova sem pedido.
 - Não use uma tela de senha em JavaScript para "proteger" arquivos públicos. Não
   guarde tokens do GitHub (ou qualquer outro) no frontend.
-- Não apresente o armazenamento local como sincronização entre aparelhos.
 - Nenhum analytics, rastreador, CDN, fonte remota ou script de terceiros. A CSP do
   build (`vite.config.ts`) só permite a própria origem e, com consentimento, as
   imagens de `tile.openstreetmap.org` no mapa.
@@ -27,8 +39,10 @@ Pages contêm **somente o aplicativo e dados fictícios de demonstração**.
 - Não crie notas, rankings, metas, diagnósticos, avaliações clínicas automáticas
   nem comparações com outras crianças. Não invente habilidades adquiridas nem
   dependências clínicas entre conquistas.
-- Sugestões automáticas (registro rápido, importações) são sempre revisadas pelo
-  usuário antes de gravar.
+- Sugestões automáticas (registro rápido, importações manuais) são sempre revisadas
+  pelo usuário antes de gravar. A exceção é o arquivo de dados do site, publicado
+  pela própria família: ele entra de forma incremental (novos e atualizados), sem
+  apagar o que foi editado no navegador.
 - Dados de demonstração são fictícios, marcados com `isDemo: true`, e vivem num
   banco separado. Nunca os misture com dados reais.
 

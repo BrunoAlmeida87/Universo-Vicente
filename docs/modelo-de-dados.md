@@ -31,7 +31,7 @@ JSON Schema publicado em [`docs/schema/`](schema/) (`npm run schema`).
 5. **Nada é apagado de imediato.** Excluir preenche `deletedAt` (lixeira). Cada
    memória guarda um histórico de alterações.
 6. **Demonstração marcada.** Todo item fictício tem `isDemo: true` e vive num
-   banco separado do cofre.
+   banco separado dos dados do Vicente.
 
 ## Arquivo de dados (`Dataset`)
 
@@ -224,12 +224,18 @@ modo E/OU…), `createdAt`.
 
 ## Armazenamento local
 
-Cada espaço é um banco IndexedDB (`universo-vicente-demo` ou
-`universo-vicente-private`) com uma _store_ por coleção, mais `profile`, `meta`
-(configurações, rascunhos, histórico de backups), `blobs` (arquivos de mídia) e
-`vault` (dados de derivação da chave). No cofre, cada registro é gravado como
-`{ key, iv, ct }` (texto cifrado com AES-GCM). Só a chave do registro (o `id`) fica em
-claro.
+Cada espaço é um banco IndexedDB com uma _store_ por coleção, mais `profile`, `meta`
+(configurações, rascunhos, histórico de importações e backups), `blobs` (arquivos de
+mídia) e `vault`:
+
+- `universo-vicente-site`: os dados do Vicente, copiados de `dados/vicente.json` e
+  sincronizados a cada abertura (`src/services/siteData.ts`). Em `meta` ficam a soma de
+  verificação do último arquivo aplicado (`siteDataHash`) e o resumo da última leitura
+  (`siteDataSync`). Um registro com `updatedAt` foi criado ou editado no navegador e é
+  mantido quando o arquivo muda;
+- `universo-vicente-demo`: a demonstração fictícia;
+- `universo-vicente-private`: o cofre criptografado, fora da interface por enquanto.
+  Nele, cada registro é gravado como `{ key, iv, ct }` (AES-GCM).
 
 O acesso passa pela interface `StorageAdapter` (`src/services/storage/types.ts`).
 As páginas não conhecem o IndexedDB.

@@ -1,25 +1,53 @@
-# Guia de importação das memórias reais
+# Guia de importação e atualização dos dados
 
-Este guia explica como começar a usar o aplicativo com os dados reais da família,
-mantendo-os somente no seu aparelho.
+Este guia explica de onde vêm os dados do Vicente, como atualizá-los para todos e
+como importar outros arquivos no aplicativo.
 
-## 1. Antes de importar: crie o cofre privado
+## 1. Os dados do site
 
-1. Abra o aplicativo publicado (ou `npm run dev`, veja o README).
-2. Na tela inicial, escolha **Criar cofre privado** e defina uma senha longa.
-   Leia o aviso: **sem a senha, os dados não podem ser recuperados.**
-3. Em **Configurações → Perfil**, preencha:
-   - **Nome exibido** (ex.: "Vicente"), usado em todos os textos;
-   - **Data de nascimento**. Enquanto ela não for informada, o aplicativo não
-     calcula idades e mostra um aviso; nunca usa uma data inventada;
-   - opcionalmente: nome completo, hora e local do nascimento, sexo (usado apenas
-     para escolher a tabela da OMS no Crescimento) e a foto principal.
+O site abre direto com os dados de
+[`public/dados/vicente.json`](../public/dados/vicente.json), publicados junto com o
+aplicativo por decisão da família (qualquer pessoa com o link pode vê-los; veja o
+[guia de privacidade](guia-privacidade.md)). Na primeira visita, tudo é copiado
+para o navegador; a cada nova abertura, o aplicativo confere se o arquivo mudou.
 
-Esses dados ficam criptografados no cofre deste aparelho e nunca vão para o
-GitHub nem para o site publicado.
+### Atualizar os dados do site
+
+1. Prepare o novo arquivo: uma versão nova do arquivo de marcos (mesma estrutura,
+   com os mesmos `id` para os registros que já existiam), ou os dados exportados em
+   **Backup e dados → Dados do site → Baixar dados em JSON**.
+2. No GitHub, abra a pasta `public/dados/`, escolha **Add file → Upload files** e
+   envie o arquivo com o nome **`vicente.json`**, substituindo o atual.
+3. A CI roda os testes (inclusive o que confere que nenhum campo do arquivo se
+   perde) e publica o site em alguns minutos.
+4. Em cada aparelho, ao abrir o site, aparece o aviso "Dados do site atualizados"
+   com o resumo: registros novos, atualizados e editados ali que foram mantidos.
+
+Regras da atualização, pelo `id` de cada registro:
+
+- **novo** no arquivo → acrescentado;
+- **mudou** no arquivo e não foi editado naquele navegador → atualizado, com os
+  campos alterados no histórico da memória;
+- **editado naquele navegador** → mantido. Para voltar à versão do arquivo, use
+  **Descartar edições deste navegador**;
+- **removido** do arquivo → continua no navegador (nada é apagado sozinho).
+
+### Completar o perfil
+
+Em **Configurações → Perfil** dá para completar o que o arquivo não traz:
+
+- **Nome exibido** (ex.: "Vicente"), usado em todos os textos;
+- **Data de nascimento**. Enquanto ela não for informada, o aplicativo não
+  calcula idades e mostra um aviso; nunca usa uma data inventada;
+- opcionalmente: nome completo, hora e local do nascimento, sexo (usado apenas
+  para escolher a tabela da OMS no Crescimento) e a foto principal.
+
+O que é preenchido aqui fica neste navegador. Para que valha para todos, inclua no
+arquivo de dados (o perfil do arquivo de marcos aceita `name` e `birthDate`; o
+formato exportado pelo aplicativo traz o perfil completo).
 
 > A demonstração fica num espaço separado. Se você estiver nela, o aplicativo
-> avisa antes de importar dados reais ali (ela não é criptografada).
+> avisa antes de importar dados reais ali.
 
 ## 2. Formas de registrar
 
@@ -232,22 +260,11 @@ Para transformar relatos soltos (mensagens, anotações, um diário) em JSON:
 - Memórias sem data aparecem nas linhas do tempo num grupo "sem data", e a
   frequência de registro dos gráficos não representa o desenvolvimento da criança.
 
-## 8. Conferir um arquivo real sem publicá-lo (para quem desenvolve)
+## 8. Conferir que nada se perde (para quem desenvolve)
 
-O arquivo real nunca entra no repositório: o `.gitignore` recusa `marcos-*.json`,
-`*-real.json` e `*.real.json`, e os testes só usam dados fictícios
-(`*.exemplo.json`). Para conferir localmente que um arquivo real é importado sem
-perdas, aponte o teste para ele, **fora da pasta do projeto**:
-
-```bash
-UV_PRIVATE_FIXTURE=/caminho/fora/do/projeto/marcos.json npx vitest run src/test/privateFile.test.ts
-```
-
-O teste compara cada campo de cada memória lida e gravada no cofre, as pessoas,
-as medidas, o vocabulário, as relações e o cálculo das idades, e reimporta o
-arquivo para garantir que nada é duplicado. Ele imprime apenas contagens. Sem a
-variável, o teste é pulado.
-
-Para impedir que trechos do arquivo vazem para o site, liste-os num
-`.private-patterns` (também ignorado pelo Git), um padrão por linha: o
-`npm run build` recusa o build se algum aparecer em `dist/`.
+O teste `src/test/siteDataFile.test.ts` lê o `public/dados/vicente.json` atual,
+grava no navegador e compara cada campo de cada memória, o perfil, as pessoas, as
+medidas, o vocabulário e as relações, além de conferir que todas as idades são
+calculadas e que reler o arquivo não muda nada. Ele roda no `npm test` e na CI, e
+imprime só contagens. Os demais testes usam a estrutura fictícia
+[`src/test/fixtures/estrutura-marcos.exemplo.json`](../src/test/fixtures/estrutura-marcos.exemplo.json).

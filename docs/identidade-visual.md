@@ -11,7 +11,7 @@ sem estética infantil.
 | `cream`      | `#FAF8F3` | Fundo do tema claro                           |
 | `paper`      | `#FFFDF9` | Superfícies (cartões) no tema claro           |
 | `navy`       | `#243B53` | Texto principal, ações primárias, céu noturno |
-| `night`      | `#0E1726` | Fundo do tema escuro e das telas de cofre     |
+| `night`      | `#0E1726` | Fundo do tema escuro e da constelação         |
 | `sky`        | `#A8C8E8` | Linguagem, céu, informação                    |
 | `sage`       | `#A8C5AD` | Crescimento, sucesso, natureza                |
 | `terracotta` | `#DF9678` | Calor, ênfase, alertas suaves                 |

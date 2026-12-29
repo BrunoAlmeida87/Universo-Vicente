@@ -4,13 +4,14 @@
 de uma criança: marcos, memórias, fotos, vídeos, palavras, crescimento, pessoas e
 lugares, organizados em linhas do tempo, constelações, livro de memórias e painéis.
 
-É um aplicativo web estático, instalável e que funciona offline. **O código é
-público, e as memórias reais ficam apenas no aparelho da família**, num cofre
-criptografado. O site publicado contém somente o aplicativo e uma demonstração
-fictícia.
+É um aplicativo web estático, instalável e que funciona offline. **O site abre
+direto com os dados do Vicente**, sem senha: eles vêm do arquivo
+[`public/dados/vicente.json`](public/dados/vicente.json), publicado junto com o
+aplicativo por decisão da família. Qualquer pessoa com o link pode vê-los; o site
+pede aos buscadores que não o indexem. O que é criado ou editado no aplicativo fica
+no navegador de cada aparelho.
 
-> Privacidade primeiro: leia o [guia de privacidade](docs/guia-privacidade.md)
-> antes de registrar dados reais.
+> Leia o [guia de privacidade](docs/guia-privacidade.md) para saber quem vê o quê.
 
 ## O que tem
 
@@ -60,8 +61,8 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Na primeira tela, escolha **Abrir demonstração** para explorar com dados
-fictícios, ou **Criar cofre privado** para começar com os dados reais.
+O aplicativo abre com os dados de `public/dados/vicente.json`. Para explorar com
+dados fictícios, use **Configurações → Demonstração → Abrir demonstração**.
 
 | Comando                 | O que faz                                                            |
 | ----------------------- | -------------------------------------------------------------------- |
@@ -114,24 +115,23 @@ O caminho base (`/<repositorio>/`) é calculado automaticamente a partir de
 `GITHUB_REPOSITORY`. Para um domínio próprio, defina `VITE_BASE=/` no build. As
 rotas usam `#/…`, então funcionam no Pages sem configuração de servidor.
 
-## Dados reais
+## Dados do Vicente
 
-1. Abra o site publicado (ou `npm run dev`) e crie o **cofre privado**.
-2. Em **Configurações → Perfil**, informe o nome e a data de nascimento reais.
-   Eles ficam criptografados neste aparelho.
-3. Registre memórias uma a uma, use o **Registro rápido**, ou importe uma planilha
-   CSV, um JSON ou o arquivo de marcos (com pessoas, medições e vocabulário) em
-   **Backup e dados → Escolher arquivo**. A prévia mostra o que é novo, o que mudou
-   e o que você editou aqui; reimportar o mesmo arquivo não duplica nada. Veja o
-   [guia de importação](docs/guia-importacao.md).
-4. Faça **backups criptografados** regularmente. Veja o
-   [guia de backup](docs/guia-backup.md).
-
-**Nunca coloque dados reais no repositório**: nem fotos, nem backups, nem o nome
-completo ou a data de nascimento no código. As pastas `private/`,
-`dados-privados/` e `backups/` são ignoradas pelo Git. Para uma proteção extra,
-liste nomes e datas reais em `.private-patterns` (também ignorado): o build falha
-se algum deles aparecer no site.
+- **Onde ficam:** em [`public/dados/vicente.json`](public/dados/vicente.json), no
+  formato do arquivo de marcos (perfil, pessoas, memórias, medidas e vocabulário)
+  ou no formato exportado pelo próprio aplicativo.
+- **Como entram:** na primeira visita, tudo é copiado para o navegador. A cada nova
+  abertura, o aplicativo confere se o arquivo mudou e acrescenta o que é novo ou foi
+  corrigido, sem apagar o que foi editado naquele navegador.
+- **Para atualizar para todos:** troque o arquivo no GitHub (_Add file → Upload
+  files_ na pasta `public/dados/`, com o mesmo nome `vicente.json`). A publicação
+  roda sozinha. Veja o
+  [guia de importação](docs/guia-importacao.md#atualizar-os-dados-do-site).
+- **Edições no aplicativo** ficam só no navegador onde foram feitas. Para levá-las
+  ao arquivo, baixe os dados em JSON (**Backup e dados → Dados do site**) e use esse
+  arquivo como o novo `vicente.json`.
+- **Fotos e vídeos** não são publicados: ficam no navegador e nos backups. Veja o
+  [guia de backup](docs/guia-backup.md).
 
 Os dados **não são sincronizados** entre aparelhos. Para levá-los a outro
 aparelho, restaure um backup nele.
@@ -146,7 +146,7 @@ src/
   components/   UI compartilhada (ui/, layout/, events/, filters/, media/, charts/)
   domain/       Esquemas Zod (fonte de verdade), categorias, rótulos, migrações
   lib/          Regras puras e testáveis: datas, idade, filtros, estatísticas…
-  services/     Persistência (StorageAdapter, IndexedDB, cofre), criptografia,
+  services/     Persistência (StorageAdapter, IndexedDB), dados do site, criptografia,
                 backup, CSV, PDF, processamento de mídia
   stores/       Estado global (Zustand): sessão, dados, filtros, configurações, UI
   data/         Demonstração fictícia e tabelas oficiais da OMS

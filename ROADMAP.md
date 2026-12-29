@@ -6,10 +6,9 @@ explícita e informada, e nada de avaliações, rankings ou diagnósticos.
 
 ## Agora (para começar a usar)
 
-1. **Importar o arquivo de marcos** no cofre de um aparelho principal (**Backup e
-   dados → Escolher arquivo**, veja o [guia de importação](docs/guia-importacao.md)),
-   completar o que ficou "não informado" (importância, "primeira vez", tipo de
-   origem, sexo para as curvas da OMS) e fazer o primeiro backup `.uvbackup`.
+1. **Completar o arquivo de dados** com o que ficou "não informado" (importância,
+   "primeira vez", tipo de origem, sexo para as curvas da OMS) e publicá-lo de novo
+   (veja o [guia de importação](docs/guia-importacao.md#atualizar-os-dados-do-site)).
 2. **Instalar no celular** (Adicionar à Tela de Início) e pedir armazenamento
    persistente em _Backup e dados_.
 
@@ -29,7 +28,7 @@ explícita e informada, e nada de avaliações, rankings ou diagnósticos.
   criptografia de ponta a ponta (o servidor guarda só dados cifrados), login da
   família e resolução de conflitos pelo `updatedAt`. Nunca no GitHub Pages e nunca
   com tokens no código do aplicativo.
-- **Vários perfis** (irmãos) no mesmo cofre, com filtros e linhas do tempo por
+- **Vários perfis** (irmãos) no mesmo espaço, com filtros e linhas do tempo por
   criança.
 - **Compartilhar com familiares** memórias escolhidas (o campo
   `visibility: 'family'` já existe no modelo), para que comentem dos próprios
