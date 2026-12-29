@@ -1,24 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import {
-  ArrowDown,
-  ArrowUp,
-  Camera,
-  Eye,
-  EyeOff,
-  FlaskConical,
-  KeyRound,
-  Lock,
-  MonitorSmartphone,
-  Moon,
-  Plus,
-  RefreshCw,
-  ShieldAlert,
-  ShieldCheck,
-  Sun,
-  Trash2,
-  User,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Camera, Eye, EyeOff, FlaskConical, Globe, MonitorSmartphone, Moon, Plus, RefreshCw, Sun, Trash2, User } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button, Card, Field, Input, SectionTitle, Segmented, Select, Switch } from '@/components/ui/primitives';
 import { CategoryIcon, CATEGORY_ICONS } from '@/components/ui/icons';
@@ -28,8 +10,6 @@ import { useData } from '@/stores/data';
 import { useSession } from '@/stores/session';
 import { useSettings } from '@/stores/settings';
 import { confirmDialog, toast, useUI } from '@/stores/ui';
-import { changeVaultPassword } from '@/services/storage/spaces';
-import { passwordStrength, WrongPasswordError } from '@/services/crypto/crypto';
 import { CATEGORY_PALETTE } from '@/domain/categories';
 import { categorySchema, type Category, type Profile } from '@/domain/schema';
 import { isValidISODate, todayISO } from '@/lib/dates';
@@ -41,8 +21,8 @@ const SECTIONS = [
   { id: 'categorias', label: 'Categorias' },
   { id: 'aparencia', label: 'Aparência' },
   { id: 'midia', label: 'Fotos e vídeos' },
-  { id: 'privacidade', label: 'Privacidade e segurança' },
-  { id: 'espacos', label: 'Demonstração e cofre' },
+  { id: 'privacidade', label: 'Privacidade' },
+  { id: 'demonstracao', label: 'Demonstração' },
   { id: 'sobre', label: 'Sobre' },
 ] as const;
 
@@ -91,9 +71,7 @@ function ProfileSection() {
 
   return (
     <Card className="p-5 sm:p-6">
-      {isDemo && (
-        <p className="mb-5 rounded-2xl bg-honey/20 px-4 py-3 text-sm text-ink">Este é o perfil fictício da demonstração. Os dados reais devem ser cadastrados no cofre privado.</p>
-      )}
+      {isDemo && <p className="mb-5 rounded-2xl bg-honey/20 px-4 py-3 text-sm text-ink">Este é o perfil fictício da demonstração. O perfil do Vicente fica nos dados do site.</p>}
       <div className="grid gap-6 lg:grid-cols-[180px_1fr]">
         <div className="flex flex-col items-center gap-3">
           <div className="relative size-36 overflow-hidden rounded-full border border-line bg-surface-2" data-sensitive="media">
@@ -441,83 +419,23 @@ function MediaSection() {
 /* Privacidade                                                         */
 /* ------------------------------------------------------------------ */
 
-function ChangePassword() {
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [hint, setHint] = useState('');
-  const [busy, setBusy] = useState(false);
-  const strength = passwordStrength(next);
-  const ok = current && next.length >= 8 && next === confirm && next !== current;
-  return (
-    <form
-      className="grid gap-3 sm:grid-cols-2"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (!ok) return;
-        setBusy(true);
-        try {
-          await changeVaultPassword(current, next, hint || null);
-          useSession.setState({ deviceRemembered: false });
-          setCurrent('');
-          setNext('');
-          setConfirm('');
-          setHint('');
-          toast({ kind: 'success', title: 'Senha alterada', description: 'Use a nova senha no próximo desbloqueio. Backups criptografados antigos continuam com a senha antiga.' });
-        } catch (err) {
-          toast({
-            kind: 'error',
-            title: err instanceof WrongPasswordError ? 'Senha atual incorreta' : 'Não foi possível alterar a senha',
-            description: err instanceof WrongPasswordError ? undefined : err instanceof Error ? err.message : String(err),
-          });
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      <Field label="Senha atual" className="sm:col-span-2">
-        <Input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-      </Field>
-      <Field label="Nova senha" hint={next ? strength.label : 'Mínimo de 8 caracteres. Prefira uma frase longa.'}>
-        <Input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
-      </Field>
-      <Field label="Confirme a nova senha" error={confirm && next !== confirm ? 'As senhas não coincidem.' : null}>
-        <Input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-      </Field>
-      <Field label="Dica da senha" optional hint="Visível na tela de desbloqueio. Nunca escreva a própria senha." className="sm:col-span-2">
-        <Input value={hint} onChange={(e) => setHint(e.target.value)} />
-      </Field>
-      <div className="flex justify-end sm:col-span-2">
-        <Button type="submit" variant="primary" icon={<KeyRound className="size-4" />} disabled={!ok || busy}>
-          {busy ? 'Alterando…' : 'Alterar senha'}
-        </Button>
-      </div>
-    </form>
-  );
-}
-
 function PrivacySection() {
   const space = useSession((s) => s.space);
-  const encrypted = useSession((s) => s.encrypted);
-  const remembered = useSession((s) => s.deviceRemembered);
-  const lock = useSession((s) => s.lock);
-  const forgetDevice = useSession((s) => s.forgetDevice);
-  const autoLock = useSettings((s) => s.autoLockMinutes);
   const mapConsent = useSettings((s) => s.mapTilesConsent);
   const update = useSettings((s) => s.update);
   const discreet = useUI((s) => s.discreet);
   const setDiscreet = useUI((s) => s.setDiscreet);
-  const isPrivate = space === 'private';
+  const isDemo = space === 'demo';
   return (
     <div className="space-y-4">
-      <Card className={cn('flex gap-3 p-5', isPrivate ? 'border-sage/70 bg-sage/10' : 'border-honey/70 bg-honey/10')}>
-        {isPrivate ? <ShieldCheck className="mt-0.5 size-5 shrink-0 text-sage-deep" /> : <FlaskConical className="mt-0.5 size-5 shrink-0 text-honey-deep" />}
+      <Card className={cn('flex gap-3 p-5', isDemo ? 'border-honey/70 bg-honey/10' : 'border-sky/70 bg-sky/10')}>
+        {isDemo ? <FlaskConical className="mt-0.5 size-5 shrink-0 text-honey-deep" /> : <Globe className="mt-0.5 size-5 shrink-0 text-sky-deep" />}
         <div className="text-sm text-ink">
-          <p className="font-semibold">{isPrivate ? 'Você está no cofre privado' : 'Você está na demonstração'}</p>
+          <p className="font-semibold">{isDemo ? 'Você está na demonstração' : 'Os dados do Vicente estão abertos no site'}</p>
           <p className="mt-1 text-ink-soft">
-            {isPrivate
-              ? `Os registros, as preferências e as mídias deste espaço são guardados ${encrypted ? 'criptografados (AES-256-GCM) com uma chave derivada da sua senha' : 'neste aparelho'}. Sem a senha, não há como recuperar os dados — mantenha backups.`
-              : 'A demonstração usa apenas dados fictícios e não é criptografada. Não guarde memórias reais aqui.'}
+            {isDemo
+              ? 'A demonstração usa apenas dados fictícios, guardados só neste navegador.'
+              : 'O arquivo de dados é publicado junto com o site, por decisão da família: qualquer pessoa com o link pode ver as memórias, as pessoas e as medidas. O site pede aos buscadores que não o indexem. O que você cria ou edita aqui fica só neste navegador, sem senha.'}
           </p>
         </div>
       </Card>
@@ -535,57 +453,14 @@ function PrivacySection() {
           label="Mapa com ruas (OpenStreetMap)"
           description="Desligado: o mapa usa apenas um contorno offline, sem nenhuma conexão. Ligado: o navegador baixa imagens de mapa de tile.openstreetmap.org, que recebe as regiões visualizadas (nunca os seus dados)."
         />
-        {isPrivate && (
-          <Field
-            label="Bloqueio automático"
-            hint={
-              remembered ? 'Desativado enquanto “lembrar este aparelho” estiver ativo.' : 'Bloqueia o cofre após um período sem uso. O aplicativo também bloqueia ao ser fechado.'
-            }
-          >
-            <Select value={String(autoLock)} onChange={(e) => void update({ autoLockMinutes: Number(e.target.value) })} disabled={remembered}>
-              {[1, 5, 10, 15, 30, 60].map((m) => (
-                <option key={m} value={m}>
-                  Após {m} {m === 1 ? 'minuto' : 'minutos'} sem uso
-                </option>
-              ))}
-              <option value={0}>Somente ao fechar o aplicativo</option>
-            </Select>
-          </Field>
-        )}
-        {isPrivate && (
-          <div className="flex flex-wrap gap-2">
-            <Button icon={<Lock className="size-4" />} onClick={lock}>
-              Bloquear agora
-            </Button>
-            {remembered && (
-              <Button
-                variant="ghost"
-                onClick={async () => {
-                  await forgetDevice();
-                  toast({ kind: 'success', title: 'Este aparelho foi esquecido', description: 'A senha será pedida no próximo acesso.' });
-                }}
-              >
-                Esquecer este aparelho
-              </Button>
-            )}
-          </div>
-        )}
       </Card>
-
-      {isPrivate && encrypted && (
-        <Card className="p-5 sm:p-6">
-          <h3 className="mb-1 font-display text-lg text-ink">Trocar a senha do cofre</h3>
-          <p className="mb-4 text-sm text-ink-soft">Os dados não são recriptografados: a chave de dados é apenas protegida pela nova senha.</p>
-          <ChangePassword />
-        </Card>
-      )}
 
       <Card className="p-5 text-sm text-ink-soft sm:p-6">
         <h3 className="mb-2 font-display text-lg text-ink">O que este aplicativo não faz</h3>
         <ul className="list-disc space-y-1 pl-5">
-          <li>Não envia memórias, fotos ou dados a nenhum servidor.</li>
+          <li>Não envia o que você cria ou edita a nenhum servidor: fica neste navegador.</li>
           <li>Não usa rastreadores, analytics nem cookies de terceiros.</li>
-          <li>Não sincroniza entre aparelhos: cada aparelho tem seus próprios dados. Use backups para transferir.</li>
+          <li>Não sincroniza edições entre aparelhos. Para todos verem uma correção, atualize o arquivo de dados do site (veja Backup e dados).</li>
           <li>Não faz avaliações, notas ou diagnósticos sobre o desenvolvimento.</li>
         </ul>
       </Card>
@@ -594,26 +469,29 @@ function PrivacySection() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Espaços                                                             */
+/* Demonstração                                                        */
 /* ------------------------------------------------------------------ */
 
-function SpacesSection() {
+function DemoSection() {
   const space = useSession((s) => s.space);
-  const vaultExists = useSession((s) => s.vaultExists);
   const enterDemo = useSession((s) => s.enterDemo);
-  const goToPrivate = useSession((s) => s.goToPrivate);
+  const enterSite = useSession((s) => s.enterSite);
   const deleteDemo = useSession((s) => s.deleteDemo);
-  const deletePrivate = useSession((s) => s.deletePrivate);
   const isDemo = space === 'demo';
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card className="flex flex-col p-5 sm:p-6">
-        <h3 className="flex items-center gap-2 font-display text-lg text-ink">
-          <FlaskConical className="size-5 text-honey-deep" /> Demonstração
-        </h3>
-        <p className="mt-1 flex-1 text-sm text-ink-soft">Mais de 80 memórias fictícias para conhecer o aplicativo. Ficam num banco separado e nunca se misturam com o cofre.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {isDemo ? (
+    <Card className="flex flex-col p-5 sm:p-6">
+      <h3 className="flex items-center gap-2 font-display text-lg text-ink">
+        <FlaskConical className="size-5 text-honey-deep" /> Demonstração
+      </h3>
+      <p className="mt-1 flex-1 text-sm text-ink-soft">
+        Mais de 80 memórias fictícias para experimentar o aplicativo sem mexer nos dados do Vicente. Ficam num banco separado e nunca se misturam com eles.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {isDemo ? (
+          <>
+            <Button variant="primary" onClick={() => void enterSite()}>
+              Voltar para os dados do Vicente
+            </Button>
             <Button
               icon={<RefreshCw className="size-4" />}
               onClick={async () => {
@@ -629,65 +507,31 @@ function SpacesSection() {
             >
               Recarregar dados fictícios
             </Button>
-          ) : (
-            <Button onClick={() => void enterDemo(false)}>Abrir demonstração</Button>
-          )}
-          <Button
-            variant="ghost"
-            icon={<Trash2 className="size-4" />}
-            onClick={async () => {
-              if (
-                await confirmDialog({
-                  title: 'Remover a demonstração?',
-                  description: 'Todos os dados fictícios serão apagados deste aparelho. O cofre privado não é afetado.',
-                  confirmLabel: 'Remover',
-                  tone: 'danger',
-                })
-              ) {
-                await deleteDemo();
-                toast({ kind: 'success', title: 'Demonstração removida' });
-              }
-            }}
-          >
-            Remover demonstração
-          </Button>
-        </div>
-      </Card>
-      <Card className="flex flex-col p-5 sm:p-6">
-        <h3 className="flex items-center gap-2 font-display text-lg text-ink">
-          <ShieldCheck className="size-5 text-sage-deep" /> Cofre privado
-        </h3>
-        <p className="mt-1 flex-1 text-sm text-ink-soft">
-          {vaultExists ? 'Seu espaço criptografado com as memórias reais.' : 'Ainda não existe um cofre neste aparelho. Crie um para começar a guardar memórias reais.'}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {isDemo && (
-            <Button variant="primary" onClick={() => void goToPrivate()}>
-              {vaultExists ? 'Ir para o cofre' : 'Criar meu cofre'}
-            </Button>
-          )}
-          {vaultExists && (
-            <Button
-              variant="danger"
-              icon={<ShieldAlert className="size-4" />}
-              onClick={async () => {
-                const ok = await confirmDialog({
-                  title: 'Apagar o cofre privado?',
-                  description:
-                    'Todas as memórias reais, fotos, vídeos e configurações do cofre serão apagadas deste aparelho de forma irreversível. Só será possível recuperá-las com um backup.',
-                  confirmLabel: 'Apagar para sempre',
-                  tone: 'danger',
-                  requireText: 'APAGAR',
-                });
-                if (ok) await deletePrivate();
-              }}
-            >
-              Apagar cofre
-            </Button>
-          )}
-        </div>
-      </Card>
-    </div>
+          </>
+        ) : (
+          <Button onClick={() => void enterDemo(false)}>Abrir demonstração</Button>
+        )}
+        <Button
+          variant="ghost"
+          icon={<Trash2 className="size-4" />}
+          onClick={async () => {
+            if (
+              await confirmDialog({
+                title: 'Remover a demonstração?',
+                description: 'Todos os dados fictícios serão apagados deste navegador. Os dados do Vicente não são afetados.',
+                confirmLabel: 'Remover',
+                tone: 'danger',
+              })
+            ) {
+              await deleteDemo();
+              toast({ kind: 'success', title: 'Demonstração removida' });
+            }
+          }}
+        >
+          Remover demonstração
+        </Button>
+      </div>
+    </Card>
   );
 }
 
@@ -697,7 +541,10 @@ function AboutSection() {
       <p>
         <strong className="text-ink">Universo Vicente</strong> · versão {__APP_VERSION__}
       </p>
-      <p>Aplicativo estático, instalável e que funciona offline. O código é público; as memórias reais ficam apenas nos aparelhos da família.</p>
+      <p>
+        Aplicativo estático, instalável e que funciona offline. O código e o arquivo de dados do Vicente são publicados juntos; o que é criado ou editado no aplicativo fica no
+        navegador de cada aparelho.
+      </p>
       <p>
         Curvas de crescimento: padrões de crescimento infantil da Organização Mundial da Saúde (WHO Child Growth Standards, 2006), a partir das tabelas oficiais publicadas pela
         OMS. Mapa offline: Natural Earth via world-atlas. Ruas (opcional): © colaboradores do OpenStreetMap.
@@ -753,11 +600,11 @@ export default function SettingsPage() {
           <Section id="midia" eyebrow="Arquivos" title="Fotos e vídeos">
             <MediaSection />
           </Section>
-          <Section id="privacidade" eyebrow="Proteção" title="Privacidade e segurança">
+          <Section id="privacidade" eyebrow="Quem vê" title="Privacidade">
             <PrivacySection />
           </Section>
-          <Section id="espacos" eyebrow="Dados" title="Demonstração e cofre">
-            <SpacesSection />
+          <Section id="demonstracao" eyebrow="Experimentar" title="Demonstração">
+            <DemoSection />
           </Section>
           <Section id="sobre" eyebrow="Informações" title="Sobre">
             <AboutSection />

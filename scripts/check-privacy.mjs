@@ -1,8 +1,9 @@
 /**
  * Verificação de privacidade do build público (dist/).
  *
- * Garante que o site publicado no GitHub Pages contém apenas o aplicativo e
- * dados fictícios de demonstração. Falha o build se encontrar:
+ * Garante que o site publicado no GitHub Pages contém apenas o aplicativo, os
+ * dados fictícios de demonstração e o arquivo de dados do Vicente (`dados/vicente.json`),
+ * publicado por decisão da família. Falha o build se encontrar:
  *  - arquivos de mídia fora da lista permitida (ícones e vídeos abstratos de demonstração);
  *  - pastas de dados privados (private/, dados-privados/, backups/);
  *  - backups exportados (.uvbackup, universo-vicente-backup-*.zip);

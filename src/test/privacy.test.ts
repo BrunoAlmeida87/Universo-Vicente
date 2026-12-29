@@ -43,10 +43,16 @@ describe('privacidade', () => {
     }
   });
 
-  it('a pasta pública contém apenas ícones e vídeos abstratos da demonstração', () => {
+  it('a pasta pública contém só ícones, vídeos abstratos da demonstração e o arquivo de dados do site', () => {
     const files = walk(join(root, 'public')).map((f) => relative(join(root, 'public'), f).replaceAll('\\', '/'));
-    const allowed = /^(favicon\.svg|robots\.txt|icons\/[a-z0-9-]+\.png|demo\/demo-[a-z]+\.mp4)$/;
+    // dados/vicente.json é publicado por decisão da família (veja AGENTS.md). Nenhuma outra mídia ou dado entra no site.
+    const allowed = /^(favicon\.svg|robots\.txt|icons\/[a-z0-9-]+\.png|demo\/demo-[a-z]+\.mp4|dados\/vicente\.json)$/;
     for (const f of files) expect(allowed.test(f), f).toBe(true);
+  });
+
+  it('o site pede aos buscadores que não o indexem', () => {
+    const html = readFileSync(join(root, 'index.html'), 'utf-8');
+    expect(html).toMatch(/<meta name="robots" content="noindex, nofollow, noarchive"/);
   });
 
   it('fixtures de teste são fictícios e não ficam na pasta pública', () => {

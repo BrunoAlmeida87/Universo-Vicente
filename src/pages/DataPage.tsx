@@ -23,6 +23,7 @@ import { Button, Card, Field, Input, SectionTitle, Switch } from '@/components/u
 import { Modal } from '@/components/ui/overlay';
 import { EmptyState } from '@/components/ui/feedback';
 import { ImportReview } from '@/features/data/ImportReview';
+import { SiteDataCard } from '@/features/data/SiteDataCard';
 import { useData, currentDataset } from '@/stores/data';
 import { useSession } from '@/stores/session';
 import { useFilters } from '@/stores/filters';
@@ -93,7 +94,7 @@ function PasswordModal({ open, mode, onClose, onSubmit }: { open: boolean; mode:
       size="sm"
       title={mode === 'create' ? 'Senha do backup criptografado' : 'Backup criptografado'}
       description={
-        mode === 'create' ? 'O arquivo só poderá ser aberto com esta senha. Ela pode ser igual ou diferente da senha do cofre.' : 'Informe a senha usada ao criar este backup.'
+        mode === 'create' ? 'O arquivo só poderá ser aberto com esta senha. Guarde-a: sem ela, não há como recuperar o backup.' : 'Informe a senha usada ao criar este backup.'
       }
       footer={
         <>
@@ -169,7 +170,6 @@ Minhas lembranças:
 
 export default function DataPage() {
   const space = useSession((s) => s.space);
-  const encrypted = useSession((s) => s.encrypted);
   const isDemo = space === 'demo';
   const allEvents = useData((s) => s.events);
   const activeEvents = useActiveEvents();
@@ -226,6 +226,9 @@ export default function DataPage() {
   };
   const trashCount = Object.values(trash).reduce((a, l) => a + l.length, 0);
   const lastBackup = history.find((h) => h.direction !== 'import' && (h.kind === 'zip' || h.kind === 'encrypted'));
+  // No site, sem edições nem fotos neste navegador, tudo já está no arquivo publicado: não há o que perder.
+  const hasLocalWork = allEvents.some((e) => e.updatedAt) || (blobBytes ?? 0) > 0;
+  const backupWarning = !lastBackup && !isDemo && hasLocalWork;
 
   const run = async (label: string, fn: () => Promise<void>) => {
     setBusy(label);
@@ -352,9 +355,15 @@ export default function DataPage() {
       <PageHeader
         eyebrow="Cuidar"
         title="Backup e dados"
-        description="Seus dados ficam somente neste aparelho. Faça backups regulares — eles são a única forma de recuperar as memórias se o aparelho for perdido ou o navegador for limpo."
+        description={
+          isDemo
+            ? 'A demonstração usa dados fictícios, guardados só neste navegador.'
+            : 'Os dados do Vicente vêm do arquivo publicado com o site. O que você cria ou edita aqui fica guardado neste navegador: faça backups das fotos e edições que ainda não estão no arquivo.'
+        }
       />
       <div className="space-y-10 px-4 sm:px-6 lg:px-10">
+        {space === 'site' && <SiteDataCard onExportJSON={exportJSON} />}
+
         {/* Resumo */}
         <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
@@ -364,7 +373,7 @@ export default function DataPage() {
             { label: 'último backup', value: lastBackup ? new Date(lastBackup.at).toLocaleDateString('pt-BR') : 'nunca' },
           ].map((k) => (
             <Card key={k.label} className="p-4">
-              <p className={cn('font-display text-2xl text-ink', k.value === 'nunca' && 'text-terracotta-deep dark:text-terracotta')}>{k.value}</p>
+              <p className={cn('font-display text-2xl text-ink', k.value === 'nunca' && backupWarning && 'text-terracotta-deep dark:text-terracotta')}>{k.value}</p>
               <p className="text-xs font-semibold text-ink-faint">{k.label}</p>
             </Card>
           ))}
@@ -380,31 +389,27 @@ export default function DataPage() {
             <ActionCard
               icon={Lock}
               tone="#B8A6D9"
-              title="Backup criptografado (.uvbackup)"
-              description="Recomendado. Um único arquivo protegido por senha (AES-256-GCM). Pode ser guardado em nuvem, pendrive ou HD externo."
+              title="Backup com senha (.uvbackup)"
+              description="Opcional. Um único arquivo protegido por uma senha que você escolhe (AES-256-GCM). Sem a senha, ninguém o abre."
             >
-              <Button variant="primary" icon={<ShieldCheck className="size-4" />} onClick={() => setPwMode('create')} disabled={!!busy}>
-                {busy === 'enc' ? 'Criando…' : 'Criar backup criptografado'}
+              <Button icon={<ShieldCheck className="size-4" />} onClick={() => setPwMode('create')} disabled={!!busy}>
+                {busy === 'enc' ? 'Criando…' : 'Criar backup com senha'}
               </Button>
             </ActionCard>
             <ActionCard
               icon={Archive}
               tone="#A8C8E8"
               title="Backup aberto (.zip)"
-              description={
-                encrypted
-                  ? 'Atenção: o ZIP NÃO é criptografado — qualquer pessoa com o arquivo verá as memórias e fotos.'
-                  : 'Arquivo ZIP com os dados em JSON e as mídias em uma pasta.'
-              }
+              description="Arquivo ZIP com os dados em JSON e as fotos, vídeos e áudios em uma pasta. Sem senha: quem tiver o arquivo vê tudo."
             >
-              <Button icon={<Download className="size-4" />} onClick={() => void doZip()} disabled={!!busy}>
+              <Button variant="primary" icon={<Download className="size-4" />} onClick={() => void doZip()} disabled={!!busy}>
                 {busy === 'zip' ? 'Criando…' : 'Baixar ZIP'}
               </Button>
             </ActionCard>
           </div>
           <p className="mt-3 text-xs text-ink-faint">
-            Os backups ficam no aparelho onde foram baixados. Este aplicativo não sincroniza dados entre aparelhos: para levar as memórias a outro aparelho, restaure um backup
-            nele.
+            Os backups ficam no aparelho onde foram baixados. Este aplicativo não sincroniza edições entre aparelhos: o que é editado num navegador fica nele. Para levar edições e
+            fotos a outro aparelho, restaure um backup nele.
           </p>
         </section>
 

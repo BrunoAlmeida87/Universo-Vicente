@@ -88,7 +88,8 @@ export function ImportReview({ parsed, fileName, onClose }: { parsed: ParsedImpo
     if (realIntoDemo) {
       const ok = await confirmDialog({
         title: 'Importar no espaço de demonstração?',
-        description: 'O espaço de demonstração NÃO é criptografado e serve apenas para testes. Para guardar memórias reais, vá ao seu cofre privado e importe lá.',
+        description:
+          'A demonstração serve apenas para testes e pode ser recarregada a qualquer momento. Para guardar memórias reais, saia da demonstração e importe nos dados do Vicente.',
         confirmLabel: 'Importar mesmo assim (dados de teste)',
         tone: 'danger',
       });
@@ -155,7 +156,7 @@ export function ImportReview({ parsed, fileName, onClose }: { parsed: ParsedImpo
         {realIntoDemo && (
           <p className="flex gap-2 rounded-2xl border border-terracotta/60 bg-terracotta/10 p-3 text-sm text-ink">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-terracotta-deep" />
-            Você está no modo demonstração (sem criptografia). Memórias reais devem ser importadas no cofre privado.
+            Você está no modo demonstração. Memórias reais devem ser importadas nos dados do Vicente (Configurações → Demonstração → Voltar).
           </p>
         )}
         {demoIntoPrivate && (

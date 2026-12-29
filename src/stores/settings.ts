@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { DEFAULT_MEDIA_SETTINGS, type MediaSettings } from '@/services/media/processing';
 import { getActiveAdapter, hasActiveAdapter } from '@/services/repository';
 
-/** Preferências do espaço (guardadas dentro do espaço — criptografadas no cofre). */
+/** Preferências do espaço (guardadas dentro do próprio espaço). */
 export interface SpaceSettings {
   autoLockMinutes: number; // 0 = somente ao fechar o aplicativo
   media: MediaSettings;

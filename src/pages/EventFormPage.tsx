@@ -277,7 +277,7 @@ export default function EventFormPage() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         patch({ location: { name: form.location?.name ?? null, latitude: Number(pos.coords.latitude.toFixed(5)), longitude: Number(pos.coords.longitude.toFixed(5)) } });
-        toast({ kind: 'success', title: 'Coordenadas preenchidas', description: 'Elas ficam somente neste aparelho.' });
+        toast({ kind: 'success', title: 'Coordenadas preenchidas', description: 'Elas ficam neste navegador.' });
       },
       () => toast({ kind: 'error', title: 'Não foi possível obter a localização' }),
       { enableHighAccuracy: false, timeout: 10000 },
@@ -502,7 +502,9 @@ export default function EventFormPage() {
                   Usar minha localização
                 </Button>
               </div>
-              <p className="-mt-2 text-xs text-ink-faint">Coordenadas são opcionais, ficam somente neste aparelho e nunca são enviadas a terceiros sem sua autorização.</p>
+              <p className="-mt-2 text-xs text-ink-faint">
+                Coordenadas são opcionais. As digitadas aqui ficam neste navegador e nunca são enviadas a terceiros; as que estão no arquivo de dados do site são públicas.
+              </p>
             </Section>
 
             <Section title="Organização">

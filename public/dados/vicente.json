@@ -1,0 +1,1437 @@
+{
+  "schemaVersion": "1.0",
+  "asOf": "2026-12-27",
+  "locale": "pt-BR",
+  "timeZone": "America/Sao_Paulo",
+  "profile": {
+    "name": "Vicente",
+    "birthDate": "2025-08-28"
+  },
+  "people": {
+    "pai": "Papai",
+    "mae": "Mamãe",
+    "rosele": "Vovó Rosele",
+    "avo-paterna": "Avó paterna"
+  },
+  "notes": [
+    "Relatos familiares resumidos. Categorias e relações temáticas sugeridas. Campos nulos indicam informação pendente.",
+    "A data aproximada é uma referência para ordenação. As datas de 27/12 seguem a cronologia da conversa anterior.",
+    "Os primeiros passos seguem a mensagem original de 07/11. O resumo anterior que indicava 30/10 foi corrigido.",
+    "As mídias não estão anexadas. Medidas e vocabulário referenciam eventos existentes."
+  ],
+  "events": [
+    {
+      "id": "vic-001",
+      "date": "2026-03-15",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "O próprio nome",
+      "shortDescription": "Começou a demonstrar que reconhecia o próprio nome.",
+      "description": "Começou a demonstrar que reconhecia o próprio nome.",
+      "categories": [
+        "cognicao"
+      ],
+      "primaryCategory": "cognicao",
+      "tags": [
+        "o próprio nome"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-002",
+      "date": "2026-03-26",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Ensaios para engatinhar",
+      "shortDescription": "Começou a se sentar e a ensaiar os movimentos de engatinhar.",
+      "description": "Começou a se sentar e a ensaiar os movimentos de engatinhar.",
+      "categories": [
+        "motricidade-ampla"
+      ],
+      "primaryCategory": "motricidade-ampla",
+      "tags": [
+        "ensaios para engatinhar"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-003",
+      "date": "2026-04-03",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Um impulso para a frente",
+      "shortDescription": "Aprendeu a jogar o corpo para a frente para tentar engatinhar.",
+      "description": "Aprendeu a jogar o corpo para a frente para tentar engatinhar.",
+      "categories": [
+        "motricidade-ampla"
+      ],
+      "primaryCategory": "motricidade-ampla",
+      "tags": [
+        "um impulso para a frente"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-002"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-004",
+      "date": "2026-04-14",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Começou a engatinhar",
+      "shortDescription": "Passou a se deslocar engatinhando.",
+      "description": "Passou a se deslocar engatinhando.",
+      "categories": [
+        "motricidade-ampla"
+      ],
+      "primaryCategory": "motricidade-ampla",
+      "tags": [
+        "começou a engatinhar"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": true,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-003"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-005",
+      "date": "2026-05-22",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Sentou sozinho",
+      "shortDescription": "Conseguiu se sentar sozinho.",
+      "description": "Conseguiu se sentar sozinho.",
+      "categories": [
+        "motricidade-ampla",
+        "autonomia"
+      ],
+      "primaryCategory": "motricidade-ampla",
+      "tags": [
+        "sentou sozinho"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": true,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-002"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-006",
+      "date": "2026-06-21",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "As bolinhas da piscina",
+      "shortDescription": "A família observou que Vicente diferenciava as cores das bolinhas da piscina.",
+      "description": "A família observou que Vicente diferenciava as cores das bolinhas da piscina.",
+      "categories": [
+        "cognicao"
+      ],
+      "primaryCategory": "cognicao",
+      "tags": [
+        "as bolinhas da piscina"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-007",
+      "date": "2026-07-13",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Aprendeu a dançar",
+      "shortDescription": "A família registrou que Vicente aprendeu a dançar.",
+      "description": "A família registrou que Vicente aprendeu a dançar.",
+      "categories": [
+        "musicalidade",
+        "motricidade-ampla"
+      ],
+      "primaryCategory": "musicalidade",
+      "tags": [
+        "aprendeu a dançar"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-008",
+      "date": "2026-08-14",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Apontou para o papai",
+      "shortDescription": "Apontou para o pai e vocalizou “papapapapa”.",
+      "description": "Apontou para o pai e vocalizou “papapapapa”.",
+      "categories": [
+        "comunicacao-gestual",
+        "linguagem-expressiva"
+      ],
+      "primaryCategory": "comunicacao-gestual",
+      "tags": [
+        "apontou para o papai"
+      ],
+      "people": [
+        "pai"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-009",
+      "date": "2026-08-24",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Água pelo canudo",
+      "shortDescription": "Aprendeu a beber água pelo canudo.",
+      "description": "Aprendeu a beber água pelo canudo.",
+      "categories": [
+        "alimentacao",
+        "autonomia"
+      ],
+      "primaryCategory": "alimentacao",
+      "tags": [
+        "água pelo canudo"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-010",
+      "date": "2026-08-24",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "A tampa do frasco",
+      "shortDescription": "Desenroscou a tampa e abriu o frasco de DHA.",
+      "description": "Desenroscou a tampa e abriu o frasco de DHA.",
+      "categories": [
+        "motricidade-fina"
+      ],
+      "primaryCategory": "motricidade-fina",
+      "tags": [
+        "a tampa do frasco"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-011",
+      "date": "2026-08-25",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Aprendeu a apitar",
+      "shortDescription": "A família registrou que Vicente aprendeu a apitar.",
+      "description": "A família registrou que Vicente aprendeu a apitar.",
+      "categories": [
+        "experiencias"
+      ],
+      "primaryCategory": "experiencias",
+      "tags": [
+        "aprendeu a apitar"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-012",
+      "date": "2026-09-02",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Papai e o aspirador robô",
+      "shortDescription": "Apontou para o papai e para o aspirador robô, como se pedisse ao pai que fizesse algo.",
+      "description": "Apontou para o papai e para o aspirador robô, como se pedisse ao pai que fizesse algo.",
+      "categories": [
+        "comunicacao-gestual",
+        "cognicao"
+      ],
+      "primaryCategory": "comunicacao-gestual",
+      "tags": [
+        "papai e o aspirador robô"
+      ],
+      "people": [
+        "pai"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-013",
+      "date": "2026-09-04",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Primeiro queijo Minas",
+      "shortDescription": "Experimentou queijo Minas pela primeira vez.",
+      "description": "Experimentou queijo Minas pela primeira vez.",
+      "categories": [
+        "alimentacao"
+      ],
+      "primaryCategory": "alimentacao",
+      "tags": [
+        "primeiro queijo minas"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": true,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-014",
+      "date": "2026-09-08",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Recusou comida com o corpo",
+      "shortDescription": "Passou a inclinar o corpo para o lado na cadeira para indicar que não queria comer.",
+      "description": "Passou a inclinar o corpo para o lado na cadeira para indicar que não queria comer.",
+      "categories": [
+        "comunicacao-gestual",
+        "alimentacao"
+      ],
+      "primaryCategory": "comunicacao-gestual",
+      "tags": [
+        "recusou comida com o corpo"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-015",
+      "date": "2026-09-09",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Spinners no vidro",
+      "shortDescription": "Foi sozinho até o vidro, colocou os spinners e ficou em pé brincando.",
+      "description": "Foi sozinho até o vidro, colocou os spinners e ficou em pé brincando.",
+      "categories": [
+        "autonomia",
+        "motricidade-fina",
+        "motricidade-ampla"
+      ],
+      "primaryCategory": "autonomia",
+      "tags": [
+        "spinners no vidro"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-016",
+      "date": "2026-09-12",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Bolhas na piscina",
+      "shortDescription": "Fez bolhas com a boca na água da piscina.",
+      "description": "Fez bolhas com a boca na água da piscina.",
+      "categories": [
+        "experiencias"
+      ],
+      "primaryCategory": "experiencias",
+      "tags": [
+        "bolhas na piscina"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-017",
+      "date": "2026-09-12",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Arroz de pato",
+      "shortDescription": "Pela primeira vez, comeu a mesma comida da família num restaurante. O prato foi arroz de pato.",
+      "description": "Pela primeira vez, comeu a mesma comida da família num restaurante. O prato foi arroz de pato.",
+      "categories": [
+        "alimentacao",
+        "experiencias"
+      ],
+      "primaryCategory": "alimentacao",
+      "tags": [
+        "arroz de pato"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": true,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-018",
+      "date": "2026-09-24",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Como se mata um mosquito?",
+      "shortDescription": "A vovó Rosele ensinou a bater uma palma bem forte. Vicente passou a repetir o gesto quando ouvia a pergunta.",
+      "description": "A vovó Rosele ensinou a bater uma palma bem forte. Vicente passou a repetir o gesto quando ouvia a pergunta.",
+      "categories": [
+        "imitacao",
+        "linguagem-receptiva",
+        "cognicao"
+      ],
+      "primaryCategory": "imitacao",
+      "tags": [
+        "como se mata um mosquito?"
+      ],
+      "people": [
+        "rosele"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-019",
+      "date": "2026-09-26",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "“Mamãe!” ao acordar",
+      "shortDescription": "Ao acordar no berço, sentou e chamou “Mamãe!”. Já vinha vocalizando sílabas repetidas.",
+      "description": "Ao acordar no berço, sentou e chamou “Mamãe!”. Já vinha vocalizando sílabas repetidas.",
+      "categories": [
+        "linguagem-expressiva",
+        "socioemocional"
+      ],
+      "primaryCategory": "linguagem-expressiva",
+      "tags": [
+        "“mamãe!” ao acordar"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-020",
+      "date": "2026-09-28",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Procurou a mamãe no corredor",
+      "shortDescription": "Antes do banho, enquanto o pai tirava sua roupa no trocador, esticou-se para olhar o corredor e chamou “mãe, mamãe”.",
+      "description": "Antes do banho, enquanto o pai tirava sua roupa no trocador, esticou-se para olhar o corredor e chamou “mãe, mamãe”.",
+      "categories": [
+        "linguagem-expressiva",
+        "socioemocional"
+      ],
+      "primaryCategory": "linguagem-expressiva",
+      "tags": [
+        "procurou a mamãe no corredor"
+      ],
+      "people": [
+        "pai"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-019"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-021",
+      "date": "2026-09-28",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Em pé no box",
+      "shortDescription": "Ficou em pé escorado na parede do box.",
+      "description": "Ficou em pé escorado na parede do box.",
+      "categories": [
+        "motricidade-ampla"
+      ],
+      "primaryCategory": "motricidade-ampla",
+      "tags": [
+        "em pé no box"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-022",
+      "date": "2026-09-28",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Livrinhos no lugar",
+      "shortDescription": "Pela primeira vez, guardou os livros de banho no lugar deles na parede do box.",
+      "description": "Pela primeira vez, guardou os livros de banho no lugar deles na parede do box.",
+      "categories": [
+        "autonomia",
+        "cognicao"
+      ],
+      "primaryCategory": "autonomia",
+      "tags": [
+        "livrinhos no lugar"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": true,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Linha do tempo familiar e relatos anteriores",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-023",
+      "date": "2026-10-08",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Não com a cabeça",
+      "shortDescription": "Deitado no trocador, fez o movimento de “não” com a cabeça.",
+      "description": "Deitado no trocador, fez o movimento de “não” com a cabeça.",
+      "categories": [
+        "comunicacao-gestual"
+      ],
+      "primaryCategory": "comunicacao-gestual",
+      "tags": [
+        "não com a cabeça"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-024",
+      "date": "2026-10-22",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Para a frente com a totokinha",
+      "shortDescription": "Andou para a frente com o apoio da totokinha pela primeira vez. O pai filmou o momento.",
+      "description": "Andou para a frente com o apoio da totokinha pela primeira vez. O pai filmou o momento.",
+      "categories": [
+        "motricidade-ampla"
+      ],
+      "primaryCategory": "motricidade-ampla",
+      "tags": [
+        "para a frente com a totokinha"
+      ],
+      "people": [
+        "pai"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": true,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-021"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-025",
+      "date": "2026-10-23",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Queria ficar no banho",
+      "shortDescription": "Pela primeira vez observada, demonstrou que queria continuar na água quando chegou a hora de sair.",
+      "description": "Pela primeira vez observada, demonstrou que queria continuar na água quando chegou a hora de sair.",
+      "categories": [
+        "socioemocional"
+      ],
+      "primaryCategory": "socioemocional",
+      "tags": [
+        "queria ficar no banho"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": true,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-026",
+      "date": "2026-10-24",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Mais um pouquinho de banho",
+      "shortDescription": "No dia seguinte, voltou a demonstrar que queria ficar na água.",
+      "description": "No dia seguinte, voltou a demonstrar que queria ficar na água.",
+      "categories": [
+        "socioemocional"
+      ],
+      "primaryCategory": "socioemocional",
+      "tags": [
+        "mais um pouquinho de banho"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": false,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-025"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-027",
+      "date": "2026-10-27",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Cadê as mãozinhas?",
+      "shortDescription": "Mostrou as mãos quando perguntaram por elas.",
+      "description": "Mostrou as mãos quando perguntaram por elas.",
+      "categories": [
+        "linguagem-receptiva",
+        "comunicacao-gestual"
+      ],
+      "primaryCategory": "linguagem-receptiva",
+      "tags": [
+        "cadê as mãozinhas?"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-028",
+      "date": "2026-10-30",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "“Papapapa”",
+      "shortDescription": "O pai registrou a vocalização “papapapa”.",
+      "description": "O pai registrou a vocalização “papapapa”.",
+      "categories": [
+        "linguagem-expressiva"
+      ],
+      "primaryCategory": "linguagem-expressiva",
+      "tags": [
+        "“papapapa”"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-008"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-029",
+      "date": "2026-11-07",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Primeiros passos sem apoio",
+      "shortDescription": "Vicente andou sozinho pela primeira vez.",
+      "description": "Vicente andou sozinho pela primeira vez.",
+      "categories": [
+        "motricidade-ampla",
+        "autonomia"
+      ],
+      "primaryCategory": "motricidade-ampla",
+      "tags": [
+        "primeiros passos sem apoio"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": true,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-024"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "Vicente andou hoje pela primeira vez sozinho !!",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-030",
+      "date": "2026-11-12",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Consulta com a pediatra",
+      "shortDescription": "Na consulta, pesou 10,190 kg e mediu 74,5 cm.",
+      "description": "Na consulta, pesou 10,190 kg e mediu 74,5 cm.",
+      "categories": [
+        "crescimento"
+      ],
+      "primaryCategory": "crescimento",
+      "tags": [
+        "consulta com a pediatra"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-031",
+      "date": "2026-11-19",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Cadê o céu?",
+      "shortDescription": "Quando o pai perguntou pela Lua e pelo céu, apontou para cima. O relato não confirma se viu a Lua.",
+      "description": "Quando o pai perguntou pela Lua e pelo céu, apontou para cima. O relato não confirma se viu a Lua.",
+      "categories": [
+        "linguagem-receptiva",
+        "comunicacao-gestual",
+        "cognicao"
+      ],
+      "primaryCategory": "linguagem-receptiva",
+      "tags": [
+        "cadê o céu?"
+      ],
+      "people": [
+        "pai"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-032",
+      "date": "2026-11-22",
+      "datePrecision": "approximate",
+      "dateEnd": null,
+      "title": "Mostrou a língua",
+      "shortDescription": "Passou a colocar a língua para fora quando pediam.",
+      "description": "Passou a colocar a língua para fora quando pediam.",
+      "categories": [
+        "linguagem-receptiva",
+        "comunicacao-gestual"
+      ],
+      "primaryCategory": "linguagem-receptiva",
+      "tags": [
+        "mostrou a língua"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-033",
+      "date": "2026-11-29",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "A aventura no escorrega",
+      "shortDescription": "No aniversário do Bruninho, filho da Priscila, subiu sozinho a escada de um brinquedo emborrachado e desceu o pequeno escorregador sem que ninguém o ensinasse.",
+      "description": "No aniversário do Bruninho, filho da Priscila, subiu sozinho a escada de um brinquedo emborrachado e desceu o pequeno escorregador sem que ninguém o ensinasse.",
+      "categories": [
+        "motricidade-ampla",
+        "autonomia"
+      ],
+      "primaryCategory": "motricidade-ampla",
+      "tags": [
+        "a aventura no escorrega"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-029"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-034",
+      "date": "2026-12-03",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "O poste do Papai Noel",
+      "shortDescription": "Quando o pai dizia “liga”, ligava o poste. Quando dizia “desliga”, desligava.",
+      "description": "Quando o pai dizia “liga”, ligava o poste. Quando dizia “desliga”, desligava.",
+      "categories": [
+        "linguagem-receptiva",
+        "cognicao",
+        "motricidade-fina"
+      ],
+      "primaryCategory": "linguagem-receptiva",
+      "tags": [
+        "o poste do papai noel"
+      ],
+      "people": [
+        "pai"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-018"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-035",
+      "date": "2026-12-04",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Uma tentativa de “vovó”",
+      "shortDescription": "Tentou dizer “vovó” dirigindo-se à avó paterna.",
+      "description": "Tentou dizer “vovó” dirigindo-se à avó paterna.",
+      "categories": [
+        "linguagem-expressiva",
+        "socioemocional"
+      ],
+      "primaryCategory": "linguagem-expressiva",
+      "tags": [
+        "uma tentativa de “vovó”"
+      ],
+      "people": [
+        "avo-paterna"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-036",
+      "date": "2026-12-04",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "A banda da família",
+      "shortDescription": "Vicente, o pai e a avó paterna tocaram instrumentos juntos. Ao ouvir “já”, começavam a tocar. Quando a avó mandava parar, Vicente parava.",
+      "description": "Vicente, o pai e a avó paterna tocaram instrumentos juntos. Ao ouvir “já”, começavam a tocar. Quando a avó mandava parar, Vicente parava.",
+      "categories": [
+        "musicalidade",
+        "linguagem-receptiva",
+        "socioemocional"
+      ],
+      "primaryCategory": "musicalidade",
+      "tags": [
+        "a banda da família"
+      ],
+      "people": [
+        "pai",
+        "avo-paterna"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-034"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-037",
+      "date": "2026-12-05",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Uma perna de cada vez",
+      "shortDescription": "O pai ainda precisava acionar a maçaneta. Depois disso, Vicente abriu a porta do carrinho elétrico e saiu colocando uma perna de cada vez.",
+      "description": "O pai ainda precisava acionar a maçaneta. Depois disso, Vicente abriu a porta do carrinho elétrico e saiu colocando uma perna de cada vez.",
+      "categories": [
+        "autonomia",
+        "motricidade-ampla"
+      ],
+      "primaryCategory": "autonomia",
+      "tags": [
+        "uma perna de cada vez"
+      ],
+      "people": [
+        "pai"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-038",
+      "date": "2026-12-13",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "A mesinha de Natal",
+      "shortDescription": "Comeu sentado à mesinha, na cadeira de plástico que a avó paterna comprou de presente de Natal.",
+      "description": "Comeu sentado à mesinha, na cadeira de plástico que a avó paterna comprou de presente de Natal.",
+      "categories": [
+        "autonomia",
+        "alimentacao"
+      ],
+      "primaryCategory": "autonomia",
+      "tags": [
+        "a mesinha de natal"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-039",
+      "date": "2026-12-13",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Sentou no parapeito",
+      "shortDescription": "No fim da tarde ou início da noite, o pai o viu sentar sozinho no parapeito da varanda pela primeira vez.",
+      "description": "No fim da tarde ou início da noite, o pai o viu sentar sozinho no parapeito da varanda pela primeira vez.",
+      "categories": [
+        "motricidade-ampla"
+      ],
+      "primaryCategory": "motricidade-ampla",
+      "tags": [
+        "sentou no parapeito"
+      ],
+      "people": [
+        "pai"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": true,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-040",
+      "date": "2026-12-13",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "O entregador da Amazon",
+      "shortDescription": "Chamou várias vezes a atenção do pai para o entregador da Amazon.",
+      "description": "Chamou várias vezes a atenção do pai para o entregador da Amazon.",
+      "categories": [
+        "comunicacao-gestual",
+        "socioemocional"
+      ],
+      "primaryCategory": "comunicacao-gestual",
+      "tags": [
+        "o entregador da amazon"
+      ],
+      "people": [
+        "pai"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-041",
+      "date": "2026-12-21",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "A limpeza da máquina de lavar",
+      "shortDescription": "Abriu o frasco de talco, virou um pouco sobre o papel e brincou de limpar a máquina de lavar.",
+      "description": "Abriu o frasco de talco, virou um pouco sobre o papel e brincou de limpar a máquina de lavar.",
+      "categories": [
+        "imitacao",
+        "motricidade-fina"
+      ],
+      "primaryCategory": "imitacao",
+      "tags": [
+        "a limpeza da máquina de lavar"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-010"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-042",
+      "date": "2026-12-27",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "Não com os dedos",
+      "shortDescription": "Quando lhe ofereceram suco de laranja, fez “não” com os dedos. No fim, quis o suco.",
+      "description": "Quando lhe ofereceram suco de laranja, fez “não” com os dedos. No fim, quis o suco.",
+      "categories": [
+        "comunicacao-gestual",
+        "alimentacao"
+      ],
+      "primaryCategory": "comunicacao-gestual",
+      "tags": [
+        "não com os dedos"
+      ],
+      "people": [],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [
+        "vic-023"
+      ],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "vic-043",
+      "date": "2026-12-27",
+      "datePrecision": "exact",
+      "dateEnd": null,
+      "title": "A escolha da cadeira do cochilo",
+      "shortDescription": "Pediu para sair do colo do pai, foi até a mamãe e pediu colo. Apontou para a cadeira de balanço onde o pai estava. A mãe se sentou com ele e pediu que desse tchau ao papai. Vicente deu tchau.",
+      "description": "Pediu para sair do colo do pai, foi até a mamãe e pediu colo. Apontou para a cadeira de balanço onde o pai estava. A mãe se sentou com ele e pediu que desse tchau ao papai. Vicente deu tchau.",
+      "categories": [
+        "comunicacao-gestual",
+        "socioemocional",
+        "linguagem-receptiva",
+        "autonomia"
+      ],
+      "primaryCategory": "comunicacao-gestual",
+      "tags": [
+        "a escolha da cadeira do cochilo"
+      ],
+      "people": [
+        "pai",
+        "mae"
+      ],
+      "location": null,
+      "importance": null,
+      "isFirstTime": null,
+      "isFavorite": false,
+      "media": [],
+      "relatedEvents": [],
+      "parentNotes": "",
+      "developmentNotes": "",
+      "originalReport": "",
+      "source": "Relato do pai",
+      "visibility": "private",
+      "createdAt": null,
+      "updatedAt": null
+    }
+  ],
+  "measurements": [
+    {
+      "eventId": "vic-030",
+      "date": "2026-11-12",
+      "weightKg": 10.19,
+      "heightCm": 74.5,
+      "headCircumferenceCm": null
+    }
+  ],
+  "vocabulary": [
+    {
+      "eventId": "vic-008",
+      "text": "papapapapa",
+      "type": "vocalização"
+    },
+    {
+      "eventId": "vic-019",
+      "text": "Mamãe",
+      "type": "chamado"
+    },
+    {
+      "eventId": "vic-020",
+      "text": "mãe, mamãe",
+      "type": "chamado"
+    },
+    {
+      "eventId": "vic-028",
+      "text": "papapapa",
+      "type": "vocalização"
+    },
+    {
+      "eventId": "vic-035",
+      "text": "vovó",
+      "type": "tentativa"
+    }
+  ]
+}

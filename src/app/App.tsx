@@ -5,8 +5,6 @@ import { useSession } from '@/stores/session';
 import { useUI } from '@/stores/ui';
 import { AppShell } from '@/components/layout/AppShell';
 import { ConfirmHost, ErrorBoundary, Toaster } from '@/components/ui/feedback';
-import { WelcomePage } from '@/pages/WelcomePage';
-import { LockScreen } from '@/pages/LockScreen';
 import { Splash } from './Splash';
 import { UpdatePrompt } from './UpdatePrompt';
 import { useMediaQuery, useReducedMotion } from '@/hooks/useAppData';
@@ -100,8 +98,6 @@ export function App() {
         <HashRouter>
           {status === 'booting' && <Splash />}
           {status === 'error' && <Splash error={error} />}
-          {status === 'welcome' && <WelcomePage />}
-          {status === 'locked' && <LockScreen />}
           {status === 'ready' && <AppRoutes />}
         </HashRouter>
       </ErrorBoundary>

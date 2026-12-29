@@ -164,7 +164,7 @@ function LetterForm({ open, onClose, letter }: { open: boolean; onClose: () => v
             checked={sealed}
             onChange={setSealed}
             label="Selar até a data"
-            description="O texto fica escondido até o dia da abertura. É um combinado da família: quem tem acesso ao cofre ainda pode abrir antes."
+            description="O texto fica escondido até o dia da abertura. É um combinado da família: quem tem acesso a este navegador ainda pode abrir antes."
           />
         </fieldset>
         {error && (

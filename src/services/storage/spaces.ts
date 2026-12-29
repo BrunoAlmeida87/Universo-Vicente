@@ -16,11 +16,14 @@ import type { StorageAdapter } from './types';
 
 /**
  * Espaços de dados:
+ * - "site": os dados do Vicente publicados com o site (`dados/vicente.json`), copiados
+ *   para o navegador sem senha. Edições feitas no aplicativo ficam neste navegador.
  * - "demo": dados fictícios de demonstração, sem criptografia, em banco separado.
- * - "private": cofre local criptografado com senha (AES-GCM + PBKDF2).
- * Os dois nunca se misturam.
+ * - "private": cofre local criptografado com senha (AES-GCM + PBKDF2). Fora da
+ *   interface por enquanto, por decisão da família; o código continua testado.
+ * Os espaços nunca se misturam.
  */
-export type SpaceId = 'demo' | 'private';
+export type SpaceId = 'site' | 'demo' | 'private';
 
 export interface VaultRecord {
   key: 'vault';
@@ -71,6 +74,11 @@ export async function vaultHint(): Promise<string | null> {
   } finally {
     db.close();
   }
+}
+
+export async function openSiteSpace(): Promise<StorageAdapter> {
+  const db = await openSpaceDatabase('site');
+  return new IndexedDBAdapter('site', db, plainCodec);
 }
 
 export async function openDemoSpace(): Promise<StorageAdapter> {

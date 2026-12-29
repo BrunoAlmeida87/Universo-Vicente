@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronsLeft, ChevronsRight, Dices, Filter, Lock, Menu, Moon, Plus, Search, Sun, SunMoon, Eye, EyeOff, Zap, PenLine, FlaskConical } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Dices, Filter, Menu, Moon, Plus, Search, Sun, SunMoon, Eye, EyeOff, Zap, PenLine, FlaskConical } from 'lucide-react';
 import { NAV_GROUPS, FILTERABLE_PREFIXES, type NavItem } from './nav';
 import { Logo, Wordmark } from '@/components/illustrations/Brand';
 import { Button, IconButton, Spinner } from '@/components/ui/primitives';
@@ -9,7 +9,6 @@ import { BottomSheet } from '@/components/ui/overlay';
 import { useUI } from '@/stores/ui';
 import { useSession } from '@/stores/session';
 import { useFilters } from '@/stores/filters';
-import { useSettings } from '@/stores/settings';
 import { useData } from '@/stores/data';
 import { countActiveFilters } from '@/lib/filters';
 import { cn } from '@/lib/cn';
@@ -19,33 +18,6 @@ import { EventDetailDrawer } from '@/components/events/EventDetail';
 import { QuickAddModal } from '@/components/events/QuickAdd';
 import { SurpriseModal } from '@/features/surprise/SurpriseModal';
 import { ErrorBoundary } from '@/components/ui/feedback';
-
-function useAutoLock() {
-  const space = useSession((s) => s.space);
-  const lock = useSession((s) => s.lock);
-  const minutes = useSettings((s) => s.autoLockMinutes);
-  const remembered = useSession((s) => s.deviceRemembered);
-  useEffect(() => {
-    if (space !== 'private' || !minutes || remembered) return;
-    let last = Date.now();
-    const bump = () => (last = Date.now());
-    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
-    events.forEach((e) => window.addEventListener(e, bump, { passive: true }));
-    const check = () => {
-      if (Date.now() - last > minutes * 60_000) lock();
-    };
-    const id = window.setInterval(check, 15_000);
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') check();
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      events.forEach((e) => window.removeEventListener(e, bump));
-      window.clearInterval(id);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, [space, minutes, lock, remembered]);
-}
 
 function isActivePath(pathname: string, to: string) {
   if (to === '/') return pathname === '/';
@@ -134,15 +106,10 @@ function Sidebar() {
         </button>
       </nav>
       <div className={cn('flex items-center gap-1 border-t border-line px-3 py-3', collapsed ? 'flex-col' : 'justify-between')}>
-        {!collapsed && (
-          <span
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold',
-              space === 'demo' ? 'bg-honey/40 text-honey-deep dark:text-honey' : 'bg-sage/35 text-sage-deep dark:text-sage',
-            )}
-          >
-            {space === 'demo' ? <FlaskConical className="size-3" /> : <Lock className="size-3" />}
-            {space === 'demo' ? 'Demonstração' : 'Cofre privado'}
+        {!collapsed && space === 'demo' && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-honey/40 px-2.5 py-1 text-[11px] font-bold text-honey-deep dark:text-honey">
+            <FlaskConical className="size-3" />
+            Demonstração
           </span>
         )}
         <IconButton label={collapsed ? 'Expandir menu' : 'Recolher menu'} onClick={toggle} size="sm">
@@ -252,8 +219,6 @@ function Topbar() {
   const setQuickAdd = useUI((s) => s.setQuickAddOpen);
   const discreet = useUI((s) => s.discreet);
   const setDiscreet = useUI((s) => s.setDiscreet);
-  const space = useSession((s) => s.space);
-  const lock = useSession((s) => s.lock);
   const active = countActiveFilters(filter);
   const filterable = FILTERABLE_PREFIXES.some((p) => pathname.startsWith(p));
   const [searchOpen, setSearchOpen] = useState(false);
@@ -321,11 +286,6 @@ function Topbar() {
             {discreet ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
           </IconButton>
           <ThemeToggle />
-          {space === 'private' && (
-            <IconButton label="Bloquear cofre agora" onClick={lock}>
-              <Lock className="size-[18px]" />
-            </IconButton>
-          )}
           <div className="ml-1 hidden items-center gap-1.5 lg:flex">
             <Button variant="secondary" size="md" icon={<Zap className="size-4" />} onClick={() => setQuickAdd(true)}>
               Registro rápido
@@ -343,7 +303,7 @@ function Topbar() {
 function DemoRibbon() {
   const space = useSession((s) => s.space);
   const isFictional = useData((s) => s.profile.isFictional);
-  const goToPrivate = useSession((s) => s.goToPrivate);
+  const enterSite = useSession((s) => s.enterSite);
   if (space !== 'demo') return null;
   return (
     <div
@@ -353,16 +313,15 @@ function DemoRibbon() {
       <FlaskConical className="size-3.5 shrink-0" aria-hidden />
       <span className="sm:hidden">Demonstração · dados fictícios</span>
       <span className="hidden sm:inline">Modo demonstração — {isFictional ? 'todos os dados, nomes e imagens são fictícios.' : 'espaço de testes.'}</span>
-      <button type="button" onClick={() => void goToPrivate()} className="shrink-0 font-bold underline underline-offset-2">
-        <span className="sm:hidden">Meu cofre</span>
-        <span className="hidden sm:inline">Ir para o meu cofre privado</span>
+      <button type="button" onClick={() => void enterSite()} className="shrink-0 font-bold underline underline-offset-2">
+        <span className="sm:hidden">Sair</span>
+        <span className="hidden sm:inline">Sair da demonstração</span>
       </button>
     </div>
   );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  useAutoLock();
   const isDesktop = useIsDesktop();
   const panelOpen = useUI((s) => s.filterPanelOpen);
   const setPanel = useUI((s) => s.setFilterPanelOpen);

@@ -76,7 +76,7 @@ export default defineConfig({
         id: './',
         name: 'Universo Vicente',
         short_name: 'Universo',
-        description: 'A história das minhas primeiras vezes — registro familiar privado e offline.',
+        description: 'A história das minhas primeiras vezes — álbum da família que funciona offline.',
         lang: 'pt-BR',
         dir: 'ltr',
         start_url: './',
@@ -100,13 +100,21 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,webmanifest,mp4}'],
-        globIgnores: ['**/*-vietnamese-*', '**/*-cyrillic*', '**/*-greek*'],
+        // O arquivo de dados do site fica fora do pré-cache: é buscado na rede a cada abertura
+        // (para que uma atualização chegue logo) e só vem do cache quando não há conexão.
+        globIgnores: ['**/*-vietnamese-*', '**/*-cyrillic*', '**/*-greek*', '**/dados/**'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // Nenhuma rota externa é cacheada: mapas-base de terceiros só são usados com consentimento
         // e não são armazenados pelo service worker.
-        runtimeCaching: [],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/dados/') && url.pathname.endsWith('.json'),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'dados-do-site', networkTimeoutSeconds: 5, expiration: { maxEntries: 4 } },
+          },
+        ],
       },
       devOptions: { enabled: false },
     }),

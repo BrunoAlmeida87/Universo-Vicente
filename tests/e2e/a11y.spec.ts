@@ -1,6 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openDemo } from './helpers';
+import { openDemo, useFictionalSiteData } from './helpers';
+
+test.beforeEach(async ({ context }) => {
+  await useFictionalSiteData(context);
+});
 
 const PAGES = [
   '#/',
@@ -29,7 +33,15 @@ for (const theme of ['light', 'dark'] as const) {
   test(`acessibilidade (axe) e contraste — tema ${theme === 'light' ? 'claro' : 'escuro'}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
     await openDemo(page);
-    for (const route of PAGES) {
+    // Todas as telas na demonstração; depois, de volta aos dados do site, as telas que mudam com eles.
+    const visits = [...PAGES, 'sair-da-demonstracao', '#/', '#/dados', '#/configuracoes'];
+    for (const route of visits) {
+      if (route === 'sair-da-demonstracao') {
+        await page.goto('./#/configuracoes');
+        await page.getByRole('button', { name: 'Voltar para os dados do Vicente' }).click();
+        await expect(page.getByText('Modo demonstração')).toHaveCount(0);
+        continue;
+      }
       await page.goto(`./${route}`);
       await expect(page.locator('main h1').first()).toBeVisible();
       // O contraste é medido no estado final: espera as animações de entrada (opacidade) terminarem.

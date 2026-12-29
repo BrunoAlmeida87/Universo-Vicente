@@ -1,39 +1,38 @@
 import { create } from 'zustand';
-import { createVault, destroySpace, forgetDeviceKey, hasDeviceKey, openDemoSpace, unlockVault, unlockWithDeviceKey, vaultExists, type SpaceId } from '@/services/storage/spaces';
-import { loadDataset, seedDemo, setActiveAdapter, defaultProfile } from '@/services/repository';
+import { destroySpace, openDemoSpace, openSiteSpace } from '@/services/storage/spaces';
+import { loadDataset, seedDemo, setActiveAdapter } from '@/services/repository';
+import { fetchSiteData, lastSiteSync, syncSiteData, type SiteSync } from '@/services/siteData';
 import type { StorageAdapter } from '@/services/storage/types';
-import type { Profile } from '@/domain/schema';
-import { DEFAULT_CATEGORIES } from '@/domain/categories';
 import { revokeAllBlobUrls } from '@/services/media/mediaCache';
 import { useData } from './data';
 import { useFilters } from './filters';
 import { useSettings } from './settings';
-import { useUI } from './ui';
+import { toast, useUI } from './ui';
 
-export type SessionStatus = 'booting' | 'welcome' | 'locked' | 'ready' | 'error';
+export type SessionStatus = 'booting' | 'ready' | 'error';
+export type ActiveSpace = 'site' | 'demo';
 
 const LAST_SPACE_KEY = 'uv:last-space';
 
 interface SessionState {
   status: SessionStatus;
-  space: SpaceId | null;
-  encrypted: boolean;
-  vaultExists: boolean;
-  deviceRemembered: boolean;
+  space: ActiveSpace | null;
   error: string | null;
+  /** Última vez que o arquivo de dados do site foi aplicado neste navegador. */
+  siteSync: SiteSync | null;
+  /** O arquivo de dados não pôde ser lido nesta abertura (sem conexão, por exemplo). */
+  siteOffline: boolean;
   boot: () => Promise<void>;
+  enterSite: () => Promise<void>;
   enterDemo: (reseed?: boolean) => Promise<void>;
-  createPrivate: (password: string, hint: string | null, profile: Partial<Profile>) => Promise<void>;
-  unlock: (password: string, remember: boolean) => Promise<void>;
-  lock: () => void;
-  leave: () => void;
-  goToPrivate: () => Promise<void>;
   deleteDemo: () => Promise<void>;
-  forgetDevice: () => Promise<void>;
-  deletePrivate: () => Promise<void>;
+  /** Lê o arquivo de dados de novo e aplica o que mudou. */
+  refreshSiteData: () => Promise<void>;
+  /** Descarta tudo o que foi editado neste navegador e volta à versão do arquivo. */
+  resetSite: () => Promise<void>;
 }
 
-async function activate(adapter: StorageAdapter, space: SpaceId) {
+async function activate(adapter: StorageAdapter, space: ActiveSpace) {
   setActiveAdapter(adapter);
   const dataset = await loadDataset(adapter);
   useData.getState().hydrate(dataset, space === 'demo');
@@ -42,8 +41,8 @@ async function activate(adapter: StorageAdapter, space: SpaceId) {
 }
 
 /**
- * Serializa as transições de espaço (abrir demo, desbloquear, bloquear…):
- * duas transições simultâneas poderiam fechar o banco no meio de uma leitura.
+ * Serializa as transições de espaço (abrir o site, a demonstração…): duas
+ * transições simultâneas poderiam fechar o banco no meio de uma leitura.
  */
 let queue: Promise<unknown> = Promise.resolve();
 function serial<T>(task: () => Promise<T>): Promise<T> {
@@ -62,112 +61,99 @@ function teardown() {
   useUI.getState().openEvent(null);
 }
 
-export const useSession = create<SessionState>()((set, get) => {
+function describeSync(sync: SiteSync): string {
+  const parts = [
+    sync.added && `${sync.added} ${sync.added === 1 ? 'registro novo' : 'registros novos'}`,
+    sync.updated && `${sync.updated} ${sync.updated === 1 ? 'atualizado' : 'atualizados'}`,
+    sync.keptLocal && `${sync.keptLocal} ${sync.keptLocal === 1 ? 'editado aqui foi mantido' : 'editados aqui foram mantidos'}`,
+  ].filter(Boolean);
+  return parts.join(' · ');
+}
+
+export const useSession = create<SessionState>()((set) => {
+  const enterSiteNow = async ({ force = false, announce = false } = {}) => {
+    teardown();
+    const adapter = await openSiteSpace();
+    const text = await fetchSiteData();
+    const previous = await lastSiteSync(adapter);
+    let siteSync = previous;
+    if (text !== null) {
+      try {
+        const outcome = await syncSiteData(adapter, text, { force });
+        siteSync = outcome.sync;
+        const summary = outcome.status === 'applied' ? describeSync(outcome.sync) : '';
+        if (outcome.status === 'applied' && outcome.sync.rejected)
+          toast({
+            kind: 'error',
+            title: 'Alguns registros do arquivo de dados foram ignorados',
+            description: `${outcome.sync.rejected} registro(s) não puderam ser lidos; os demais foram carregados. Confira o arquivo dados/vicente.json.`,
+          });
+        // Na primeira visita os dados simplesmente aparecem; depois, cada mudança no arquivo é avisada.
+        else if (summary && (previous || announce)) toast({ kind: 'success', title: 'Dados do site atualizados', description: summary });
+        else if (announce) toast({ kind: 'info', title: 'Os dados já estão em dia', description: 'O arquivo de dados não mudou desde a última leitura.' });
+      } catch (err) {
+        console.error(err);
+        toast({ kind: 'error', title: 'Não foi possível ler o arquivo de dados do site', description: err instanceof Error ? err.message : String(err) });
+      }
+    } else if (announce) {
+      toast({ kind: 'info', title: 'Sem conexão com o site', description: 'Mostrando os dados já guardados neste navegador.' });
+    }
+    await activate(adapter, 'site');
+    set({ status: 'ready', space: 'site', error: null, siteSync, siteOffline: text === null });
+  };
+
   const enterDemoNow = async (reseed = false) => {
     teardown();
     const adapter = await openDemoSpace();
     const seeded = await adapter.getMeta<string>('demoSeededAt');
     if (!seeded || reseed) await seedDemo(adapter);
     await activate(adapter, 'demo');
-    set({ status: 'ready', space: 'demo', encrypted: false, error: null });
+    set({ status: 'ready', space: 'demo', error: null });
   };
+
+  const fail = (err: unknown) => {
+    console.error(err);
+    set({ status: 'error', error: err instanceof Error ? err.message : String(err) });
+  };
+
   return {
     status: 'booting',
     space: null,
-    encrypted: false,
-    vaultExists: false,
-    deviceRemembered: false,
     error: null,
+    siteSync: null,
+    siteOffline: false,
 
     boot: () => {
       bootPromise ??= serial(async () => {
         try {
-          const exists = await vaultExists();
-          const last = localStorage.getItem(LAST_SPACE_KEY) as SpaceId | null;
-          set({ vaultExists: exists });
-          if (last === 'demo') return await enterDemoNow();
-          if (exists) {
-            if (await hasDeviceKey()) {
-              const adapter = await unlockWithDeviceKey();
-              if (adapter) {
-                await activate(adapter, 'private');
-                set({ status: 'ready', space: 'private', encrypted: true, deviceRemembered: true });
-                return;
-              }
-            }
-            set({ status: 'locked', space: 'private', encrypted: true });
-            return;
-          }
-          set({ status: 'welcome' });
+          if (localStorage.getItem(LAST_SPACE_KEY) === 'demo') await enterDemoNow();
+          else await enterSiteNow();
         } catch (err) {
-          console.error(err);
-          set({ status: 'error', error: err instanceof Error ? err.message : String(err) });
+          fail(err);
         }
       });
       return bootPromise;
     },
 
+    enterSite: () => serial(() => enterSiteNow()),
+
     enterDemo: (reseed = false) => serial(() => enterDemoNow(reseed)),
-
-    createPrivate: (password, hint, profile) =>
-      serial(async () => {
-        teardown();
-        const adapter = await createVault(password, hint);
-        await adapter.putProfile({ ...defaultProfile(), ...profile, isFictional: false, updatedAt: new Date().toISOString() });
-        await adapter.putMany('categories', DEFAULT_CATEGORIES);
-        await activate(adapter, 'private');
-        set({ status: 'ready', space: 'private', encrypted: true, vaultExists: true, error: null, deviceRemembered: false });
-      }),
-
-    unlock: (password, remember) =>
-      serial(async () => {
-        const adapter = await unlockVault(password, remember);
-        await activate(adapter, 'private');
-        set({ status: 'ready', space: 'private', encrypted: true, error: null, deviceRemembered: remember });
-      }),
-
-    lock: () => {
-      if (get().space !== 'private') return;
-      teardown();
-      set({ status: 'locked' });
-    },
-
-    leave: () => {
-      teardown();
-      localStorage.removeItem(LAST_SPACE_KEY);
-      set({ status: 'welcome', space: null, encrypted: false });
-    },
-
-    goToPrivate: () =>
-      serial(async () => {
-        teardown();
-        const exists = await vaultExists();
-        localStorage.setItem(LAST_SPACE_KEY, 'private');
-        set({ vaultExists: exists, status: exists ? 'locked' : 'welcome', space: exists ? 'private' : null, encrypted: exists });
-      }),
 
     deleteDemo: () =>
       serial(async () => {
-        const wasActive = get().space === 'demo';
+        const wasActive = useSession.getState().space === 'demo';
         if (wasActive) teardown();
         await destroySpace('demo');
-        if (!wasActive) return;
-        localStorage.removeItem(LAST_SPACE_KEY);
-        set({ status: 'welcome', space: null });
+        if (wasActive) await enterSiteNow();
       }),
 
-    forgetDevice: () =>
-      serial(async () => {
-        await forgetDeviceKey();
-        set({ deviceRemembered: false });
-      }),
+    refreshSiteData: () => serial(() => enterSiteNow({ announce: true })),
 
-    deletePrivate: () =>
+    resetSite: () =>
       serial(async () => {
-        if (get().space === 'private') teardown();
-        await destroySpace('private');
-        localStorage.removeItem(LAST_SPACE_KEY);
-        set({ status: 'welcome', space: null, vaultExists: false, deviceRemembered: false });
+        teardown();
+        await destroySpace('site');
+        await enterSiteNow({ force: true });
       }),
   };
 });

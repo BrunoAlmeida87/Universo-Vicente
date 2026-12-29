@@ -1,6 +1,10 @@
-import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { noHorizontalOverflow, openDemo, trackErrors } from './helpers';
+import { readFileSync } from 'node:fs';
+import { noHorizontalOverflow, openDemo, SITE_FIXTURE, trackErrors, useFictionalSiteData } from './helpers';
+
+test.beforeEach(async ({ context }) => {
+  await useFictionalSiteData(context);
+});
 
 const ROUTES = [
   '#/',
@@ -88,79 +92,49 @@ test('cria, edita, exclui e restaura uma memória', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('o cofre privado criptografado bloqueia, recusa senha errada e mantém os dados', async ({ page }) => {
-  // Cada derivação de chave (PBKDF2, 600 mil iterações) leva alguns segundos de propósito.
-  test.setTimeout(150_000);
+test('o site abre direto com os dados, sem senha, e guarda as edições neste navegador', async ({ page, context }) => {
   const errors = trackErrors(page);
   await page.goto('./');
-  await page.getByRole('button', { name: 'Criar cofre privado' }).click();
-  await page.getByLabel('Como chamamos a criança?').fill('Estrela');
-  await page.getByLabel('Senha do cofre').fill('uma senha bem longa para testes');
-  await page.getByLabel('Confirme a senha').fill('uma senha bem longa para testes');
-  await page.getByText('Entendi e vou guardar a senha e fazer backups').click();
-  await page.getByRole('button', { name: 'Criar cofre criptografado' }).click();
-  await expect(page.getByText('Cofre privado').first()).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Teo' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: /Criar cofre|Desbloquear/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Bloquear/ })).toHaveCount(0);
 
-  await page.goto('./#/memoria/nova');
-  await page.getByRole('textbox', { name: 'Título' }).fill('Memória do cofre (teste)');
-  await page.getByRole('button', { name: 'Salvar memória' }).first().click();
-  // A confirmação só aparece depois da gravação criptografada terminar.
-  await expect(page.getByText('Memória registrada')).toBeVisible({ timeout: 20_000 });
-  await page.keyboard.press('Escape');
-
+  // Uma edição feita aqui fica no navegador e sobrevive a recarregar a página.
+  await page.goto('./#/memoria/fic-001/editar');
+  await page.getByRole('textbox', { name: 'Título' }).fill('Sorriso editado aqui');
+  await page.getByRole('button', { name: 'Salvar alterações' }).first().click();
+  await expect(page.getByText('Alterações salvas')).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel('Senha')).toBeVisible();
-  await page.getByLabel('Senha').fill('senha errada qualquer');
-  await page.getByRole('button', { name: 'Desbloquear' }).click();
-  await expect(page.getByText(/incorreta/i)).toBeVisible({ timeout: 45_000 });
-  await page.getByLabel('Senha').fill('uma senha bem longa para testes');
-  await page.getByRole('button', { name: 'Desbloquear' }).click();
-  await page.goto('./#/explorar/vertical');
-  await expect(page.getByText('Memória do cofre (teste)').first()).toBeVisible({ timeout: 45_000 });
+  await page.goto('./#/memoria/fic-001/editar');
+  await expect(page.getByRole('textbox', { name: 'Título' })).toHaveValue('Sorriso editado aqui');
 
-  // Os dados ficam criptografados no IndexedDB: o título não aparece em texto claro.
-  const leaked = await page.evaluate(async () => {
-    const db: IDBDatabase = await new Promise((res, rej) => {
-      const r = indexedDB.open('universo-vicente-private');
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
-    });
-    const rows: unknown[] = await new Promise((res) => {
-      const req = db.transaction('events').objectStore('events').getAll();
-      req.onsuccess = () => res(req.result);
-    });
-    db.close();
-    return JSON.stringify(rows).includes('Memória do cofre');
-  });
-  expect(leaked).toBe(false);
-  expect(errors.filter((e) => !/senha|password|OperationError/i.test(e))).toEqual([]);
+  // O arquivo do site muda: entra o que é novo, e a edição feita aqui é mantida.
+  const next = JSON.parse(readFileSync(SITE_FIXTURE, 'utf-8')) as { events: Array<Record<string, unknown>> };
+  next.events[0] = { ...next.events[0], title: 'Título mudado no arquivo' };
+  next.events.push({ ...next.events[1], id: 'fic-007', title: 'Memória nova publicada', relatedEvents: [] });
+  await useFictionalSiteData(context, JSON.stringify(next));
+  await page.goto('./#/dados');
+  await expect(page.getByRole('heading', { name: 'Dados do site' })).toBeVisible();
+  await page.getByRole('button', { name: 'Buscar atualizações' }).click();
+  await expect(page.getByText('Dados do site atualizados')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/1 registro novo · 1 editado aqui foi mantido/)).toBeVisible();
+  await page.goto('./#/memoria/fic-001/editar');
+  await expect(page.getByRole('textbox', { name: 'Título' })).toHaveValue('Sorriso editado aqui');
+
+  // Descartar as edições deste navegador volta exatamente à versão do arquivo.
+  await page.goto('./#/dados');
+  await page.getByRole('button', { name: 'Descartar edições deste navegador' }).click();
+  await page.getByRole('button', { name: 'Descartar e recarregar' }).click();
+  await expect(page.getByText('Dados recarregados do arquivo do site')).toBeVisible({ timeout: 20_000 });
+  await page.goto('./#/memoria/fic-001/editar');
+  await expect(page.getByRole('textbox', { name: 'Título' })).toHaveValue('Título mudado no arquivo');
+  await page.goto('./#/explorar/vertical');
+  await expect(page.getByText('7 memórias')).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
-test('importa um arquivo de marcos no cofre, calcula idades e reimporta sem duplicar', async ({ page }) => {
-  test.setTimeout(150_000);
+test('os dados do site trazem idades e precisões de data, dicionário, crescimento e árvore; reimportar não duplica', async ({ page }) => {
   const errors = trackErrors(page);
-  const fixture = fileURLToPath(new URL('../../src/test/fixtures/estrutura-marcos.exemplo.json', import.meta.url));
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Criar cofre privado' }).click();
-  await page.getByLabel('Como chamamos a criança?').fill('Teo');
-  await page.getByLabel('Senha do cofre').fill('uma senha bem longa para testes');
-  await page.getByLabel('Confirme a senha').fill('uma senha bem longa para testes');
-  await page.getByText('Entendi e vou guardar a senha e fazer backups').click();
-  await page.getByRole('button', { name: 'Criar cofre criptografado' }).click();
-  await expect(page.getByText('Cofre privado').first()).toBeVisible({ timeout: 45_000 });
-
-  await page.goto('./#/dados');
-  await page.locator('input[type="file"]').setInputFiles(fixture);
-  const review = page.getByRole('dialog', { name: 'Revisar antes de importar' });
-  await expect(review).toBeVisible();
-  await expect(review.getByText('Como o arquivo foi interpretado')).toBeVisible();
-  await expect(review.getByText('Notas do arquivo')).toBeVisible();
-  await expect(review.getByText(/O tipo “chamado” não existe no dicionário/)).toBeVisible();
-  // Sem data de nascimento no cofre, o perfil do arquivo já vem marcado (é ela que dá a idade de cada memória).
-  await expect(review.getByRole('switch', { name: /Atualizar o perfil/ })).toHaveAttribute('aria-checked', 'true');
-  await review.getByRole('button', { name: 'Importar' }).click();
-  await expect(page.getByText('Importação concluída')).toBeVisible({ timeout: 20_000 });
-
   await page.goto('./#/explorar/vertical');
   await expect(page.getByText('6 memórias')).toBeVisible({ timeout: 20_000 });
   const exact = page.getByRole('article').filter({ hasText: 'Primeiro “aaa” prolongado' });
@@ -190,9 +164,12 @@ test('importa um arquivo de marcos no cofre, calcula idades e reimporta sem dupl
   await page.goto('./#/explorar/arvore');
   await expect(page.getByText('Linguagem expressiva').first()).toBeVisible();
 
-  // Reimportar o mesmo arquivo não acrescenta nem atualiza nada.
+  // Importar à mão o mesmo arquivo mostra como ele foi lido e não acrescenta nem atualiza nada.
   await page.goto('./#/dados');
-  await page.locator('input[type="file"]').setInputFiles(fixture);
+  await page.locator('input[type="file"]').setInputFiles(SITE_FIXTURE);
+  const review = page.getByRole('dialog', { name: 'Revisar antes de importar' });
+  await expect(review.getByText('Como o arquivo foi interpretado')).toBeVisible();
+  await expect(review.getByText(/O tipo “chamado” não existe no dicionário/)).toBeVisible();
   await expect(page.getByText('Nada novo: todos os registros deste arquivo já estão neste espaço.')).toBeVisible();
   await page.getByRole('dialog', { name: 'Revisar antes de importar' }).getByRole('button', { name: 'Cancelar' }).click();
   expect(errors).toEqual([]);
